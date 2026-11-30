@@ -1877,9 +1877,15 @@
       tarjetaArchivo(d) +
       (d.jornadas.length > 1 || d.estado === 'EN_PAUSA' || (d.jornadas.length && d.estado === 'EN_CURSO') ? '<div class="tarjeta"><h2>Jornadas</h2>' + d.jornadas.map(function (j) {
         var fj = d.fotos.filter(function (f) { return f.jornada === j.n && f.tipo !== 'PLACA'; });
-        return '<div class="jornada"><b>Día ' + esc(j.n) + '</b> <span class="gris">' + esc(j.inicio) + ' a ' + esc(j.fin) + ' · ' + esc(j.tecnico || '') + '</span>' + esc(j.trabajo) +
+        return '<div class="jornada"><b>Día ' + esc(j.n) + '</b>' +
+          (puede('jornadas') && d.estado !== 'ANULADA' ? ' <button class="sec" data-ejornada="' + esc(j.n) + '" style="padding:2px 10px;font-size:13px;margin-left:8px">Editar</button>' : '') +
+          ' <span class="gris">' + esc(j.inicio) + ' a ' + esc(j.fin) + ' · ' + esc(j.tecnico || '') + '</span>' + esc(j.trabajo) +
           (j.obs ? '<br><span class="gris">Observaciones: ' + esc(j.obs) + '</span>' : '') + (j.pausa ? '<br><span class="gris">Pausa: ' + esc(j.pausa) + '</span>' : '') +
-          (fj.length ? '<div class="fotos" style="margin-top:6px">' + fj.map(function (x) { return '<a href="' + urlDrive(x.id) + '" target="_blank"><img src="' + miniDrive(x.id) + '" alt="Foto de la jornada ' + esc(j.n) + '" loading="lazy" style="width:72px;height:72px"></a>'; }).join('') + '</div>' : '') + '</div>';
+          // Fotos de la jornada desde el servidor, como en Evidencias: las miniaturas de Drive no cargan sin sesión en la cuenta del sistema.
+          (fj.length ? '<div class="fotos" style="margin-top:6px">' + fj.map(function (x) {
+            return x.tipo === 'VIDEO' ? '<a href="' + urlDrive(x.id) + '" target="_blank"><img src="' + miniDrive(x.id) + '" alt="Video de la jornada ' + esc(j.n) + '" loading="lazy" style="width:72px;height:72px"></a>'
+              : '<a href="' + urlDrive(x.id) + '" target="_blank" data-vfoto="' + esc(x.clave || x.id) + '" data-vtipo="EVIDENCIA"><img src="' + PIXEL + '" data-cargar="' + esc(x.clave || x.id) + '" data-fid="' + esc(x.id) + '" alt="Foto de la jornada ' + esc(j.n) + '" style="width:72px;height:72px;object-fit:cover"></a>';
+          }).join('') + '</div>' : '') + '</div>';
       }).join('') + '</div>' : '') +
       (d.fichas.length ? '<div class="tarjeta"><h2>Ficha técnica · Control de mantenimiento preventivo</h2>' + d.fichas.map(function (f) {
         return '<h3>Equipo ' + esc(f.equipoId) + '</h3><dl class="datos">' + AD.cat.fichaCampos.map(function (c) { return dato(c[1], esc(f[c[0]] || '—')); }).join('') +
@@ -1989,6 +1995,23 @@
         confirmar('Se elimina ' + (video ? 'este video' : 'esta foto') + ' de la orden ' + d.id + '. El archivo queda 30 días en la papelera de Drive.', 'Eliminar', true).then(function (si) {
           if (si) ejecutar(bt, api('adminBorrarFoto', d.id, bt.getAttribute('data-qfoto')), video ? 'Video eliminado.' : 'Foto eliminada.');
         });
+      };
+    });
+    $$('[data-ejornada]', cont).forEach(function (bt) {
+      bt.onclick = function () {
+        var n = bt.getAttribute('data-ejornada'), j = d.jornadas.filter(function (x) { return String(x.n) === n; })[0];
+        if (!j) return;
+        var m = modal('Editar Día ' + n + ' · ' + d.id,
+          '<p class="gris">' + esc(j.inicio) + ' a ' + esc(j.fin) + ' · ' + esc(j.tecnico || '') + '. El texto anterior queda en el historial de la orden y el soporte se arma de nuevo.</p>' +
+          '<label for="mjTrabajo">Lo que se hizo ese día</label><textarea id="mjTrabajo" rows="6">' + esc(j.trabajo || '') + '</textarea>' +
+          (j.pausa ? '<label for="mjPausa">Motivo de la pausa</label><textarea id="mjPausa" rows="2">' + esc(j.pausa) + '</textarea>' : '') +
+          '<div class="acciones der"><button id="mjOk" class="ok">Guardar</button></div><p id="mjMsg"></p>', 600);
+        m.querySelector('#mjOk').onclick = function () {
+          var b = this; b.disabled = true;
+          api('adminEditarJornada', d.id, n, { trabajo: $('mjTrabajo').value, pausa: $('mjPausa') ? $('mjPausa').value : '' })
+            .then(function (nd) { m.remove(); aviso('Día ' + n + ' actualizado.', 0, 'exito'); pintarDetalle(cont, nd); })
+            .catch(function (e) { $('mjMsg').innerHTML = '<span class="error">' + esc(e.message) + '</span>'; b.disabled = false; });
+        };
       };
     });
     accion('aSeguimiento', function () { modalSeguimiento(d, function (nd) { pintarDetalle(cont, nd); }); });
