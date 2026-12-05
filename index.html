@@ -1819,6 +1819,8 @@
     if ((d.estado === 'EN_CURSO' && puede('editar')) || (d.estado === 'PROGRAMADA' && puedeCerrarOficina(d))) b('aPausar', 'Pausar', 'sec');
     if (d.estado === 'EN_PAUSA' && puede('editar')) b('aReanudar', 'Reanudar', 'ok');
     if (d.estado !== 'ANULADA' && puede('editar')) b('aEditar', 'Editar', 'sec');
+    // Corregir el pago de una orden completada (referencia, valor o fecha). Solo administrador por ahora (regla de Samuel, 18/11/2026).
+    if (d.estado === 'COMPLETADA' && d.formaPago !== 'FACTURA' && tieneRol('ADMIN')) b('aCorregirPago', 'Corregir pago', 'sec');
     if (puede('asesor')) b('aAsesor', 'Preguntarle a Airton', 'sec');
     if (['COMPLETADA', 'ANULADA'].indexOf(d.estado) < 0 && puede('anular') && !d.siigoId) b('aAnular', 'Anular', 'peligro');
     if (d.estado === 'ANULADA' && puede('anular')) b('aReactivar', 'Reactivar', 'sec');
@@ -1951,6 +1953,7 @@
       });
     });
     accion('aCobrar', function () { modalCobrar(d, function (nd) { pintarDetalle(cont, nd); }); });
+    accion('aCorregirPago', function () { modalCorregirPago(d, function (nd) { pintarDetalle(cont, nd); }); });
     accion('aFacturar', function () { var bt = this; confirmar('La orden ' + d.id + ' pasa a Por facturar.', 'Pasar a facturar').then(function (si) { if (si) ejecutar(bt, api('adminPasarAFacturar', d.id), 'Orden en Por facturar.'); }); });
     accion('aSiigo', function () {
       var bt = this;
@@ -3307,6 +3310,29 @@
       api('adminCobrar', d.id, { formaPago: valorOpcion('cbForma', m), valorRecibido: $('cbValor').value, fechaPago: $('cbFecha').value, referenciaPago: $('cbRef').value })
         .then(function (nd) { m.remove(); aviso('Pago registrado: orden completada.', 0, 'exito'); listo(nd); })
         .catch(function (e) { $('cbMsg').innerHTML = '<span class="error">' + esc(e.message) + '</span>'; bt.disabled = false; });
+    };
+  }
+
+  /** Corrige valor recibido, fecha o referencia de una orden ya completada. El servidor guarda el valor anterior en el registro y vuelve a archivar la ODS. */
+  function modalCorregirPago(d, listo) {
+    var m = modal('Corregir pago · ' + d.id,
+      '<p>' + esc(d.cliente) + ' · Total <b>' + pesos(d.total) + '</b> · ' + esc(NOMBRES_PAGO[d.formaPago] || d.formaPago || '') + '</p>' +
+      '<div class="fila"><div><label>Valor recibido</label><input id="cpValor" type="number" min="0" value="' + esc(d.valorRecibido == null ? '' : d.valorRecibido) + '"></div>' +
+      '<div><label>Fecha del pago</label><input id="cpFecha" type="date" value="' + esc(String(d.fechaPago || '').slice(0, 10)) + '"></div>' +
+      '<div><label>Referencia de la transferencia</label><input id="cpRef" value="' + esc(d.referenciaPago || '') + '"></div></div>' +
+      '<div class="acciones der"><button id="cpOk" class="ok">Guardar</button></div><p id="cpMsg"></p>', 640);
+    m.querySelector('#cpOk').onclick = function () {
+      var c = {}, v = $('cpValor').value, f = $('cpFecha').value, r = $('cpRef').value.trim();
+      if (String(v) !== String(d.valorRecibido == null ? '' : d.valorRecibido)) c.valorRecibido = v;
+      if (f !== String(d.fechaPago || '').slice(0, 10)) c.fechaPago = f;
+      if (r !== String(d.referenciaPago || '')) c.referenciaPago = r;
+      if (d.formaPago === 'TRANSFERENCIA' && !r) { $('cpMsg').innerHTML = '<span class="error">Escriba la referencia de la transferencia.</span>'; return; }
+      if (v === '' || Number(v) < 0) { $('cpMsg').innerHTML = '<span class="error">Escriba el valor recibido.</span>'; return; }
+      if (!Object.keys(c).length) { $('cpMsg').innerHTML = '<span class="error">No hay cambios.</span>'; return; }
+      var bt = this; bt.disabled = true;
+      api('adminEditar', d.id, c)
+        .then(function (nd) { m.remove(); aviso('Pago corregido en ' + d.id + '.', 0, 'exito'); listo(nd); })
+        .catch(function (e) { $('cpMsg').innerHTML = '<span class="error">' + esc(e.message) + '</span>'; bt.disabled = false; });
     };
   }
 
