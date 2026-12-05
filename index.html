@@ -1819,8 +1819,8 @@
     if ((d.estado === 'EN_CURSO' && puede('editar')) || (d.estado === 'PROGRAMADA' && puedeCerrarOficina(d))) b('aPausar', 'Pausar', 'sec');
     if (d.estado === 'EN_PAUSA' && puede('editar')) b('aReanudar', 'Reanudar', 'ok');
     if (d.estado !== 'ANULADA' && puede('editar')) b('aEditar', 'Editar', 'sec');
-    // Corregir el pago de una orden completada (referencia, valor o fecha). Solo administrador por ahora (regla de Samuel, 18/11/2026).
-    if (d.estado === 'COMPLETADA' && d.formaPago !== 'FACTURA' && tieneRol('ADMIN')) b('aCorregirPago', 'Corregir pago', 'sec');
+    // Corregir el pago de una orden completada (referencia, valor o fecha): Cobro y administrador (pedido de Samuel, 05/12/2026).
+    if (d.estado === 'COMPLETADA' && d.formaPago !== 'FACTURA' && puede('cobrar')) b('aCorregirPago', 'Corregir pago', 'sec');
     if (puede('asesor')) b('aAsesor', 'Preguntarle a Airton', 'sec');
     if (['COMPLETADA', 'ANULADA'].indexOf(d.estado) < 0 && puede('anular') && !d.siigoId) b('aAnular', 'Anular', 'peligro');
     if (d.estado === 'ANULADA' && puede('anular')) b('aReactivar', 'Reactivar', 'sec');
