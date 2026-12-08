@@ -1,11 +1,11 @@
 {
-  "name": "Family Air · Órdenes de servicio",
-  "short_name": "Family Air",
+  "name": "Family Air Workspace",
+  "short_name": "FA Workspace",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0a9df5",
+  "background_color": "#0057f0",
+  "theme_color": "#0057f0",
   "icons": [
     { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
