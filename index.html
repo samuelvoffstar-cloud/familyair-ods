@@ -746,7 +746,7 @@ if (fin || listoEn) return;
 listoEn = performance.now(); el.classList.remove('esperando'); estado.textContent = op.completa ? 'Su día está listo ✓' : 'Listo';
 if (linea) el.querySelector('.bv-linea').innerHTML = '<i aria-hidden="true">' + (ICON[linea.icono] ? ico(linea.icono) : esc(linea.icono)) + '</i>' + esc(linea.texto); else el.classList.add('sin-linea');
 el.classList.add('listo');
-var sale = Math.max(t0 + (op.completa ? 1200 : linea ? 900 : 0), listoEn + (linea ? (op.completa ? 900 : 1100) : op.completa ? 300 : 150));
+var sale = Math.max(t0 + (op.completa ? 900 : linea ? 600 : 0), listoEn + (linea ? (op.completa ? 450 : 500) : op.completa ? 300 : 150));
 salida = setTimeout(function () { quitar(true); }, Math.max(0, sale - performance.now()));
 },
 quitar: function () { quitar(false); }
@@ -887,6 +887,16 @@ var SECCIONES = [
 { id: 'asesor', t: 'Airton', icono: 'asesor', permiso: 'asesor', g: 'ana', para: 'El ingeniero de climatización de Family Air. Pregúntele por diagnósticos, presiones, códigos de error o repuestos; también por voz y con fotos.' }
 ];
 function puede(p) { return !!(SES && SES.permisos && SES.permisos[p]); }
+var HISTORICO = {};
+function historicoDespues(tipo, id, filas, pendiente, pintar, idEl) {
+var k = tipo + '|' + id, copia = HISTORICO[k];
+pintar(copia && pendiente ? copia.filas : filas);
+if (!pendiente || (copia && Date.now() - copia.t < 300000)) return;
+api('adminHistorico', tipo, id).then(function (h) {
+HISTORICO[k] = { filas: h, t: Date.now() };
+var el = $(idEl); if (el && el.dataset.id === id && JSON.stringify(h) !== JSON.stringify(copia && copia.filas)) pintar(h);
+}).catch(function () { /* se queda con lo de la app */ });
+}
 
 function panelAdmin() {
 var ini = SES.nombre.split(' ').map(function (p) { return p[0]; }).slice(0, 2).join('').toUpperCase();
@@ -1487,6 +1497,7 @@ b('aRegOC', d.ocNumero ? 'Cambiar orden de compra' : 'Registrar orden de compra'
 }
 if (d.estado === 'POR_FACTURAR' && puede('cobrar') && !d.esperandoOC) { if (!d.siigoId) { if (d.desdeCotizacion) b('aVincular', 'Facturar desde la cotización', 'sec'); else b('aSiigo', 'Enviar a Siigo', 'sec'); } b('aFacturaOk', 'Factura terminada', 'ok'); }
 if (['COMPLETADA', 'LIQUIDADA', 'POR_FACTURAR'].indexOf(d.estado) >= 0 && puede('retorno')) b('aRetorno', 'Retorno', 'sec');
+if (['LIQUIDADA', 'POR_FACTURAR', 'COMPLETADA'].indexOf(d.estado) >= 0 && puede('soporte')) b('aDescOds', ICON.descargar + ' Descargar ODS', 'sec');
 if (['CERRADA_TECNICO', 'REVISADA', 'LIQUIDADA', 'POR_FACTURAR', 'COMPLETADA'].indexOf(d.estado) >= 0 && puede('soporte')) b('aSoporte', ICON.wa + (esCobro(d) ? ' Enviar cobro' : ' Enviar soporte'), d.estado === 'CERRADA_TECNICO' || d.soporteEnviado ? 'sec' : '');
 if (d.recordatorio && puede('recordar')) b('aRecordar', ICON.wa + (d.recordatorio.tipo === 'MANT' ? ' Recordar mantenimiento' : ' Recordar visita') + (d.recordatorio.hecho ? ' de nuevo' : ''), d.recordatorio.hecho ? 'sec' : '');
 if (d.pendDisponibilidad && ['PROGRAMADA', 'EN_PAUSA'].indexOf(d.estado) >= 0 && puede('editar')) b('aConfirmar', 'Confirmar servicio', 'ok');
@@ -1623,8 +1634,12 @@ htmlSeguimiento(d.seguimientoCobro) + '</div>' : '') +
 tarjetaArchivo(d) +
 '<div class="rejilla"><div id="dHist"></div><div id="dCambios"></div></div>';
 
-tablaSiigo($('dHist'), { filas: d.historial || [], buscar: false, porPagina: 25, herramientas: '<h2>Historial de la sede</h2>', vacio: 'Sin servicios anteriores en esta sede.',
+var pintarHist = function (filas) {
+tablaSiigo($('dHist'), { filas: filas || [], buscar: false, porPagina: 25, herramientas: '<h2>Historial de la sede</h2>', vacio: 'Sin servicios anteriores en esta sede.',
 columnas: [{ t: 'Fecha', k: 'fecha', fmt: function (x) { return esc(fechaAmable(String(x.fecha).slice(0, 10))); } }, { t: 'N°', k: 'numero' }, { t: 'Trabajo', k: 'descripcion' }, { t: 'Técnico', k: 'tecnico', movil: false }] });
+$('dHist').dataset.id = d.id;
+};
+historicoDespues('orden', d.id, d.historial, d.historicoPendiente, pintarHist, 'dHist');
 tablaSiigo($('dCambios'), { filas: d.cambios || [], buscar: false, porPagina: 25, herramientas: '<h2>Historial de cambios</h2>', vacio: 'Sin cambios.',
 columnas: [{ t: 'Fecha', k: 'fecha', fmt: function (x) { return '<span style="white-space:nowrap">' + esc(fechaAmable(x.fecha)) + '</span>'; } }, { t: 'Usuario', k: 'usuario' }, { t: 'Acción', k: 'accion' }, { t: 'Detalle', k: 'detalle', fmt: function (x) { return '<span class="gris" style="word-break:break-word">' + esc(x.detalle).slice(0, 400) + '</span>'; } }] });
 
@@ -1759,6 +1774,14 @@ api('adminConfirmar', d.id).then(function (nd) { guardarVista('adminDetalle', [n
 });
 });
 accion('aSoporte', function () { modalSoporte(d, function (nd) { pintarDetalle(cont, nd); }); });
+accion('aDescOds', function () {
+var bt = this; bt.disabled = true;
+pantallaCarga(api('adminDescargarOrden', d.id), 'Preparando la ODS de ' + d.id, 'Armando el PDF sin valores…', 'ODS lista').then(function (r) {
+bt.disabled = false;
+modal('Orden ' + d.id, '<p style="margin-top:0">La orden como salió antes de liquidarla: sin valores, con trabajo, fotos, firma y fichas.</p>' +
+'<p><a href="' + urlDrive(r.pdfId) + '" target="_blank" rel="noopener">Ver PDF</a> · <a href="' + urlDescarga(r.pdfId) + '" target="_blank" rel="noopener" download="' + esc(d.id) + '.pdf">' + ICON.descargar + ' Descargar</a></p>', 420);
+}).catch(function (e) { bt.disabled = false; aviso(e.message, 0, 'error'); });
+});
 accion('aPausar', function () {
 var prog = d.estado === 'PROGRAMADA', fp = String(d.fechaProgramada || '').replace('T', ' ');
 var m = modal('Pausar ' + d.id, (prog ? '<p class="gris" style="margin-top:0">El técnico no la inició en el celular: queda iniciada desde la oficina con esta fecha y en pausa.</p><label>Inicio del servicio *</label><div class="fila" style="margin:0"><input type="date" id="paFIni" value="' + esc(fp.slice(0, 10) <= hoyISO(0) ? fp.slice(0, 10) : hoyISO(0)) + '"><input type="time" id="paHIni" value="' + esc((/(\d{2}:\d{2})/.exec(fp) || [])[1] || '08:00') + '"></div>' : '') + '<label>Motivo *</label><input id="paMotivo"><label>¿Cuándo se retoma?</label><input type="date" id="paRetoma" value="' + hoyISO(1) + '"><label>Lo que se hizo en esta jornada</label><textarea id="paTrabajo"></textarea><div class="acciones der"><button id="paOk">Pausar</button></div>', 520);
@@ -4558,9 +4581,12 @@ return '<div class="tarjeta"><h2 style="display:flex;gap:10px;align-items:center
 return '<tr><td>' + esc(e.texto) + '</td><td class="ocultar-movil">' + [e.serial ? 'Evap. ' + esc(e.serial) : '', e.serialCond ? 'Cond. ' + esc(e.serialCond) : ''].filter(Boolean).join('<br>') + '</td><td class="ocultar-movil">' + (e.frecuencia ? 'Cada ' + esc(e.frecuencia) + ' meses' : '') + '</td><td>' + esc(e.ultimo) + '</td><td>' + (puede('clientes') ? '<span class="eq-acc"><button class="link" data-eeq="' + i + '|' + j + '">Editar</button><button class="link link-peligro" data-deq="' + i + '|' + j + '">Eliminar</button></span>' : '') + '</td></tr>';
 }).join('') + '</tbody></table>' : '<p class="gris">Sin equipos registrados.</p>') + '</div>';
 }).join('') + (puede('correo') ? '<div class="tarjeta" id="cCorreos"><h2 style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">Correos con el cliente<button class="sec" id="cEscribir" style="padding:6px 12px">' + ICON.correo + ' Escribir correo</button></h2><div id="cCorreosL">' + cargando('Buscando…') + '</div></div>' : '') + '<h2>Historial de servicios</h2><div id="cHist"></div>';
-tablaSiigo($('cHist'), { filas: c.historial, descargar: 'historial-' + c.id + '.csv', vacio: 'Sin servicios registrados.',
+historicoDespues('cliente', c.id, c.historial, c.historicoPendiente, function (filas) {
+tablaSiigo($('cHist'), { filas: filas || [], descargar: 'historial-' + c.id + '.csv', vacio: 'Sin servicios registrados.',
 alClic: function (h) { if (/^(ODS|GA|SC)-/.test(h.numero)) ir('orden/' + h.numero); },
 columnas: [{ t: 'Fecha', k: 'fecha' }, { t: 'N°', k: 'numero' }, { t: 'Sede', k: 'sede', movil: false }, { t: 'Trabajo', k: 'descripcion' }, { t: 'Técnico', k: 'tecnico', movil: false }, { t: 'Valor', k: 'valor', der: true, fmt: function (h) { return h.valor === null ? '<span class="gris">Pago pendiente</span>' : h.valor ? pesos(h.valor) : ''; } }] });
+$('cHist').dataset.id = c.id;
+}, 'cHist');
 var recargar = function () { vistaCliente(id); };
 if ($('cCorreosL')) {
 $('cEscribir').onclick = function () { modalRedactar({ para: String(c.email || '').split(/[,;\s]+/)[0] || '' }); };
