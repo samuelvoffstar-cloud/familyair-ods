@@ -1490,11 +1490,16 @@ var ga = o.estado === 'REVISADA' && o.tipoOrden === 'GARANTIA' && !o.enRetorno;
 return b === 'REVISION' ? (o.estado === 'CERRADA_TECNICO' || ga) : b === 'LIQUIDACION' ? (o.estado === 'REVISADA' && !ga) : true;
 }
 
+var PREARMADO = {};
 function pintarDetalle(cont, d) {
 var previa = copiaVista('adminDetalle', [d.id]);
 guardarVista('adminDetalle', [d.id], d);
 if (!previa || previa.estado !== d.estado || previa.total !== d.total || previa.tecnico !== d.tecnico || previa.fechaProgramada !== d.fechaProgramada) corregirListas(d);
 AD.orden = d;
+if (d.soporteAlDia === false && puede('soporte') && Date.now() - (PREARMADO[d.id] || 0) > 60000) {
+PREARMADO[d.id] = Date.now();
+llamar('adminPrepararSoporte', [d.id], false).catch(function () {});
+}
 var acc = [];
 var b = function (idb, txt, clase) { acc.push('<button id="' + idb + '" class="' + (clase || '') + '">' + txt + '</button>'); };
 if (d.estado === 'CERRADA_TECNICO' && puede('revisar') && (d.tipoOrden !== 'GARANTIA' || d.enRetorno)) b('aRevisar', d.enRetorno ? '✓ Revisado · completar retorno' : d.tipoOrden === 'SIN_COBRO' ? '✓ Revisado · completar' : '✓ Revisado', 'ok');
