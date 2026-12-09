@@ -3649,10 +3649,24 @@ if (x && x.estado !== e) moverProspecto(x, e);
 };
 });
 }
-function moverProspecto(x, e, alGuardar) {
+function moverProspecto(x, e, alGuardar, extra) {
 if (e === 'Perdido') return modalPerdido(x, alGuardar);
 if (e === 'Ganado') return ganarProspecto(x);
-return guardarProspecto(x, { estado: e }, x.nombre + ': ' + e + '.').then(alGuardar);
+return guardarRapido(x, Object.assign({}, extra || {}, { estado: e }), x.nombre + ': ' + e + '.', alGuardar);
+}
+function guardarRapido(x, c, msg, alGuardar) {
+var l = Object.assign({}, x), ahora = new Date(), hist = (x.historial || []).slice();
+var f = hoyISO(0) + ' ' + ('0' + ahora.getHours()).slice(-2) + ':' + ('0' + ahora.getMinutes()).slice(-2);
+['origen', 'contacto', 'telefono', 'correo', 'proxSeguimiento'].forEach(function (k) { if (k in c) l[k] = c[k]; });
+if ('valor' in c) l.valor = Number(c.valor || 0);
+if (c.nota) hist.unshift({ f: f, u: SES.usuario, t: c.nota });
+if (c.estado && c.estado !== x.estado) { l.estado = c.estado; l.fechaEtapa = hoyISO(0); hist.unshift({ f: f, u: SES.usuario, t: x.estado + ' → ' + c.estado }); }
+l.historial = hist;
+actualizarProsp(l);
+if (alGuardar) alGuardar(l);
+return api('adminProspecto', x.id, c).then(function (nx) {
+actualizarProsp(nx); if (msg) aviso(msg, 2500, 'exito'); return nx;
+}).catch(function (e) { actualizarProsp(x); aviso(e.message + ' El cambio de ' + x.nombre + ' no quedó guardado.', 7000, 'error'); });
 }
 function guardarProspecto(x, c, msg) {
 return api('adminProspecto', x.id, c).then(function (nx) {
@@ -3730,9 +3744,14 @@ return c;
 q('#pfOk').onclick = function () {
 var c = cambios(), e = q('#pfEtapa').value;
 if (c.correo && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.correo)) return marcarError(q('#pfCorreo'), 'Revise el correo.');
-var seguir = function () { if (e === x.estado) { m.remove(); return; } moverProspecto(AD.prospDatos.filas.filter(function (p) { return p.id === x.id; })[0] || x, e, function () { m.remove(); }); };
+var cerrar = function () { m.remove(); };
+if (e !== 'Ganado' && e !== 'Perdido') {
+if (e === x.estado && !Object.keys(c).length) return cerrar();
+return e === x.estado ? guardarRapido(x, c, 'Guardado.', cerrar) : moverProspecto(x, e, cerrar, c);
+}
+var seguir = function () { moverProspecto(AD.prospDatos.filas.filter(function (p) { return p.id === x.id; })[0] || x, e, cerrar); };
 if (!Object.keys(c).length) return seguir();
-guardarProspecto(x, c, e === x.estado ? 'Guardado.' : '').then(function (nx) { x = nx; seguir(); });
+guardarProspecto(x, c, '').then(function (nx) { x = nx; seguir(); });
 };
 if (q('#pfGana')) q('#pfGana').onclick = function () { var c = cambios(); (Object.keys(c).length ? guardarProspecto(x, c) : Promise.resolve(x)).then(function (nx) { ganarProspecto(nx); }); };
 if (q('#pfPierde')) q('#pfPierde').onclick = function () { m.remove(); modalPerdido(x); };
