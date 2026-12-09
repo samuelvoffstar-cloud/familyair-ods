@@ -615,11 +615,12 @@ if (mal) return;
 $('btnIngresar').disabled = true;
 var usuario = $('lUsuario').value.trim().toLowerCase();
 var bv = bienvenida({ nombre: primerNombre(leerLocal('fa_nombre_' + usuario) || usuario), completa: true });
-apiSinToken('login', $('lUsuario').value, $('lPin').value).then(function (s) {
+var copiaInit = leerLocal('fa_init_' + usuario), genCli = copiaInit && copiaInit.clientes && copiaInit.genClientes && (!copiaInit.clientes[0] || 'sedes' in copiaInit.clientes[0]) ? copiaInit.genClientes : '';
+apiSinToken('login', $('lUsuario').value, $('lPin').value, genCli).then(function (s) {
 var pre = s.pre || {}; delete s.pre;
 SES = s; guardarLocal('fa_ses', s);
 guardarLocal('fa_nombre_' + s.usuario, s.nombre); guardarLocal('fa_bienvenida_' + s.usuario, hoyISO());
-if (pre.adminInit) { guardarLocal('fa_init_' + s.usuario, pre.adminInit); INIT_RECIEN = Date.now(); }
+if (pre.adminInit) { if (pre.adminInit.clientes === null && copiaInit) pre.adminInit.clientes = copiaInit.clientes; guardarLocal('fa_init_' + s.usuario, pre.adminInit); INIT_RECIEN = Date.now(); }
 if (pre.adminResumen) guardarVista('adminResumen', [], pre.adminResumen);
 (pre.listas || []).forEach(function (x) { guardarVista('adminListar', [x[0]], x[1]); });
 if (pre.tecInit) PRE_TEC = pre.tecInit;
@@ -914,7 +915,7 @@ if (dosPaneles()) m.querySelector('#mTecnico').onclick = function () { cambiarPa
 $('btnAlertas').onclick = function (ev) { ev.stopPropagation(); abrirNotificaciones(); };
 $('vista').innerHTML = cargando('Cargando…');
 var claveInit = 'fa_init_' + SES.usuario, copia = leerLocal(claveInit), arrancado = false;
-var aplicar = function (r) { AD.tecnicos = r.tecnicos; AD.tarifas = r.tarifas; AD.cat = r.catalogos; AD.clientes = r.clientes; SES.permisos = r.sesion.permisos; };
+var aplicar = function (r) { AD.tecnicos = r.tecnicos; AD.tarifas = r.tarifas; AD.cat = r.catalogos; AD.clientes = r.clientes || AD.clientes || []; SES.permisos = r.sesion.permisos; };
 $('btnActualizar').onclick = function () { actualizarApp(this, function (r) { guardarLocal(claveInit, r); aplicar(r); if (arrancado) pintarMenu(); }); };
 var empezar = function () {
 arrancado = true;
@@ -943,11 +944,11 @@ if (puede('correo')) { var mm = AD.mail || { carpeta: 'INBOX', buscar: '' }; pre
 }, 300);
 };
 if (copia && copia.sesion) { aplicar(copia); empezar(); }
-if (copia && copia.sesion && Date.now() - INIT_RECIEN < 60000) { INIT_RECIEN = 0; window.onhashchange = function () { var h = location.hash.slice(1); if (h && h !== AD.ruta) ir(h, true); }; return; }
+if (copia && copia.sesion && copia.clientes && Date.now() - INIT_RECIEN < 60000) { INIT_RECIEN = 0; window.onhashchange = function () { var h = location.hash.slice(1); if (h && h !== AD.ruta) ir(h, true); }; return; }
 api('adminInit', copia && copia.clientes && copia.genClientes && (!copia.clientes[0] || 'sedes' in copia.clientes[0]) ? copia.genClientes : '').then(function (r) {
 if (r.clientes === null) r.clientes = copia.clientes;
 guardarLocal(claveInit, r); aplicar(r);
-if (!arrancado) empezar(); else pintarMenu();
+if (!arrancado) empezar(); else { pintarMenu(); if (AD.ruta === 'clientes') ir('clientes', true); }
 }).catch(function (e) { if (!arrancado) $('vista').innerHTML = '<div class="contenido"><p class="error">' + esc(e.message) + '</p></div>'; });
 window.onhashchange = function () { var h = location.hash.slice(1); if (h && h !== AD.ruta) ir(h, true); };
 }
@@ -1281,7 +1282,8 @@ function vistaInicio() {
 var cont = pagina(saludoHora() + ', ' + primerNombre(SES.nombre), '<span class="fecha-hoy">' + esc(fechaHoyLarga()) + '</span>');
 leer('adminResumen', [], function (r) {
 var c = r.conteo;
-var alertas = r.porConfirmar.length + r.permisos.length + r.sinTecnico.length;
+var verConf = puede('recordar') && r.porConfirmar.length, verPerm = puede('recordar') && r.permisos.length, verSinTec = puede('asignar') && r.sinTecnico.length;
+var alertas = verConf || verPerm || verSinTec;
 var nRev = c.BANDEJA_REVISION !== undefined ? c.BANDEJA_REVISION : (c.CERRADA_TECNICO || 0), nLiq = c.BANDEJA_LIQUIDACION !== undefined ? c.BANDEJA_LIQUIDACION : (c.REVISADA || 0);
 [['revision', nRev], ['liquidacion', nLiq], ['cobro', (c.LIQUIDADA || 0) + (c.POR_FACTURAR || 0)]].forEach(function (x) {
 var el = document.querySelector('[data-cuenta="' + x[0] + '"]'); if (el) { el.style.display = x[1] ? '' : 'none'; el.textContent = x[1]; }
@@ -1295,10 +1297,10 @@ if (puede('revisar') && nRev) toca.push(['#06b6d4', nRev, nRev === 1 ? 'Orden po
 if (puede('liquidar') && nLiq) toca.push(['#ec4899', nLiq, nLiq === 1 ? 'Orden por liquidar' : 'Órdenes por liquidar', 'Revisadas, esperan sus valores.', 'Liquidar →', 'liquidacion']);
 if (puede('cobrar') && c.LIQUIDADA) toca.push(['#ff3b5c', c.LIQUIDADA, 'Por cobrar', conValor && r.pendientesCobro.cantidad ? pesos(r.pendientesCobro.valor) + ' pendientes en ' + nOrd(r.pendientesCobro.cantidad) + ' sin pagar.' : 'Registre el pago o pase a facturar.', 'Ir a cobrar →', 'cobro']);
 if (puede('cobrar') && c.POR_FACTURAR) toca.push(['#6366f1', c.POR_FACTURAR, 'Por facturar en Siigo', 'Envíelas a Siigo o vincule la factura.', 'Facturar →', 'cobro']);
-if (puede('editar') && r.sinTecnico.length) toca.push(['#f59e0b', r.sinTecnico.length, r.sinTecnico.length === 1 ? 'Orden sin técnico' : 'Órdenes sin técnico', primero(r.sinTecnico) + '.', 'Asignar →', '#aSinTec']);
+if (puede('asignar') && r.sinTecnico.length) toca.push(['#f59e0b', r.sinTecnico.length, r.sinTecnico.length === 1 ? 'Orden sin técnico' : 'Órdenes sin técnico', primero(r.sinTecnico) + '.', 'Asignar →', '#aSinTec']);
 if (puede('recordar') && r.porConfirmar.length) toca.push(['#8b5cf6', r.porConfirmar.length, 'Por confirmar con el cliente', 'Pregúntele al cliente si le sirve la fecha. ' + primero(r.porConfirmar) + '.', 'Ver →', '#aConf']);
 if (puede('recordar') && r.permisos.length) toca.push(['#0a6cff', r.permisos.length, 'Permisos por enviar', 'El cliente necesita los datos del técnico para dejarlo entrar.', 'Ver →', '#aPerm']);
-if (puede('editar') && r.enPausa.length) toca.push(['#a855f7', r.enPausa.length, r.enPausa.length === 1 ? 'Servicio en pausa' : 'Servicios en pausa', primero(r.enPausa) + '.', 'Ver →', '#tPausa']);
+if (puede('cerrarOficina') && r.enPausa.length) toca.push(['#a855f7', r.enPausa.length, r.enPausa.length === 1 ? 'Servicio en pausa' : 'Servicios en pausa', primero(r.enPausa) + '.', 'Ver →', '#tPausa']);
 var etapas = [
 ['#0a6cff', c.PROGRAMADA || 0, 'Programadas', r.porConfirmar.length ? r.porConfirmar.length + ' por confirmar' : 'con fecha', 'Oficina', 'crear', 'ordenes', 'PROGRAMADA'],
 ['#f59e0b', (c.EN_CURSO || 0) + (c.EN_PAUSA || 0), 'En el técnico', (c.EN_CURSO || 0) + ' en curso · ' + (c.EN_PAUSA || 0) + ' en pausa', 'Técnicos', '', 'ordenes', 'EN_CURSO'],
@@ -1323,10 +1325,10 @@ return '<button type="button" class="et' + (mia ? ' yo2' : '') + '" style="--c:'
 '<div class="rk" style="--c:#6366f1" data-tab="POR_FACTURAR"><span>Por facturar en Siigo</span><b>' + pesos(r.dinero.porFacturar) + '</b><small>' + nOrd(r.dinero.nPorFacturar) + '</small></div></div>' : '') +
 '<div class="seccion">3 · La agenda <em>quién va a dónde hoy y mañana</em></div>' +
 '<div class="rejilla"><div id="tHoy"></div><div id="tManana"></div></div>' +
-(r.enPausa.length ? '<div id="tPausa"></div>' : '') +
+(puede('cerrarOficina') && r.enPausa.length ? '<div id="tPausa"></div>' : '') +
 ((r.catalogoFuera || []).length ? '<div id="iCatalogo"></div>' : '') +
-(alertas ? '<div class="seccion">Pendientes <em>por confirmar, permisos y sin técnico</em></div><div class="rejilla">' +
-(r.porConfirmar.length ? '<div id="aConf"></div>' : '') + (r.permisos.length ? '<div id="aPerm"></div>' : '') + (r.sinTecnico.length ? '<div id="aSinTec"></div>' : '') + '</div>' : '');
+(alertas ? '<div class="seccion">Pendientes <em>' + [verConf ? 'por confirmar' : '', verPerm ? 'permisos' : '', verSinTec ? 'sin técnico' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1') + '</em></div><div class="rejilla">' +
+(verConf ? '<div id="aConf"></div>' : '') + (verPerm ? '<div id="aPerm"></div>' : '') + (verSinTec ? '<div id="aSinTec"></div>' : '') + '</div>' : '');
 if ($('iBorrador')) $('iBorrador').onclick = function () { formOrden(null, {}); };
 $$('.tc .ir', cont).forEach(function (bt) {
 bt.onclick = function () {
