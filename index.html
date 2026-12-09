@@ -10,6 +10,8 @@
   <!-- Política de contenido: la app solo habla con Apps Script, las imágenes de Drive y la tipografía de Google. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; media-src 'self' blob:; connect-src https://script.google.com https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <!-- Rapidez del ingreso (09/12/2026): la conexión con Apps Script queda abierta antes de tocar Ingresar. -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Family Air">
   <meta property="og:title" content="Family Air Workspace">
@@ -613,10 +615,13 @@ if (!$('lUsuario').value.trim()) { marcarError($('lUsuario'), 'Escriba su usuari
 if (!/^\d{6,8}$/.test($('lPin').value.trim())) { marcarError($('lPin'), 'El PIN tiene de 6 a 8 números.'); mal = true; }
 if (mal) return;
 $('btnIngresar').disabled = true;
+var tClic = Date.now(), tAntes = leerLocal('fa_tiempo_ingreso');
 var usuario = $('lUsuario').value.trim().toLowerCase();
 var bv = bienvenida({ nombre: primerNombre(leerLocal('fa_nombre_' + usuario) || usuario), completa: true });
 var copiaInit = leerLocal('fa_init_' + usuario), genCli = copiaInit && copiaInit.clientes && copiaInit.genClientes && (!copiaInit.clientes[0] || 'sedes' in copiaInit.clientes[0]) ? copiaInit.genClientes : '';
-apiSinToken('login', $('lUsuario').value, $('lPin').value, genCli).then(function (s) {
+apiSinToken('login', $('lUsuario').value, $('lPin').value, genCli, tAntes).then(function (s) {
+var espera = Date.now() - tClic;
+bv.alSalir = function () { guardarLocal('fa_tiempo_ingreso', { e: espera, t: Date.now() - tClic }); };
 var pre = s.pre || {}; delete s.pre;
 SES = s; guardarLocal('fa_ses', s);
 guardarLocal('fa_nombre_' + s.usuario, s.nombre); guardarLocal('fa_bienvenida_' + s.usuario, hoyISO());
@@ -736,21 +741,23 @@ if (!listoEn || ahora - listoEn < 300) requestAnimationFrame(cuadro);
 requestAnimationFrame(cuadro);
 function quitar(circulo) {
 if (fin) return; fin = true; clearTimeout(salida);
+if (yo.alSalir) try { yo.alSalir(); } catch (e) {}
 if (circulo && !MENOS_MOV) { el.classList.add('sale'); setTimeout(function () { el.remove(); }, 500); } else el.remove();
 }
 el.onclick = function () { if (listoEn || op.saltable) quitar(true); };
-return {
+var yo = {
 nombre: function (n) { var b = el.querySelector('[data-nombre]'); if (b && n) b.textContent = n; },
 listo: function (linea) {
 if (fin || listoEn) return;
 listoEn = performance.now(); el.classList.remove('esperando'); estado.textContent = op.completa ? 'Su día está listo ✓' : 'Listo';
 if (linea) el.querySelector('.bv-linea').innerHTML = '<i aria-hidden="true">' + (ICON[linea.icono] ? ico(linea.icono) : esc(linea.icono)) + '</i>' + esc(linea.texto); else el.classList.add('sin-linea');
 el.classList.add('listo');
-var sale = Math.max(t0 + (op.completa ? 900 : linea ? 600 : 0), listoEn + (linea ? (op.completa ? 450 : 500) : op.completa ? 300 : 150));
+var sale = Math.max(t0 + (op.completa ? 900 : linea ? 600 : 0), listoEn + (linea ? (op.completa ? 250 : 500) : op.completa ? 250 : 150));
 salida = setTimeout(function () { quitar(true); }, Math.max(0, sale - performance.now()));
 },
 quitar: function () { quitar(false); }
 };
+return yo;
 }
 var ABRIENDO = { adminDetalle: 'Abriendo la orden', adminCliente: 'Abriendo el cliente', adminListar: 'Abriendo la lista', adminDashboard: 'Abriendo el resumen financiero',
 informesListar: 'Abriendo los informes', mercadeoFijos: 'Abriendo Mercadeo', mercadeoReactivacion: 'Abriendo Mercadeo', mercadeoMeses: 'Abriendo Mercadeo', adminProspectos: 'Abriendo Prospectos' };
@@ -841,6 +848,13 @@ this.setAttribute('aria-pressed', String(ver)); this.setAttribute('aria-label', 
 $('lPin').focus();
 };
 $('lPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') ingresar(); });
+var DESPERTADO = 0;
+function despertar() {
+if (SES || Date.now() - DESPERTADO < 120000) return;
+DESPERTADO = Date.now();
+apiSinToken('validarSesion', '').catch(function () {});
+}
+['lUsuario', 'lPin'].forEach(function (id) { $(id).addEventListener('focus', despertar); $(id).addEventListener('input', despertar); });
 
 window.addEventListener('load', function () {
 var arranque = document.getElementById('arranque'); if (arranque) requestAnimationFrame(function () { arranque.remove(); });
