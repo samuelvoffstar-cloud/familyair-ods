@@ -1073,6 +1073,41 @@ input[type=checkbox]:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--
 select:not([multiple]) { -webkit-appearance: none; appearance: none; padding-right: 32px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a6cff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center / 14px no-repeat; cursor: pointer; }
 input::-webkit-calendar-picker-indicator { opacity: .9; cursor: pointer; width: 16px; height: 16px; padding: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a6cff' stroke-width='2.2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='4'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center / 16px no-repeat; }
 input[type=time]::-webkit-calendar-picker-indicator { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a6cff' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+.panel-notif { top: 74px; right: 20px; width: 440px; max-height: min(78vh, 760px); background: #f5f8fd; border: 1px solid #dbe6f4; border-radius: 22px; overflow: hidden; box-shadow: 0 28px 60px -18px rgba(0,40,120,.35), 0 2px 8px rgba(0,40,120,.06); }
+.panel-notif .ncab-panel { padding: 16px 16px 16px 20px; border: 0; color: #fff;
+background: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px) 0 0 / 28px 28px,
+radial-gradient(80% 120% at 100% 0%, #38d6ff 0%, rgba(56,214,255,0) 70%), linear-gradient(135deg, #0a7dff, #0057f0 55%, #0036c9); }
+.panel-notif .ncab-panel b { display: block; font-size: 18px; font-weight: 900; letter-spacing: -.01em; }
+.panel-notif .ncab-panel small { display: block; font-size: 12.5px; font-weight: 700; color: #c7f3ff; margin-top: 1px; }
+.panel-notif .ncerrar { width: 38px; height: 38px; padding: 0; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); color: #fff; }
+.panel-notif .ncerrar:hover { background: rgba(255,255,255,.26); }
+.panel-notif .ncerrar svg { width: 18px; height: 18px; }
+.panel-notif .ncuerpo { padding: 6px 12px 14px; }
+.panel-notif .ngrupo { padding: 10px 0 4px; border: 0; }
+.panel-notif .ncab { padding: 2px 4px 8px; gap: 10px; }
+.panel-notif .ncab b { font-size: 14.5px; font-weight: 900; color: #0b1f3a; }
+.panel-notif .nico { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; color: var(--c); background: color-mix(in srgb, var(--c) 13%, #fff); }
+.panel-notif .nico svg { width: 17px; height: 17px; }
+.panel-notif .ncab .cuenta { min-width: 24px; height: 22px; display: grid; place-items: center; padding: 0 7px; border-radius: 11px; font-size: 12px; font-weight: 900; color: #fff; background: var(--c); }
+.panel-notif .enlace-btn { font-size: 13px; font-weight: 800; color: #0a6cff; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+.panel-notif .enlace-btn::after { content: ' →'; }
+.panel-notif .enlace-btn:hover { background: #e8f1ff; }
+.panel-notif .nitem { position: relative; overflow: hidden; background: #fff; border: 1px solid #e3eaf3; border-radius: 14px; padding: 10px 12px 10px 16px; margin-bottom: 7px; font-size: 13.5px; font-weight: 700; color: #1f2937; line-height: 1.35; box-shadow: 0 1px 2px rgba(0,40,120,.04); transition: transform 120ms ease-out, box-shadow 120ms ease-out, border-color 120ms ease-out; }
+.panel-notif .nitem::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+.panel-notif .nitem:hover { background: #fff; transform: translateY(-1px); border-color: color-mix(in srgb, var(--c) 40%, #e3eaf3); box-shadow: 0 8px 18px -8px rgba(0,40,120,.25); }
+.panel-notif .nitem b { color: var(--c); font-weight: 900; }
+.panel-notif .nitem .gris { font-weight: 600; font-size: 12.5px; }
+.panel-notif .nitem small { font-size: 12px; font-weight: 600; margin-top: 4px; color: #5f6b79; }
+.panel-notif .nfila { gap: 8px; margin-bottom: 7px; }
+.panel-notif .nfila .nitem { margin-bottom: 0; }
+.panel-notif .nwa { border-radius: 12px; padding: 8px 12px; font-weight: 800; }
+.panel-notif .nueva { background: #12b886; border-radius: 6px; padding: 1px 6px; font-size: 10.5px; font-weight: 900; vertical-align: 1px; }
+.panel-notif .nvacio { display: grid; justify-items: center; gap: 4px; padding: 34px 10px; color: #5f6b79; font-size: 13px; }
+.panel-notif .nvacio svg { width: 34px; height: 34px; color: #0a6cff; margin-bottom: 6px; }
+.panel-notif .nvacio b { color: #0b1f3a; font-size: 15px; }
+@media (max-width: 640px) {
+.panel-notif { top: auto; right: 0; width: auto; max-height: 82vh; border-radius: 22px 22px 0 0; }
+}
 </style>
 
 </head>
@@ -2073,12 +2108,20 @@ var g = ((n || {}).grupos || []).filter(function (x) { return x.clave === 'nueva
 if (g) { guardarLocal(claveNotifVistas(), g.items.map(function (x) { return x.id; })); pintarCampana(); }
 });
 }
+var NOTIF_ESTILO = {
+revision: ['#0bb5d8', 'revision'], liquidacion: ['#ff3d8b', 'liquidacion'], nuevas: ['#0a6cff', 'ordenes'],
+pausasVencidas: ['#8b5cf6', 'retorno'], recordarMant: ['#12b886', 'calendario'], porConfirmar: ['#a855f7', 'calendario'],
+visitas: ['#12b886', 'calendario'], permisos: ['#0a6cff', 'alerta'], sinTecnico: ['#f59e0b', 'clientes'],
+anuladas: ['#e5484d', 'alerta'], esperandoOC: ['#f59e0b', 'cobro'], porFacturar: ['#6366f1', 'cobro'], catalogo: ['#5f6b79', 'herramienta']
+};
 function pintarPanelNotif(cargandoPanel) {
 var p = $('panelNotif'); if (!p) return;
 var n = AD.notif || { grupos: [] }, vistas = leerLocal(claveNotifVistas()) || [];
-var cuerpo = cargandoPanel ? cargando('Cargando…') : !n.grupos.length ? '<p class="gris" style="margin:8px 4px">No hay pendientes.</p>' :
+var total = cuentaNotificaciones(n);
+var cuerpo = cargandoPanel ? cargando('Cargando…') : !n.grupos.length ? '<div class="nvacio">' + ICON.campana + '<b>Todo al día</b><span>No hay pendientes.</span></div>' :
 n.grupos.map(function (g) {
-return '<section class="ngrupo"><div class="ncab"><b>' + esc(g.titulo) + '</b><span class="cuenta">' + g.total + '</span>' +
+var e = NOTIF_ESTILO[g.clave] || ['#0a6cff', 'campana'];
+return '<section class="ngrupo" style="--c:' + e[0] + '"><div class="ncab"><span class="nico">' + (ICON[e[1]] || ICON.campana) + '</span><b>' + esc(g.titulo) + '</b><span class="cuenta">' + g.total + '</span>' +
 (g.ir !== 'inicio' || g.total > 5 ? '<button class="enlace-btn" data-ver="' + esc(g.ir) + '" data-tab="' + esc(g.tab) + '">Ver todas</button>' : '') + '</div>' +
 (g.wa ? g.items : g.items.slice(0, 5)).map(function (x) {
 var nueva = g.clave === 'nuevas' && vistas.indexOf(x.id) < 0;
@@ -2090,7 +2133,8 @@ return '<div class="nfila">' + boton + (x.wa.tel ? enlaceWhatsapp(x.wa.tel, x.wa
 : '<span class="gris nwa-sin">Sin teléfono</span>') + '</div>';
 }).join('') + '</section>';
 }).join('');
-p.innerHTML = '<div class="ncab-panel"><b>Pendientes</b><button class="sec" data-cerrar-notif>Cerrar</button></div><div class="ncuerpo">' + cuerpo + '</div>';
+p.innerHTML = '<div class="ncab-panel"><div><b>Pendientes</b><small>' + (cargandoPanel ? 'Revisando…' : total ? total + ' por atender' : 'Todo al día') + '</small></div>' +
+'<button class="ncerrar" data-cerrar-notif title="Cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="ncuerpo">' + cuerpo + '</div>';
 p.querySelector('[data-cerrar-notif]').onclick = cerrarNotificaciones;
 $$('[data-orden]', p).forEach(function (b) { b.onclick = function () { cerrarNotificaciones(); ir('orden/' + b.getAttribute('data-orden')); }; });
 $$('[data-rec]', p).forEach(function (a) { a.addEventListener('click', function () { a.classList.add('hecho'); registrarRecordatorio(a.getAttribute('data-rec')); }); });
