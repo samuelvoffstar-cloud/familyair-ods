@@ -936,8 +936,10 @@ if (puede('finanzas')) l.push(['adminDashboard', [(AD.finanzas && AD.finanzas.me
 if (puede('liquidar')) l.push(['adminListar', [{ estados: ['LIQUIDADA'] }]]);
 if (puede('calendario')) { var c = AD.cal || { vista: window.innerWidth < 720 ? 'dia' : 'semana', fecha: hoyISO(0) }, rc = rangoCal(c.vista, c.fecha); l.push(['adminCalendario', [{ desde: rc.desde, hasta: rc.hasta }]]); }
 l.forEach(function (x) { if (x[2]) detalles(copiaVista(x[0], x[1])); });
-precargarLote('adminLote', l).then(function () { precargarDetalles(ids); });
+precargarLote('adminLote', l).then(function () {
+precargarDetalles(ids);
 if (puede('correo')) { var mm = AD.mail || { carpeta: 'INBOX', buscar: '' }; precargarLote('adminLote', [['adminCorreoLista', [{ carpeta: mm.carpeta, buscar: mm.buscar }]], ['adminCorreoEtiquetas', []]]); }
+});
 }, 300);
 };
 if (copia && copia.sesion) { aplicar(copia); empezar(); }
