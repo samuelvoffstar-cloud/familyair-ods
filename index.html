@@ -3851,8 +3851,13 @@ var u = a.ultima;
 c.innerHTML = '<b>Airton busca clientes</b> <span class="gris">· dos campañas al mes · ' + (!a.plan.guardado ? 'guarde el plan para empezar' : a.hecha ? 'la próxima: ' + esc(fechaAmable(a.proxima)) : 'la de esta quincena está pendiente') +
 ' · Claude: USD ' + String(a.gasto).replace('.', ',') + ' de ' + a.tope + ' este mes</span>' +
 (u ? '<p class="gris">Última: ' + esc(String(u.fecha).slice(0, 10)) + (u.enCurso ? ' · en curso' : ' · ' + (u.nuevos || 0) + ' negocios nuevos · ' + (u.redactados || 0) + ' mensajes listos') + (u.error ? ' · <span class="error">' + esc(u.error) + '</span>' : '') + '</p>' : '') +
-'<div class="acciones"><button class="sec" id="prPlan">Plan</button>' + (a.hecha ? '' : '<button id="prCamp"' + (a.hayClaude && r.hayLlave ? '' : ' disabled title="Faltan las llaves de Google Maps o de Claude"') + '>Hacer la campaña de esta quincena</button>') + '</div>';
+'<div class="acciones"><button class="sec" id="prPlan">Plan</button>' + (a.faltan ? '<button class="sec" id="prFalt"' + (a.hayClaude ? '' : ' disabled title="Falta la llave de Claude"') + '>Redactar los que faltan (' + a.faltan + ')</button>' : '') + (a.hecha ? '' : '<button id="prCamp"' + (a.hayClaude && r.hayLlave ? '' : ' disabled title="Faltan las llaves de Google Maps o de Claude"') + '>Hacer la campaña de esta quincena</button>') + '</div>';
 $('prPlan').onclick = function () { modalPlanProsp(a); };
+if ($('prFalt')) $('prFalt').onclick = function () {
+pantallaCarga(api('adminProspRedactarFaltantes'), 'Mensajes de Airton', 'Redactando los mensajes que faltan…', function (x) { return x.redactados + ' mensajes listos'; })
+.then(function () { VISTAS_T0('adminProspectos'); vistaProspectos(); })
+.catch(function (e) { aviso(e.message, 8000, 'error'); });
+};
 if ($('prCamp')) $('prCamp').onclick = function () {
 confirmar('Airton hará ' + a.plan.busquedas + ' búsquedas en Google Maps, les pondrá puntaje y redactará los mensajes. Tarda unos 2 minutos. Es la campaña de esta quincena.', 'Hacer campaña').then(function (si) {
 if (!si) return;
