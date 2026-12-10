@@ -3848,7 +3848,7 @@ function esCelular(t) { return /^3\d{9}$/.test(telLimpio(t).replace(/^57/, ''));
 function pintarAirtonProsp() {
 var r = AD.prospDatos, a = r && r.airton, c = $('prIA'); if (!c || !a) return;
 var u = a.ultima;
-c.innerHTML = '<b>Airton busca clientes</b> <span class="gris">· dos campañas al mes · ' + (!a.plan.guardado ? 'guarde el plan para empezar' : a.hecha ? 'la próxima: ' + esc(fechaAmable(a.proxima)) : 'la de esta quincena está pendiente') +
+c.innerHTML = '<b>Airton busca clientes</b> <span class="gris">· ' + (!a.plan.guardado ? 'guarde el plan para empezar' : !a.plan.auto ? 'campaña automática apagada' : 'dos campañas al mes · ' + (a.hecha ? 'la próxima: ' + esc(fechaAmable(a.proxima)) : 'la de esta quincena está pendiente')) +
 ' · Claude: USD ' + String(a.gasto).replace('.', ',') + ' de ' + a.tope + ' este mes</span>' +
 (u ? '<p class="gris">Última: ' + esc(String(u.fecha).slice(0, 10)) + (u.enCurso ? ' · en curso' : ' · ' + (u.nuevos || 0) + ' negocios nuevos · ' + (u.redactados || 0) + ' mensajes listos') + (u.error ? ' · <span class="error">' + esc(u.error) + '</span>' : '') + '</p>' : '') +
 '<div class="acciones"><button class="sec" id="prPlan">Plan</button>' + (a.faltan ? '<button class="sec" id="prFalt"' + (a.hayClaude ? '' : ' disabled title="Falta la llave de Claude"') + '>Redactar los que faltan (' + a.faltan + ')</button>' : '') + (a.hecha ? '' : '<button id="prCamp"' + (a.hayClaude && r.hayLlave ? '' : ' disabled title="Faltan las llaves de Google Maps o de Claude"') + '>Hacer la campaña de esta quincena</button>') + '</div>';
@@ -3869,13 +3869,14 @@ pantallaCarga(api('adminProspCampana'), 'Campaña de Airton', 'Buscando negocios
 }
 function modalPlanProsp(a) {
 var r = AD.prospDatos, p = a.plan;
-var m = modal('Plan de Airton', '<p class="gris">Dos veces al mes (la primera mañana de cada quincena) Airton hace estas búsquedas, sin repetir lo ya buscado, y redacta el primer WhatsApp de los mejores. Enviar siempre lo hace una persona.</p>' +
+var m = modal('Plan de Airton', '<p class="gris">Con la casilla de abajo marcada, dos veces al mes (la primera mañana de cada quincena) Airton hace estas búsquedas, sin repetir lo ya buscado, y redacta el primer WhatsApp de los mejores. Enviar siempre lo hace una persona.</p>' +
 '<label>Sectores</label><div class="pr-plan-s">' + r.sectores.map(function (n, i) { return '<label class="chk"><input type="checkbox" data-sec="' + i + '"' + (p.sectores.indexOf(i) >= 0 ? ' checked' : '') + '> ' + esc(n) + '</label>'; }).join('') + '</div>' +
 '<label for="ppZonas">Zonas (una por línea)</label><textarea id="ppZonas" rows="5">' + esc(p.zonas.join('\n')) + '</textarea>' +
 '<label for="ppBus">Búsquedas por campaña (cada una trae hasta 20 negocios)</label><select id="ppBus">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option' + (n === p.busquedas ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' +
+'<label class="chk"><input type="checkbox" id="ppAuto"' + (p.auto ? ' checked' : '') + '> Hacer la campaña sola cada quincena</label>' +
 '<div class="acciones der"><button id="ppOk">Guardar plan</button></div>', 560);
 m.querySelector('#ppOk').onclick = function () {
-var b = this, d = { sectores: $$('[data-sec]', m).filter(function (c) { return c.checked; }).map(function (c) { return Number(c.getAttribute('data-sec')); }), zonas: m.querySelector('#ppZonas').value, busquedas: Number(m.querySelector('#ppBus').value) };
+var b = this, d = { sectores: $$('[data-sec]', m).filter(function (c) { return c.checked; }).map(function (c) { return Number(c.getAttribute('data-sec')); }), zonas: m.querySelector('#ppZonas').value, busquedas: Number(m.querySelector('#ppBus').value), auto: m.querySelector('#ppAuto').checked };
 b.disabled = true;
 api('adminProspPlan', d).then(function (na) { AD.prospDatos.airton = na; m.remove(); pintarAirtonProsp(); aviso('Plan guardado.', 2500, 'exito'); })
 .catch(function (e) { b.disabled = false; aviso(e.message, 6000, 'error'); });
