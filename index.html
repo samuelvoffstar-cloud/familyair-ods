@@ -1634,6 +1634,7 @@ b('aRegOC', d.ocNumero ? 'Cambiar orden de compra' : 'Registrar orden de compra'
 }
 if (d.estado === 'POR_FACTURAR' && puede('cobrar') && !d.esperandoOC) { if (!d.siigoId) { if (d.desdeCotizacion) b('aVincular', 'Facturar desde la cotización', 'sec'); else b('aSiigo', 'Enviar a Siigo', 'sec'); } b('aFacturaOk', 'Factura terminada', 'ok'); }
 if (['COMPLETADA', 'LIQUIDADA', 'POR_FACTURAR'].indexOf(d.estado) >= 0 && puede('retorno')) b('aRetorno', 'Retorno', 'sec');
+if (d.estado === 'COMPLETADA' && d.tipoOrden === 'GARANTIA' && !d.siigoId && puede('revisar')) b('aReliquidar', 'Volver a liquidar', 'sec');
 if (['LIQUIDADA', 'POR_FACTURAR', 'COMPLETADA'].indexOf(d.estado) >= 0 && puede('soporte')) b('aDescOds', ICON.descargar + ' Descargar ODS', 'sec');
 if (['CERRADA_TECNICO', 'REVISADA', 'LIQUIDADA', 'POR_FACTURAR', 'COMPLETADA'].indexOf(d.estado) >= 0 && puede('soporte')) b('aSoporte', ICON.wa + (esCobro(d) ? ' Enviar cobro' : ' Enviar soporte'), d.estado === 'CERRADA_TECNICO' || d.soporteEnviado ? 'sec' : '');
 if (d.recordatorio && puede('recordar')) b('aRecordar', ICON.wa + (d.recordatorio.tipo === 'MANT2' ? ' Segundo recordatorio' : d.recordatorio.tipo === 'MANT' ? ' Recordar mantenimiento' : ' Recordar visita') + (d.recordatorio.hecho ? ' de nuevo' : ''), d.recordatorio.hecho ? 'sec' : '');
@@ -1789,6 +1790,7 @@ boton.disabled = true;
 return promesa.then(function (nd) { aviso(msg, 0, 'exito'); pintarDetalle(cont, nd); }).catch(function (e) { aviso(e.message, 0, 'error'); boton.disabled = false; });
 };
 accion('aRevisar', function () { ejecutar(this, pantallaCarga(api('adminRevisar', d.id), 'Revisando ' + d.id, 'Guardando la revisión…', d.enRetorno ? 'Retorno completado' : d.tipoOrden === 'SIN_COBRO' ? 'Servicio sin cobro completado' : d.id + ' revisada. Pasa a Liquidación'), d.enRetorno ? 'Retorno completado.' : d.tipoOrden === 'SIN_COBRO' ? 'Servicio sin cobro completado.' : 'Orden revisada: pasa a liquidación.'); });
+accion('aReliquidar', function () { pedirTexto('Volver a liquidar ' + d.id, 'Motivo (ej.: llegó la relación de pago de la marca). Pasa a Revisión → Garantías por liquidar y el cobro anterior queda en el historial.', function (t, m) { return api('adminReliquidarGarantia', d.id, t).then(function (nd) { m.remove(); aviso('Garantía en Garantías por liquidar.', 0, 'exito'); pintarDetalle(cont, nd); }); }); });
 accion('aDevolver', function () { pedirTexto('Devolver al técnico', 'Motivo (el técnico lo verá en el historial)', function (t, m) { return api('adminDevolver', d.id, t).then(function (nd) { m.remove(); aviso('Orden devuelta al técnico.', 0, 'exito'); pintarDetalle(cont, nd); }); }); });
 accion('aRecordar', function () {
 var boton = this;
