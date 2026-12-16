@@ -470,7 +470,7 @@ if (b.hasAttribute('data-todas')) { traer(mes).then(todas); return; }
 if (b.hasAttribute('data-marcas')) { delete R.vistas[mes]; traer(mes).then(marcas); return; }
 if (b.hasAttribute('data-editar')) { delete R.vistas[mes]; traer(mes).then(function (v) { editor(v, cont); }); return; }
 if (b.hasAttribute('data-preparar')) {
-var hacer = function () { api('adminRecapPreparar', mes).then(function (v) { R.vistas[mes] = v; aviso('Recap preparado. Revíselo antes de publicar.', 4000, 'exito'); vista(cont); editor(v, cont); }).catch(function (x) { aviso(x.message, 6000, 'error'); }); };
+var hacer = function () { pantallaCarga(api('adminRecapPreparar', mes), 'Recap del mes', 'Preparando el recap…', null).then(function (v) { R.vistas[mes] = v; aviso('Recap preparado. Revíselo antes de publicar.', 4000, 'exito'); vista(cont); editor(v, cont); }).catch(function (x) { aviso(x.message, 6000, 'error'); }); };
 if (b.hasAttribute('data-otra')) confirmar('Se vuelven a calcular los números y los textos. Lo que usted editó se pierde. ¿Seguimos?', 'Preparar de nuevo').then(function (si) { if (si) hacer(); }); else hacer();
 }
 };
@@ -515,7 +515,7 @@ else if (ev.target.closest('[data-pub]')) {
 var hasta = m.querySelector('#rcH').value;
 confirmar('Al publicar, todo el equipo lo ve y le sale en el Inicio hasta el ' + fechaAmable(hasta || v.hasta) + '. Después no se puede editar. ¿Publicamos?', 'Publicar').then(function (si) {
 if (!si) return;
-guardar().then(function () { return api('adminRecapPublicar', v.mes, hasta); }).then(function (d) { delete R.vistas[v.mes]; m.remove(); aviso('Recap publicado.', 4000, 'exito'); if (cont) pintarSeccion(cont, d); }).catch(function (x) { aviso(x.message, 6000, 'error'); });
+pantallaCarga(guardar().then(function () { return api('adminRecapPublicar', v.mes, hasta); }), 'Recap del mes', 'Publicando…', null).then(function (d) { delete R.vistas[v.mes]; m.remove(); aviso('Recap publicado.', 4000, 'exito'); if (cont) pintarSeccion(cont, d); }).catch(function (x) { aviso(x.message, 6000, 'error'); });
 });
 }
 };
