@@ -33,6 +33,7 @@ var CSS =
 '.rc-in .n,.rc-in .m{animation:rcSube .5s cubic-bezier(.2,.9,.3,1.2) both}.rc-in .tag{animation:rcSube .45s .15s both}' +
 '@keyframes rcSube{from{opacity:0;transform:translateY(18px)}}' +
 '@media (prefers-reduced-motion:reduce){.rc-in .n,.rc-in .m,.rc-in .tag{animation:none}}' +
+'@media (prefers-reduced-motion:reduce){.rc-c .rc-bar b:not(.lleno){animation-duration:var(--rcd,11s)!important;animation-iteration-count:1!important}}' +
 '.rc-sec{display:grid;gap:14px}.rc-sec .tarjeta{margin:0}.rc-fila{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}.rc-fila .tx{flex:1;min-width:200px}' +
 '.rc-g{color:var(--gris);font-size:13px;font-weight:700}.rc-chip{display:inline-block;font-size:11px;letter-spacing:1.4px;font-weight:900;border-radius:8px;padding:3px 8px;line-height:1.4;text-transform:uppercase;background:#e3efff;color:var(--az-osc,#0a5bd6)}' +
 '.rc-chip.amb{background:var(--ambar-claro);color:var(--ambar)}.rc-chip.lima{background:#c6ff3d;color:#0b1640}' +
@@ -256,7 +257,7 @@ return Math.max(10, Math.min(30, Math.round(4 + n / 3)));
 }
 function htmlTarjeta(t, v, i, tot, conBarras) {
 var b = '';
-if (conBarras) { b = '<div class="rc-bar">'; for (var k = 0; k < tot; k++) b += '<i class="' + (k < i ? 'on' : '') + '">' + (k === i ? '<b class="' + (t.fin || k === tot - 1 ? 'lleno' : '') + '" style="animation-duration:' + segundos(t) + 's"></b>' : '') + '</i>'; b += '</div>'; }
+if (conBarras) { b = '<div class="rc-bar">'; for (var k = 0; k < tot; k++) b += '<i class="' + (k < i ? 'on' : '') + '">' + (k === i ? '<b class="' + (t.fin || k === tot - 1 ? 'lleno' : '') + '" style="--rcd:' + segundos(t) + 's;animation-duration:' + segundos(t) + 's"></b>' : '') + '</i>'; b += '</div>'; }
 return '<div class="rc-c" style="' + fondo(t.f) + ';color:' + t.c + '">' + b + '<div class="top">' + logo(t.c) + '<span>Recap · ' + cap(v.mesNombre) + ' ' + v.anio + '</span></div>' + t.h + '</div>';
 }
 
