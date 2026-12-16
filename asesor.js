@@ -146,36 +146,44 @@ if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; }
 if (ultimo) ultimo.onended = function () { FUENTES = []; if (bien) bien(); };
 }).catch(function () { if (mal) mal(); });
 }
+function trozos(t) {
+var f = plano(t).match(/[^.!?]+[.!?]*\s*/g) || [t], n = Math.min(3, f.length), tam = Math.ceil(f.length / n), out = [];
+for (var i = 0; i < f.length; i += tam) out.push(f.slice(i, i + tam).join('').trim());
+return out.filter(String);
+}
 function partir(t) { t = plano(t); var m = /^(.{20,160}?[.!?])\s+(.+)$/.exec(t); return m ? [m[1], m[2]] : [t]; }
 function hablar(texto, fin, vozInicio) {
 callar();
 var turno = ++TURNO_VOZ, listo = false, acabar = function () { if (listo) return; listo = true; if (fin) fin(); };
 var aCelular = function (t) { if (turno === TURNO_VOZ) vozCelular(t, acabar); };
 if (!CTX || !VOZ_OK) return vozCelular(texto, acabar);
+if (!vozInicio && MUL && MUL[texto]) return tocar(MUL[texto], acabar, function () { aCelular(texto); });
 var sonar = function (l, siFalla) { if (turno === TURNO_VOZ) tocar(l, acabar, function () { aCelular(siFalla); }); };
 var error = function (e, t) { if (/VOZ_NO_DISPONIBLE/.test(e.message)) VOZ_OK = false; aCelular(t); };
 if (vozInicio && (vozInicio.audioResto || !vozInicio.resto)) return sonar([vozInicio.audio, vozInicio.audioResto], texto);
 if (vozInicio) {
-var resto = llamar('adminAsesorVoz', [vozInicio.resto]); resto.catch(function () {});
+var resto = llamar('adminAsesorVoz', [trozos(vozInicio.resto)]); resto.catch(function () {});
 return tocar(vozInicio.audio, function () {
 if (turno !== TURNO_VOZ) return;
-resto.then(function (r) { sonar(r.audio, vozInicio.resto); }).catch(function (e) { error(e, vozInicio.resto); });
+resto.then(function (r) { sonar(r.audios, vozInicio.resto); }).catch(function (e) { error(e, vozInicio.resto); });
 }, function () { aCelular(texto); });
 }
 llamar('adminAsesorVoz', [partir(texto)]).then(function (r) { sonar(r.audios, texto); }).catch(function (e) { error(e, texto); });
 }
 var MULETILLAS = [[/orden|historial|agenda|cliente/i, 'Déjeme mirar la orden.'], [/manuales/i, 'Reviso el manual del fabricante.'], [/internet/i, 'Lo busco en internet, un momento.'],
 [/tabla|carga t/i, 'Hago la cuenta.'], [/cifras|cartera|resumen/i, 'Reviso las cifras.'], [/casos/i, 'Miro si ya nos pasó antes.'], [/pregunta/i, 'Ya le digo.']];
-var MUL = null;
+var MUL = null, VOZ_CLAVE = '';
+var SALUDO_FRASE = 'Hola. ¿En qué le ayudo?', SALUDO_RE = /^(hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|buen d[ií]a|qu[eé] m[aá]s|hey)( airton)?[\s,.!¡¿?]*$/i;
 function prepararMuletillas() {
 if (MUL || !CTX || !VOZ_OK) return;
-try { MUL = JSON.parse(localStorage.getItem('fa_airton_mul_v1') || 'null'); } catch (e) { MUL = null; }
+var clave = 'fa_airton_mul_v2_' + VOZ_CLAVE; // con otra voz (voz fija nueva) se vuelven a generar
+try { MUL = JSON.parse(localStorage.getItem(clave) || 'null'); } catch (e) { MUL = null; }
 if (MUL) return;
 MUL = {};
-var frases = MULETILLAS.map(function (m) { return m[1]; });
+var frases = MULETILLAS.map(function (m) { return m[1]; }).concat([SALUDO_FRASE]);
 llamar('adminAsesorVoz', [frases]).then(function (r) {
 frases.forEach(function (f, i) { if (r.audios[i]) MUL[f] = r.audios[i]; });
-try { localStorage.setItem('fa_airton_mul_v1', JSON.stringify(MUL)); } catch (e) {}
+try { localStorage.setItem(clave, JSON.stringify(MUL)); } catch (e) {}
 }).catch(function () { MUL = null; });
 }
 function muletilla(paso, dichas) {
@@ -332,6 +340,7 @@ $$('[data-sug]', raiz).forEach(function (b) { b.onclick = function () { q('#asPr
 q('#asHabla').onchange = function () { habla = this.checked; guardado('habla', habla ? '1' : '0'); if (habla) audioListo(); };
 
 var pintarEstado = function (e) {
+if (e.vozClave) VOZ_CLAVE = e.vozClave;
 var g = document.getElementById('asGasto'), tope = e.quedanHoy == null ? 'sin tope diario' : 'quedan ' + e.quedanHoy + ' de ' + (e.topeDia || 20) + ' consultas hoy';
 var saldo = e.saldo && e.saldo.aviso ? '<div class="as-saldo">Se han gastado USD ' + String(e.saldo.gastadoDesdeRecarga).replace('.', ',') + ' desde la última recarga: revise el saldo en console.anthropic.com.</div>' : '';
 if (g) {
@@ -363,7 +372,8 @@ var texto = r.respuesta, oir = r.hablado || texto;
 el.innerHTML = '<b class="as-nombre">Airton:</b>' + md(texto) + '<div class="as-pie">' +
 '<button class="link" data-oir>' + ico('sonido') + ' Repetir</button><button class="link" data-callar>' + ico('detener') + ' Detener</button><button class="link" data-copiar>' + SVG.copiar + ' Copiar</button>' +
 (r.idTurno !== undefined ? '<span data-val><button class="link" data-util>' + SVG.bien + ' Útil</button><button class="link" data-noutil>' + SVG.mal + ' No útil</button></span>' : '') +
-(r.costo != null ? '<small class="gris">' + (r.segundos ? String(r.segundos).replace('.', ',') + ' s · ' : '') + 'USD ' + String(r.costo).replace('.', ',') + '</small>' : '') + '</div>';
+(r.rapida ? '<small class="gris">Respuesta rápida' + (r.segundos ? ' · ' + String(r.segundos).replace('.', ',') + ' s' : '') + '</small>' :
+r.costo != null ? '<small class="gris">' + (r.segundos ? String(r.segundos).replace('.', ',') + ' s · ' : '') + 'USD ' + String(r.costo).replace('.', ',') + '</small>' : '') + '</div>';
 Q(el, '[data-oir]').onclick = function () { audioListo(); hablar(oir); };
 Q(el, '[data-callar]').onclick = function () { callar(); };
 Q(el, '[data-copiar]').onclick = function () {
@@ -434,6 +444,14 @@ q('#asNueva').style.display = ''; if (voz) terminar(); return;
 }
 var conFotos = fotos.slice(), conPdfs = pdfs.slice(), fondo = q('#asFondo').checked, hablar2 = !voz && habla;
 agregar('yo', adjuntosHtml(conFotos, conPdfs) + (voz ? '<span class="as-voz">' + ico('mic') + '</span>' : '') + md(pregunta || (conPdfs.length ? '(PDF)' : conFotos.length > 1 ? '(' + conFotos.length + ' fotos)' : '(foto)')));
+if (!conFotos.length && !conPdfs.length && SALUDO_RE.test(pregunta)) {
+var rs = { respuesta: SALUDO_FRASE, hablado: SALUDO_FRASE, rapida: 'saludo', segundos: 0 };
+pintarRespuesta(agregar('asesor', ''), rs, pregunta);
+hist.push({ rol: 'yo', texto: pregunta }, { rol: 'asesor', texto: SALUDO_FRASE });
+q('#asPregunta').value = '';
+if (voz || hablar2) { audioListo(); prepararMuletillas(); hablar(SALUDO_FRASE, function () { if (luego) luego(); }); } else if (luego) luego();
+return;
+}
 var espera = agregar('asesor', '<span class="as-paso">Airton está pensando…</span>', 'esperando');
 q('#asPregunta').value = ''; fotos = []; pdfs = []; pintarAdjuntos();
 q('#asEnviar').disabled = true;
