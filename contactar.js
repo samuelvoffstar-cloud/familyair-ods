@@ -201,5 +201,5 @@ $$('[data-m]', m).forEach(function (b) { b.onclick = function () { ok(en(Number(
 $('ctOk').onclick = function () { ok($('ctVolver').value); };
 }
 
-window.MOD_contactar = { vista: vista };
+window.MOD_contactar = { vista: vista, editarTextos: editarTextos };
 })();
