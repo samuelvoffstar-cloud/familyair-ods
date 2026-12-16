@@ -1447,7 +1447,7 @@ return f0 && f0 <= hoyISO(-3) ? ['Insistir', quien, ''] : ['Esperar el pago', qu
 
 function vistaInicio() {
 var cont = pagina(saludoHora() + ', ' + primerNombre(SES.nombre), '<span class="fecha-hoy">' + esc(fechaHoyLarga()) + '</span>');
-if (puede('pendientes') && !pronto('pendientes')) modulo('pendientes').then(function (M) { if ((AD.ruta || 'inicio') === 'inicio') M.inicio(cont); }).catch(function () {});
+if (puede('pendientes') && !pronto('pendientes')) modulo('pendientes').then(function (M) { M.inicio(); }).catch(function () {});
 leer('adminResumen', [], function (r) {
 if (r.recap) modulo('recap').then(function (M) { if ((AD.ruta || 'inicio') === 'inicio') M.inicio(cont, r.recap); if (puedeRefrescar()) M.auto(r.recap); }).catch(function () {});
 var c = r.conteo;
