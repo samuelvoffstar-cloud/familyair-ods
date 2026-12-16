@@ -886,22 +886,10 @@ $$('[data-c]', m).forEach(function (b) { b.onclick = function () { mover(b.getAt
 $$('[data-p]', m).forEach(function (b) { b.onclick = function () { mover(t.col, b.getAttribute('data-p') === 'arriba'); }; });
 }
 
-function inicio(cont) {
-var pon = function (d) {
-cuenta(d);
-var l = d.tarjetas.filter(function (t) { return !t.arch && t.col !== 'HECHO' && t.vence && t.vence <= d.hoy; })
-.sort(function (a, b) { return (a.vence + (a.venceHora || '99')).localeCompare(b.vence + (b.venceHora || '99')); });
+function inicio() {
 var viejo = $('pdIni'); if (viejo) viejo.remove();
-if (!l.length || !cont.parentNode) return;
-var t = document.createElement('div'); t.id = 'pdIni'; t.className = 'pd-ini contenido';
-t.innerHTML = '<div class="tarjeta"><h3>Mis pendientes de hoy <a href="#pendientes" class="enlace-btn">Ver tablero →</a></h3><ul>' + l.slice(0, 5).map(function (x) {
-return '<li>' + (x.vence < d.hoy ? '<span class="urg">Vencida</span> · ' : x.urgente ? '<span class="urg">Urgente</span> · ' : '') + esc(x.titulo) + (x.venceHora ? ' <span class="gris">· ' + esc(x.venceHora) + '</span>' : '') + '</li>';
-}).join('') + (l.length > 5 ? '<li class="gris">y ' + (l.length - 5) + ' más</li>' : '') + '</ul></div>';
-cont.parentNode.insertBefore(t, cont);
-t.querySelector('a').onclick = function (e) { e.preventDefault(); ir('pendientes'); };
-};
-if (P.datos) pon(P.datos);
-api('adminPendientes').then(function (d) { P.datos = d; if ((AD.ruta || 'inicio') === 'inicio') pon(d); else cuenta(d); }).catch(function () {});
+if (P.datos) cuenta(P.datos);
+api('adminPendientes').then(function (d) { P.datos = d; cuenta(d); }).catch(function () {});
 }
 
 window.MOD_pendientes = { vista: vista, inicio: inicio };
