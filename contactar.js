@@ -16,6 +16,8 @@ st.textContent =
 'button.ct-r.ok{border-color:#12b886;color:#0e7553}button.ct-r.no{color:#c4343a}' +
 'a.tel{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:10px;background:#0a6cff;color:#fff;font-weight:700;text-decoration:none}a.tel svg{width:15px;height:15px}' +
 '.ct-emb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:6px}@media(max-width:640px){.ct-emb{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
+'.ct-sol{border-left:3px solid #0a6cff}.ct-cot{border-left:3px solid #8b5cf6}.ct-sec{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:wrap}.ct-sec h3{margin:0;font-size:15px;font-weight:900}.ct-sec button{margin-left:auto}' +
+'.ct-msg{font-size:13px;background:#f6f9fc;border:1px solid #e3eaf3;border-radius:10px;padding:8px 10px;margin-top:8px;white-space:pre-wrap}' +
 '.ct-hist{font-size:13px;color:var(--gris,#5f6b79);margin:2px 0 14px}@media(max-width:640px){.ct-top>div:last-child{text-align:left!important}}';
 document.head.appendChild(st);
 
@@ -47,7 +49,8 @@ return '<b>' + esc(nombreMes(x.mes)) + '</b>: ' + x.contactados + ' → ' + x.re
 
 function pintar() {
 var l = C.lista, c = C.c; if (!l || !c) return;
-var tb = document.querySelector('.tabs2 [data-t="HOY"]'); if (tb) tb.innerHTML = 'Contactar hoy <i>' + l.items.length + '</i>';
+var tb = document.querySelector('.tabs2 [data-t="HOY"]'); var cots = l.cotizaciones || [], sols = l.solicitudes || [];
+if (tb) tb.innerHTML = 'Contactar hoy <i>' + (l.items.length + cots.length + sols.length) + '</i>';
 var faltan = Math.max(0, l.cuota - l.hechosHoy), ver = C.todos ? l.items : l.items.slice(0, faltan);
 var html = '<div class="ct-av"><b>Hoy: ' + Math.min(l.hechosHoy, l.cuota) + ' de ' + l.cuota + '</b><div class="ct-bar"><i style="width:' + Math.min(100, Math.round(l.hechosHoy * 100 / l.cuota)) + '%"></i></div>' +
 '<span class="gris">' + (l.hechosHoy >= l.cuota ? 'Cuota del día cumplida ✓' : faltan + ' por contactar') + '</span></div>' +
@@ -62,9 +65,14 @@ return '<div class="ct-it"><div class="ct-top"><div><a class="n" href="#cliente/
 }).join('') : '<div class="tarjeta"><p class="gris" style="margin:0">Todos los clientes de la lista tienen celular.</p></div>';
 return;
 }
-if (!l.items.length) { el.innerHTML = '<div class="tarjeta"><p class="gris" style="margin:0">No hay clientes por contactar hoy.</p></div>'; return; }
-el.innerHTML = ver.map(fila).join('') + (!C.todos && l.items.length > ver.length ? '<div class="acciones"><button class="sec" id="ctMas">' + (ver.length ? 'Ver ' + (l.items.length - ver.length) + ' más (fuera de la cuota)' : 'Cuota cumplida. Ver la lista de todas formas (' + l.items.length + ')') + '</button></div>' : '');
+var htmlSol = sols.length ? '<div class="ct-sec"><h3>Solicitudes de la página web</h3><span class="gris">' + sols.length + ' sin atender</span></div>' + sols.map(filaSol).join('') : '';
+var htmlCot = (cots.length || sols.length) && !cots.length ? '<div class="ct-sec" style="margin-top:16px"><h3>Clientes para contactar</h3></div>' : cots.length ? '<div class="ct-sec"' + (sols.length ? ' style="margin-top:16px"' : '') + '><h3>Seguimiento de cotizaciones</h3><span class="gris">' + cots.length + ' para hoy</span>' +
+(puede('prospectosTodos') ? '<button class="sec mini-b" id="ctTextos">Editar mensajes</button>' : '') + '</div>' + cots.map(filaCot).join('') +
+'<div class="ct-sec" style="margin-top:16px"><h3>Clientes para contactar</h3></div>' : '';
+if (!l.items.length) { el.innerHTML = htmlSol + htmlCot + '<div class="tarjeta"><p class="gris" style="margin:0">No hay clientes por contactar hoy.</p></div>'; eventosCot(el); return; }
+el.innerHTML = htmlSol + htmlCot + ver.map(fila).join('') + (!C.todos && l.items.length > ver.length ? '<div class="acciones"><button class="sec" id="ctMas">' + (ver.length ? 'Ver ' + (l.items.length - ver.length) + ' más (fuera de la cuota)' : 'Cuota cumplida. Ver la lista de todas formas (' + l.items.length + ')') + '</button></div>' : '');
 if ($('ctMas')) $('ctMas').onclick = function () { C.todos = true; pintar(); };
+eventosCot(el);
 $$('[data-wa]', el).forEach(function (a) { a.addEventListener('click', function () { anotar(a.getAttribute('data-wa'), 'ENVIADO', a); }); });
 $$('[data-r]', el).forEach(function (b) {
 b.onclick = function () {
@@ -75,6 +83,83 @@ if (r === 'NO_INTERESA' || r === 'NO_RESPONDIO') return confirmar('Sale de la li
 anotar(clave, r, b);
 };
 });
+}
+
+function filaCot(x) {
+var b = function (r, t, cls) { return '<button class="ct-r ' + (cls || '') + '" data-sc="' + esc(x.id) + '" data-a="' + r + '">' + t + '</button>'; };
+var acc = x.paso === 2
+? (x.telefono ? '<a class="tel" href="tel:' + esc(telLimpio(x.telefono)) + '">' + ICON.tel + ' Llamar ' + esc(x.telefono) + '</a>' : '') + b('HECHO', 'Llamé', 'ok') + b('NO_CONTESTO', 'No contestó')
+: (x.cel ? enlaceWhatsapp(x.cel, x.texto, ICON.wa + (x.paso === 3 ? ' Último mensaje' : ' Enviar recordatorio'), ' class="btn-wa" data-scw="' + esc(x.id) + '"') : '<span class="gris">Sin celular: anote el número en el prospecto.</span>') + b('HECHO', 'Ya lo envié');
+acc += b('RESPONDIO', 'Respondió', 'ok') + b('PERDIDO', 'Cerrar: sin respuesta', 'no');
+var cuando = x.atraso > 0 ? 'atrasado ' + x.atraso + (x.atraso === 1 ? ' día' : ' días') : 'toca hoy';
+return '<div class="ct-it ct-cot"><div class="ct-top"><div><a class="n" href="#prospectos">' + esc(x.nombre) + '</a>' +
+'<div class="ct-me">Cotización ' + esc(x.cotizacion) + (x.contacto ? ' · ' + esc(x.contacto) : '') + ' · enviada hace ' + x.dias + ' días · ' + cuando + '</div></div>' +
+'<div style="text-align:right"><span class="ct-paso" style="background:#8b5cf6">Seguimiento · paso ' + x.paso + ' de 3</span>' + (x.total ? '<div class="ct-val">' + esc(pesos(x.total)) + '</div>' : '') + '</div></div>' +
+'<div class="ct-msg">' + (x.paso === 2 ? '<b>Guía de la llamada:</b> ' : '') + esc(x.texto) + '</div><div class="ct-acc">' + acc + '</div></div>';
+}
+
+function filaSol(x) {
+var b = function (r, t, cls) { return '<button class="ct-r ' + (cls || '') + '" data-so="' + esc(x.id) + '" data-a="' + r + '">' + t + '</button>'; };
+var cuando = x.dias > 0 ? 'hace ' + x.dias + (x.dias === 1 ? ' día' : ' días') : 'hoy';
+return '<div class="ct-it ct-sol"><div class="ct-top"><div><b class="n">' + esc(x.nombre) + '</b>' +
+'<div class="ct-me">' + esc([x.empresa ? x.contacto : '', x.ciudad].filter(Boolean).join(' · ')) + ' · llegó ' + cuando + '</div></div>' +
+'<div style="text-align:right"><span class="ct-paso" style="background:#0a6cff">' + esc(x.necesidad) + '</span>' + (x.equipos ? '<div class="ct-me">' + x.equipos + ' equipos</div>' : '') + '</div></div>' +
+(x.mensaje ? '<div class="ct-msg"><b>El cliente escribió:</b> ' + esc(x.mensaje) + '</div>' : '') +
+'<div class="ct-acc">' + enlaceWhatsapp(x.cel, x.texto, ICON.wa + ' Escribir por WhatsApp', ' class="btn-wa" data-sow="' + esc(x.id) + '"') +
+'<a class="tel" href="tel:' + esc(x.cel) + '">' + ICON.tel + ' Llamar ' + esc(x.cel) + '</a>' + b('CONTACTADO', 'Ya lo contacté', 'ok') + b('DESCARTAR', 'Descartar', 'no') + '</div></div>';
+}
+
+function atenderSol(id, accion, el) {
+if (el && el.tagName === 'BUTTON') el.disabled = true;
+return api('mercadeoSolicitudWeb', id, accion).then(function (r) {
+C.lista = r; guardarVista('mercadeoContactar', [], r); pintar();
+aviso(accion === 'CONTACTADO' ? 'Solicitud atendida. El prospecto pasó a Contactado.' : 'Solicitud descartada.', 0, 'exito');
+}).catch(function (e) { if (el && el.tagName === 'BUTTON') el.disabled = false; aviso(e.message, 0, 'error'); });
+}
+
+function eventosCot(el) {
+$$('[data-sow]', el).forEach(function (a) { a.addEventListener('click', function () { atenderSol(a.getAttribute('data-sow'), 'CONTACTADO', a); }); });
+$$('[data-so]', el).forEach(function (b) {
+b.onclick = function () {
+var id = b.getAttribute('data-so'), a = b.getAttribute('data-a');
+if (a === 'DESCARTAR') return confirmar('La solicitud se descarta y el prospecto pasa a Perdido. ¿Seguro?', 'Descartar', true).then(function (si) { if (si) atenderSol(id, a, b); });
+atenderSol(id, a, b);
+};
+});
+if ($('ctTextos')) $('ctTextos').onclick = editarTextos;
+$$('[data-scw]', el).forEach(function (a) { a.addEventListener('click', function () { seguimiento(a.getAttribute('data-scw'), 'HECHO', a); }); });
+$$('[data-sc]', el).forEach(function (b) {
+b.onclick = function () {
+var id = b.getAttribute('data-sc'), a = b.getAttribute('data-a');
+if (a === 'PERDIDO') return confirmar('El prospecto pasa a Perdido con el motivo "Sin respuesta". ¿Seguro?', 'Cerrar seguimiento', true).then(function (si) { if (si) seguimiento(id, a, b); });
+seguimiento(id, a, b);
+};
+});
+}
+
+function seguimiento(id, accion, el) {
+if (el && el.tagName === 'BUTTON') el.disabled = true;
+return api('mercadeoSeguimientoCot', id, accion).then(function (r) {
+C.lista = r; guardarVista('mercadeoContactar', [], r); pintar();
+aviso({ HECHO: 'Anotado. El siguiente paso aparece aquí el día que toque.', NO_CONTESTO: 'Anotado como llamada sin contestar.', RESPONDIO: 'El prospecto pasó a Negociación.', PERDIDO: 'El prospecto pasó a Perdido: sin respuesta.' }[accion], 0, 'exito');
+}).catch(function (e) { if (el && el.tagName === 'BUTTON') el.disabled = false; aviso(e.message, 0, 'error'); });
+}
+
+function editarTextos() {
+api('mercadeoTextosSegCot').then(function (r) {
+var campo = function (k, t) { return '<label>' + t + '<textarea id="sct' + k + '" rows="4">' + esc(r.textos[k]) + '</textarea></label>'; };
+var m = modal('Mensajes del seguimiento de cotizaciones', '<p class="gris" style="margin-top:0">Puede usar {contacto}, {cotizacion} y {nombre}: la app los cambia por los datos del prospecto.</p>' +
+campo('p1', 'Paso 1 · día 3 · recordatorio por WhatsApp') + campo('p2', 'Paso 2 · día 7 · guía de la llamada') + campo('p3', 'Paso 3 · día 15 · último mensaje') +
+'<div class="acciones der"><button class="sec" id="sctDef">Volver a los de la app</button><button id="sctOk">Guardar</button></div>', 620);
+$('sctDef').onclick = function () { ['p1', 'p2', 'p3'].forEach(function (k) { $('sct' + k).value = r.defecto[k]; }); };
+$('sctOk').onclick = function () {
+var b = $('sctOk'); b.disabled = true;
+api('mercadeoTextosSegCot', { p1: $('sctp1').value, p2: $('sctp2').value, p3: $('sctp3').value }).then(function () {
+m.remove(); aviso('Mensajes guardados.', 0, 'exito');
+api('mercadeoContactar').then(function (l) { C.lista = l; guardarVista('mercadeoContactar', [], l); pintar(); });
+}).catch(function (e) { b.disabled = false; aviso(e.message, 0, 'error'); });
+};
+}).catch(function (e) { aviso(e.message, 0, 'error'); });
 }
 
 function fila(x) {
