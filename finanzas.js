@@ -12,6 +12,8 @@ st.textContent =
 '.fn-mt{position:absolute;left:4%;right:4%;border-top:2px dashed;height:0;pointer-events:none}.ley{flex-wrap:wrap}' +
 '.fn-cas{height:250px;padding-top:26px}.fn-cas .pair{display:block}.fn-cas .pair i{position:absolute;left:12%;right:12%;width:auto;max-width:none;border-radius:7px}.fn-cas .pair i em{position:absolute;bottom:100%;left:-20%;right:-20%;text-align:center;font-style:normal;font-size:12px;font-weight:800;color:#1f2933;margin-bottom:4px;white-space:nowrap}' +
 '.fn-cas small{white-space:normal;text-align:center;line-height:1.2;min-height:28px}.fn-cas small .c{display:none}' +
+'.fn-cas .fn-lv{position:absolute;left:-8%;right:-8%;height:0;border-top:2px dotted #b8c2cf;pointer-events:none}.fn-cas .pair i.fn-sd{height:0;background:none}.fn-cas .pair i.fn-sd em{color:#8a96a3;font-weight:700}' +
+'.fn-cas .fn-pct{display:block;font-size:10.5px;font-weight:700;color:#8a96a3}.fn-aviso{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff6e0;border:1px solid #f3dc9b;color:#7a5600;font-size:13px}' +
 '@media(max-width:760px){.fn-cas{gap:3px;padding-left:0;padding-right:0}.fn-cas small{font-size:10px;min-height:14px}.fn-cas small .l{display:none}.fn-cas small .c{display:inline}.fn-cas .pair i em{font-size:9.5px;left:-40%;right:-40%}.fn-bar small{font-size:10px}}' +
 '.fn-hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:6px 10px;align-items:center;font-size:13px}.fn-hb .b{height:12px;border-radius:99px;background:#eef3f9;overflow:hidden}.fn-hb .b i{display:block;height:100%;border-radius:99px}.fn-hb>b{font-weight:800}' +
 '.fn-meta{height:12px;border-radius:99px;background:#eef3f9;overflow:hidden;margin:8px 0}.fn-meta i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38a3ff,#0a6cff)}.fn-pronto{text-align:center;padding:40px 16px;color:#5f6b79}.fn-pronto b{display:block;font-size:17px;color:#1f2933;margin-bottom:6px}' +
@@ -98,10 +100,14 @@ var pasos = [['Liquidado', c.total, C.az, 'Liquid.'], ['Materiales y suministros
 var n = pasos.length, max = techo(Math.max(c.total, 1)), acc = 0, pc = function (v) { return Math.round(v * 1000 / max) / 10; };
 var h = '<div class="barras fn-bar fn-cas">';
 pasos.forEach(function (p, k) {
-var a, b;
-if (k === 0 || k === n - 1) { a = 0; b = p[1]; acc = p[1]; } else { a = acc; b = acc + p[1]; acc = b; }
+var a, b, medio = k && k < n - 1;
+if (!medio) { a = 0; b = p[1]; acc = p[1]; } else { a = acc; b = acc + p[1]; acc = b; }
 var bajo = Math.max(0, Math.min(a, b)), alto = Math.max(0.8, pc(Math.abs(b - a)));
-h += '<div class="m' + (k === n - 1 ? ' on' : '') + '" title="' + esc(p[0] + ': ' + pesos(Math.abs(p[1]))) + '"><div class="pair"><i style="bottom:' + pc(bajo) + '%;height:' + alto + '%;background:' + gr(p[2]) + '"><em>' + esc((k && k < n - 1 && p[1] ? '−' : '') + pesosCorto(Math.abs(p[1]))) + '</em></i></div><small><span class="l">' + esc(p[0]) + '</span><span class="c">' + esc(p[3]) + '</span></small></div>';
+var pct = medio && p[1] && c.total ? ' <b class="fn-pct">' + num(Math.round(Math.abs(p[1]) * 1000 / c.total) / 10) + ' %</b>' : '';
+var nivel = medio ? '<b class="fn-lv" style="bottom:' + pc(Math.max(0, a)) + '%"></b>' : '';
+var barra = medio && !p[1] ? '<i class="fn-sd" style="bottom:' + pc(Math.max(0, a)) + '%"><em>sin dato</em></i>' :
+'<i style="bottom:' + pc(bajo) + '%;height:' + alto + '%;background:' + gr(p[2]) + '"><em>' + esc((medio ? '−' : '') + pesosCorto(Math.abs(p[1]))) + pct + '</em></i>';
+h += '<div class="m' + (k === n - 1 ? ' on' : '') + '" title="' + esc(p[0] + ': ' + pesos(Math.abs(p[1]))) + '"><div class="pair">' + nivel + barra + '</div><small><span class="l">' + esc(p[0]) + '</span><span class="c">' + esc(p[3]) + '</span></small></div>';
 });
 return h + '</div>';
 }
@@ -132,7 +138,8 @@ c.innerHTML = cifrasHtml(cif) + cifrasHtml(cif2) +
 s.some(function (x) { return x.meta; }) ? [{ nombre: 'Meta', color: C.am, valores: s.map(function (x) { return x.meta; }) }] : null, s.map(function (x) { return x.mes; }).indexOf(d.mes)) + '</div>' +
 (d.todo && g.cascada ? '<div class="tarjeta"><h3>De lo liquidado a la ganancia</h3>' + cascada(g.cascada) +
 '<p class="fn-nota">Gastos fijos: ' + num(g.gastosFijos || 0) + ' % de lo liquidado (dato del contador, en Incentivos → Configuración). Contratistas por la tabla base o el valor real; vinculados por día trabajado. Estimado hasta tener Tesorería.' +
-(g.cascada.falta ? ' ' + g.cascada.falta + ' orden(es) sin costo técnico completo.' : '') + '</p></div>' : '') +
+(g.cascada.falta ? ' ' + g.cascada.falta + ' orden(es) sin costo técnico completo.' : '') + '</p>' +
+(g.sinCostoDia || !g.gastosFijos ? '<p class="fn-aviso"><b>Ganancia incompleta:</b> falta ' + [g.sinCostoDia ? 'el costo por día de los vinculados (salario y días laborables)' : '', !g.gastosFijos ? 'el % de gastos fijos del contador' : ''].filter(String).join(' y ') + '. Se llena en Incentivos → Configuración.</p>' : '') + '</div>' : '') +
 '<div class="tarjeta"><h3>Mes a mes</h3>' + tabla([{ t: 'Mes', f: function (f) { return esc(mesTxt(f.mes)); } }, { t: 'Servicios', k: 'servicios', n: 1 }, { t: 'Mano de obra', n: 1, f: $p('manoObra') },
 { t: 'Materiales', n: 1, f: $p('materiales') }, { t: 'Suministros', n: 1, f: $p('suministros') }, { t: 'Liquidado', n: 1, f: $p('liquidado') }, { t: 'Cobrado', n: 1, f: $p('cobrado') }], g.tabla) + '</div>';
 if ($('fnMeta')) $('fnMeta').onclick = ponerMeta;
