@@ -1,6 +1,6 @@
-/* Family Air ODS · versión 20477ef81e. Lo genera test/web-build.js. */
-const CACHE = 'familyair-ods-20477ef81e';
-const ARCHIVOS = ['./', './index.html', './avisos.js', './navidad.js', './asesor.js', './comercial.js', './contactar.js', './finanzas.js', './incentivos.js', './pendientes.js', './recap.js', './manifest.json', './icono-180.png', './icono-192.png', './icono-512.png', './logo.png', './privacidad.html', './terminos.html'];
+/* Family Air ODS · versión d772a8100f. Lo genera test/web-build.js. */
+const CACHE = 'familyair-ods-d772a8100f';
+const ARCHIVOS = ['./', './index.html', './avisos.js', './navidad.js', './anonuevo.js', './asesor.js', './comercial.js', './contabilidad.js', './contactar.js', './finanzas.js', './incentivos.js', './linea.js', './pendientes.js', './recap.js', './manifest.json', './icono-180.png', './icono-192.png', './icono-512.png', './logo.png', './privacidad.html', './terminos.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('familyair-ods-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
