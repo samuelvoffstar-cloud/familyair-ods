@@ -126,13 +126,13 @@ var cif = [['az', 'Liquidado', esc(pesosCorto(g.liquidado)), actual ? 'mes en cu
 ['#e5484d', 'Cartera', esc(pesosCorto(g.cartera.valor)), g.cartera.ordenes + ' órdenes · ' + g.carteraClientes + ' clientes']];
 var cif2 = [['az', 'Mismo mes año anterior', esc(pesosCorto(g.anioAnterior.liquidado)), g.anioAnterior.liquidado ? varHtml(g.liquidado, g.anioAnterior.liquidado, g.anioAnterior.fuente === 'Ribisoft' ? '(Ribisoft)' : '') : 'sin dato'],
 ['#12a594', 'Acumulado del año', esc(pesosCorto(g.acumulado)), g.acumuladoAnterior ? varHtml(g.acumulado, g.acumuladoAnterior, 'vs mismo corte') : 'sin año anterior'],
-['#e8b100', 'Meta del mes', esc(g.meta ? pesosCorto(g.meta) : 'Sin meta'), cum == null ? (d.todo ? 'pongala abajo' : '') : cum + ' % cumplido']];
+['#e8b100', 'Meta del mes', esc(g.meta ? pesosCorto(g.meta) : 'Sin meta'), cum == null ? (d.puedeMeta ? 'pongala abajo' : '') : cum + ' % cumplido']];
 if (d.todo) cif2.push([g.ganancia < 0 ? '#e5484d' : '#0e9f6e', 'Ganancia neta estimada', esc(pesosCorto(g.ganancia)), 'margen ' + num(g.margen) + ' %']);
 var s = g.serie;
 c.innerHTML = cifrasHtml(cif) + cifrasHtml(cif2) +
 (g.meta ? '<div class="tarjeta"><h3>Meta de ' + esc(mesTxt(d.mes)) + '</h3><div class="fn-meta"><i style="width:' + Math.min(100, cum) + '%"></i></div><p>' + esc(pesos(g.liquidado)) + ' de ' + esc(pesos(g.meta)) +
-(g.liquidado < g.meta ? ' · faltan ' + esc(pesos(g.meta - g.liquidado)) : ' · meta cumplida') + '</p>' + (d.todo ? '<button class="sec chico" id="fnMeta">Cambiar meta</button>' : '') + '</div>' :
-(d.todo ? '<div class="tarjeta"><h3>Meta del mes</h3><p class="gris">Sin meta para ' + esc(mesTxt(d.mes)) + '.</p><button class="sec chico" id="fnMeta">Poner meta</button></div>' : '')) +
+(g.liquidado < g.meta ? ' · faltan ' + esc(pesos(g.meta - g.liquidado)) : ' · meta cumplida') + '</p>' + (d.puedeMeta ? '<button class="sec chico" id="fnMeta">Cambiar meta</button>' : '') + '</div>' :
+(d.puedeMeta ? '<div class="tarjeta"><h3>Meta del mes</h3><p class="gris">Sin meta para ' + esc(mesTxt(d.mes)) + '.</p><button class="sec chico" id="fnMeta">Poner meta</button></div>' : '')) +
 '<div class="tarjeta"><h3>Liquidado: 12 meses</h3>' + columnas(s.map(function (x) { return mesCorto(x.mes); }),
 [{ nombre: 'Año anterior', color: C.gr, valores: s.map(function (x) { return x.anterior; }) }, { nombre: 'Este año', color: C.az, valores: s.map(function (x) { return x.liquidado; }) }],
 s.some(function (x) { return x.meta; }) ? [{ nombre: 'Meta', color: C.am, valores: s.map(function (x) { return x.meta; }) }] : null, s.map(function (x) { return x.mes; }).indexOf(d.mes)) + '</div>' +
