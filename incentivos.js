@@ -57,7 +57,7 @@ var no = b.getAttribute('data-no'), clave = b.getAttribute('data-pago'), v = Num
 confirmar(no ? '¿Quitar la marca de pagado?' : '¿Marcar pagado ' + pesos(v) + ' de ' + mesTxt(I.t.mes) + '?', no ? 'Quitar' : 'Marcar pagado', !!no).then(function (si) {
 if (!si) return;
 b.disabled = true;
-api('adminIncPagado', I.t.mes, clave, v, !no).then(function (t) { aviso(no ? 'Marca quitada.' : 'Marcado como pagado.', 3000, 'exito'); poner(t); }).catch(function (e) { b.disabled = false; falla(e); });
+pantallaCarga(api('adminIncPagado', I.t.mes, clave, v, !no), 'Incentivos', no ? 'Quitando la marca…' : 'Marcando como pagado…', null).then(function (t) { aviso(no ? 'Marca quitada.' : 'Marcado como pagado.', 3000, 'exito'); poner(t); }).catch(function (e) { b.disabled = false; falla(e); });
 });
 };
 });
@@ -156,7 +156,7 @@ g.nombresTarifas.map(function (x) { return '<tr><td>' + esc(x[1]) + '</td><td cl
 $('icGuardar').onclick = function () {
 var b = this; b.disabled = true;
 var vinc = $$('[data-vinc]', c).filter(function (x) { return x.checked; }).map(function (x) { return x.getAttribute('data-vinc'); });
-api('adminIncConfig', { mes: I.t.mes, salario: $('icSal').value, auxilio: $('icAux').value, prestaciones: $('icPre').value, diasLaborables: $('icDia').value, gastosFijos: $('icFij').value, promMant: $('icProm').value, vinculados: vinc })
+pantallaCarga(api('adminIncConfig', { mes: I.t.mes, salario: $('icSal').value, auxilio: $('icAux').value, prestaciones: $('icPre').value, diasLaborables: $('icDia').value, gastosFijos: $('icFij').value, promMant: $('icProm').value, vinculados: vinc }), 'Incentivos', 'Guardando la configuración y recalculando…', null)
 .then(function (t) { aviso('Configuración guardada.', 3000, 'exito'); poner(t); }).catch(function (e) { b.disabled = false; falla(e); });
 };
 $('icTar').onclick = function () {
