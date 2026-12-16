@@ -245,7 +245,10 @@ return l.filter(Boolean);
 }
 function ajustar(c) {
 if (!c) return;
+var dec = c.querySelectorAll('.deco');
+dec.forEach(function (d) { d.style.display = 'none'; });
 ['rc-apr', 'rc-apr2'].forEach(function (k) { if (c.scrollHeight > c.clientHeight + 1) c.classList.add(k); });
+dec.forEach(function (d) { d.style.display = ''; });
 }
 function segundos(t) {
 var n = String(t.h || '').replace(/<style[\s\S]*?<\/style>|<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(function (w) { return /[0-9A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(w); }).length;
@@ -354,7 +357,10 @@ copoC(34, 62, 7, c[1], 1, 2);
 x.fillText('FAMILY AIR', 46, 62); x.textAlign = 'right'; x.fillText(('Recap · ' + v.mesNombre + ' ' + v.anio).toUpperCase(), 334, 62); x.textAlign = 'left'; letras(0);
 x.save(); x.translate(58, 130); x.rotate(-8 * Math.PI / 180); x.fillStyle = 'rgba(0,0,0,.2)'; x.beginPath(); x.arc(4, 4, 32, 0, 7); x.fill(); x.fillStyle = c[2]; x.beginPath(); x.arc(0, 0, 32, 0, 7); x.fill();
 x.fillStyle = c[0].charAt(0) === '#' ? c[0] : C.navy; x.font = F(900, 24); x.textAlign = 'center'; x.fillText(iniciales(p.nombre), 0, 1); x.restore(); x.textAlign = 'left';
-x.globalAlpha = 0.85; x.fillStyle = c[1]; x.font = F(700, 16); x.fillText(p.rol || '', 102, 130); x.globalAlpha = 1;
+x.globalAlpha = 0.85; x.fillStyle = c[1];
+var rol = String(p.rol || ''), rs = 16; x.font = F(700, rs); while (rs > 12 && x.measureText(rol).width > 232) { rs--; x.font = F(700, rs); }
+if (x.measureText(rol).width > 232) { while (rol.length > 1 && x.measureText(rol + '…').width > 232) rol = rol.slice(0, -1); rol = rol.replace(/[\s·]+$/, '') + '…'; }
+x.fillText(rol, 102, 130); x.globalAlpha = 1;
 var fs = primer.length > 8 ? 44 : 54; x.font = F(900, fs); while (fs > 30 && x.measureText(primer + '.').width > 308) { fs -= 2; x.font = F(900, fs); }
 x.textBaseline = 'alphabetic'; var y = 176 + fs * 0.8;
 x.fillText('Gracias,', 26, y); y += fs * 0.95; x.fillStyle = c[2]; x.fillText(primer + '.', 26, y);
@@ -367,14 +373,22 @@ x.fillStyle = i % 2 ? '#fff' : c[2]; caja(-w / 2, -15.5, w, 31, 15.5); x.fill();
 x.fillStyle = !(i % 2) && c[2] === C.navy ? '#fff' : C.navy; x.textBaseline = 'middle'; x.fillText(d, -w / 2 + 13, 1); x.restore();
 tx += w + 6;
 });
-y += 31 + 26; x.fillStyle = c[1]; x.font = F(700, 17); x.textBaseline = 'alphabetic';
-lineas(p.gracias, 308).forEach(function (t) { x.fillText(t, 26, y); y += 23; });
-var base = 640 - 96;
+var y0 = y + 31 + 26, planes = [[17, 19, 544], [17, 19, 584], [16, 18, 584], [15, 17, 584], [14, 16, 584]], pl;
+for (var q = 0; q < planes.length; q++) {
+var gf = planes[q][0], qf = planes[q][1], bs = planes[q][2];
+x.font = F(700, gf); var lg = lineas(p.gracias, 308), glh = Math.round(gf * 1.35);
+x.font = F(900, qf); var lq = lineas(p.motiva, 280), qlh = Math.round(qf * 1.26), qh = lq.length * qlh + 22;
+pl = { gf: gf, qf: qf, base: bs, lg: lg, glh: glh, lq: lq, qlh: qlh, qh: qh, by: bs - 44 - qh };
+if (pl.by >= y0 + (lg.length - 1) * glh + 6 + 16) break;
+}
+x.fillStyle = c[1]; x.textBaseline = 'alphabetic'; x.font = F(700, pl.gf);
+pl.lg.forEach(function (t, k) { x.fillText(t, 26, y0 + k * pl.glh); });
+var base = pl.base;
 x.globalAlpha = 0.6; x.font = F(900, 11); letras(1.5); x.fillText('FAMILY AIR · MEDELLÍN', 26, base); letras(0);
 x.globalAlpha = 0.75; x.font = F(700, 13); x.fillText(p.firma || '', 26, base - 22); x.globalAlpha = 1;
-x.font = F(900, 19); var lm = lineas(p.motiva, 280), h = lm.length * 24 + 22, by = base - 22 - 22 - h;
+var by = pl.by, h = pl.qh; x.font = F(900, pl.qf);
 x.fillStyle = 'rgba(255,255,255,.14)'; caja(26, by, 308, h, 14); x.fill(); x.fillStyle = c[2]; caja(26, by, 6, h, 3); x.fill();
-x.fillStyle = c[1]; lm.forEach(function (t, k) { x.fillText(t, 46, by + 29 + k * 24); });
+x.fillStyle = c[1]; pl.lq.forEach(function (t, k) { x.fillText(t, 46, by + 11 + pl.qf + k * pl.qlh); });
 return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
 });
 }
