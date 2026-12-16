@@ -15,15 +15,18 @@ st.textContent =
 '.fn-cas .fn-lv{position:absolute;left:-8%;right:-8%;height:0;border-top:2px dotted #b8c2cf;pointer-events:none}.fn-cas .pair i.fn-sd{height:0;background:none}.fn-cas .pair i.fn-sd em{color:#8a96a3;font-weight:700}' +
 '.fn-cas .fn-pct{display:block;font-size:10.5px;font-weight:700;color:#8a96a3}.fn-aviso{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff6e0;border:1px solid #f3dc9b;color:#7a5600;font-size:13px}' +
 '@media(max-width:760px){.fn-cas{gap:3px;padding-left:0;padding-right:0}.fn-cas small{font-size:10px;min-height:14px}.fn-cas small .l{display:none}.fn-cas small .c{display:inline}.fn-cas .pair i em{font-size:9.5px;left:-40%;right:-40%}.fn-bar small{font-size:10px}}' +
-'.fn-rec{display:flex;flex-direction:column;gap:2px}.fn-rec .f{display:grid;grid-template-columns:minmax(150px,34%) 1fr 92px 58px;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid #eef2f7;font-size:14px}' +
-'.fn-rec .f>span:first-child{font-weight:800;color:#2a3442}.fn-rec .f b{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}.fn-rec .f em{font-style:normal;text-align:right;color:#5f6b79;font-weight:700;font-size:12.5px;font-variant-numeric:tabular-nums}' +
-'.fn-rec .f .b{height:12px;border-radius:99px;background:#eef3f9;overflow:hidden}.fn-rec .f .b i{display:block;height:100%;border-radius:99px;min-width:4px}' +
-'.fn-rec .f.res b{color:#c0262d}.fn-rec .f.res>span:first-child:before{content:"− ";color:#c0262d}.fn-rec .f.top{font-size:15px}.fn-rec .f.top b{font-size:16px}' +
-'.fn-rec .f .falta{grid-column:2/5;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#8a5a00;font-weight:700;font-size:13px}.fn-rec .f .falta button{padding:5px 12px;font-size:12.5px}' +
-'.fn-rec .f.tot{border-bottom:0;border-top:2px solid #cfd8e3;margin-top:4px;padding-top:12px;font-size:15px}.fn-rec .f.tot>span:first-child:before{content:"= ";color:#0e7553}.fn-rec .f.tot b{font-size:19px;color:#0e7553}.fn-rec .f.tot.neg b{color:#c0262d}.fn-rec .f.tot small{display:block;font-weight:700;color:#5f6b79;font-size:11.5px}' +
-'.fn-100{display:flex;height:22px;border-radius:99px;overflow:hidden;background:#eef3f9;margin:6px 0 8px}.fn-100 i{display:block;height:100%;min-width:3px}.fn-100 i+i{box-shadow:-2px 0 0 #fff}' +
-'.fn-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:700;color:#5f6b79;margin-bottom:10px}.fn-ley span{display:inline-flex;align-items:center;gap:6px}.fn-ley span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}' +
-'@media(max-width:760px){.fn-rec .f{grid-template-columns:1fr auto 48px;gap:4px 10px}.fn-rec .f .b{grid-column:1/4;grid-row:2;height:9px}.fn-rec .f .falta{grid-column:1/4;grid-row:2}}' +
+'.fn-rcf .res{margin:4px 0 14px}' +
+'.fn-rec{display:flex;flex-direction:column}.fn-rec .f{display:grid;grid-template-columns:minmax(150px,32%) 1fr 96px 58px;gap:14px;align-items:center;padding:11px 6px;border-bottom:1px solid rgba(15,40,80,.07);font-size:14px}' +
+'.fn-rec .f>span:first-child{font-weight:800;color:#1f2933}.fn-rec .f b,.fn-rec .f em{white-space:nowrap}.fn-rec .f b{text-align:right;font-weight:900;color:#1f2933;font-variant-numeric:tabular-nums}.fn-rec .f em{font-style:normal;text-align:right;color:#6b7a8c;font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums}' +
+'.fn-rec .f .b{height:10px;border-radius:99px;background:rgba(10,108,255,.08);overflow:hidden}.fn-rec .f .b i{display:block;height:100%;border-radius:99px;min-width:6px;background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 10px -4px var(--c2)}' +
+'.fn-rec .f.res>span:first-child:before{content:"− ";color:#8a96a3}.fn-rec .f.res b:before{content:"− ";color:#8a96a3;font-weight:800}.fn-rec .f.top{padding-top:4px}.fn-rec .f.top b{font-size:17px}' +
+'.fn-rec .f .falta{grid-column:2/5;display:flex;align-items:center;justify-content:space-between;gap:10px}.fn-rec .f .falta button{padding:6px 14px;font-size:12.5px}' +
+'.fn-rec .f.tot{border-bottom:0;margin-top:8px;padding:14px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(43,217,122,.12),rgba(15,169,104,.06));box-shadow:0 0 0 1px rgba(15,169,104,.2) inset}' +
+'.fn-rec .f.tot>span:first-child{color:#0b6b45}.fn-rec .f.tot b{font-size:21px;color:#0b8a55}.fn-rec .f.tot em{color:#0b6b45}.fn-rec .f.tot small{display:block;font-weight:700;color:#5f6b79;font-size:11.5px;margin-top:2px}' +
+'.fn-rec .f.tot.neg{background:rgba(229,72,77,.07);box-shadow:0 0 0 1px rgba(229,72,77,.22) inset}.fn-rec .f.tot.neg b,.fn-rec .f.tot.neg>span:first-child{color:#c0262d}' +
+'.fn-100{display:flex;height:16px;border-radius:99px;overflow:hidden;background:rgba(10,108,255,.08);margin:2px 0 10px;box-shadow:inset 0 1px 2px rgba(15,40,80,.08)}.fn-100 i{display:block;height:100%;min-width:4px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}.fn-100 i+i{border-left:2px solid #fff}' +
+'.fn-ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;font-weight:800;color:#5f6b79;margin-bottom:8px}.fn-ley span{display:inline-flex;align-items:center;gap:6px}.fn-ley span:before{content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2))}' +
+'@media(max-width:760px){.fn-rec .f{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px}.fn-rec .f.tot b{font-size:18px}.fn-rec .f>span:nth-child(2):empty{display:none}.fn-rec .f .b{grid-column:1/4;grid-row:2;height:8px}.fn-rec .f .falta{grid-column:1/4;grid-row:2}.fn-rec .f.tot{padding:12px}}' +
 '.fn-hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:6px 10px;align-items:center;font-size:13px}.fn-hb .b{height:12px;border-radius:99px;background:#eef3f9;overflow:hidden}.fn-hb .b i{display:block;height:100%;border-radius:99px}.fn-hb>b{font-weight:800}' +
 '.fn-meta{height:12px;border-radius:99px;background:#eef3f9;overflow:hidden;margin:8px 0}.fn-meta i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38a3ff,#0a6cff)}.fn-pronto{text-align:center;padding:40px 16px;color:#5f6b79}.fn-pronto b{display:block;font-size:17px;color:#1f2933;margin-bottom:6px}' +
 '.fn-sc{overflow-x:auto;-webkit-overflow-scrolling:touch}.fn-g2>div{min-width:0}.fn-neg{color:#c0262d}.fn-pos{color:#0e7553}.fn-nota{font-size:12px;color:#5f6b79;margin-top:8px}' +
@@ -103,23 +106,29 @@ return '<div class="fn-hb">' + l.map(function (x) {
 return '<span>' + esc(x.t) + '</span><span class="b"><i style="width:' + Math.round(Math.abs(x.v) * 100 / max) + '%;background:' + gr(x.c || color || C.az, 1) + '"></i></span><b>' + esc(x.f || pesosCorto(x.v)) + '</b>';
 }).join('') + '</div>';
 }
+var AZULES = [['#8fdcff', '#3cc2ff'], ['#3cc2ff', '#1fb6ff'], ['#38a3ff', '#0a6cff'], ['#1a7dff', '#0047e0'], ['#2a55d8', '#00309e']], VERDE = ['#2bd97a', '#0fa968'];
 function recibo(c, g) {
 var faltaVin = !!g.sinCostoDia, faltaFij = !g.gastosFijos, completa = !faltaVin && !faltaFij, tot = c.total || 0;
 var pct = function (v) { return tot ? num(Math.round(v * 1000 / tot) / 10) + ' %' : '–'; };
-var costos = [['Materiales y suministros', c.materiales, C.na], ['Transporte', c.transporte, C.am], ['Contratistas', c.contratistas, C.ro],
-['Vinculados', c.vinculados, C.mg, faltaVin], ['Gastos fijos', c.fijos, '#7c5cff', faltaFij]];
-var max = costos.reduce(function (a, x) { return Math.max(a, x[1] || 0); }, 0) || 1, conf = typeof puede === 'function' && puede('incentivos');
-var gan = Math.max(0, c.neta), seg = costos.filter(function (x) { return x[1] > 0; }).map(function (x) { return [x[0], x[1], x[2]]; }).concat([[completa ? 'Ganancia' : 'Queda', gan, C.ve]]);
-var h = '<div class="fn-100" role="img" aria-label="Reparto de lo liquidado">' + seg.map(function (x) {
-return '<i style="width:' + (tot ? x[1] * 100 / tot : 0) + '%;background:' + x[2] + '" title="' + esc(x[0] + ': ' + pesos(x[1]) + ' · ' + pct(x[1])) + '"></i>';
-}).join('') + '</div><div class="fn-ley">' + seg.map(function (x) { return '<span style="--c:' + x[2] + '">' + esc(x[0]) + ' ' + esc(pct(x[1])) + '</span>'; }).join('') + '</div>';
+var tono = function (t) { return '--c1:' + t[0] + ';--c2:' + t[1]; };
+var costos = [['Materiales y suministros', c.materiales, AZULES[0]], ['Transporte', c.transporte, AZULES[1]], ['Contratistas', c.contratistas, AZULES[2]],
+['Vinculados', c.vinculados, AZULES[3], faltaVin], ['Gastos fijos', c.fijos, AZULES[4], faltaFij]];
+var max = costos.reduce(function (a, x) { return Math.max(a, x[3] ? 0 : x[1] || 0); }, 0) || 1, conf = typeof puede === 'function' && puede('incentivos');
+var sumaCostos = costos.reduce(function (a, x) { return a + (x[3] ? 0 : x[1] || 0); }, 0);
+var nombreGan = completa ? 'Ganancia neta' : 'Ganancia antes de ' + [faltaVin ? 'vinculados' : '', faltaFij ? 'gastos fijos' : ''].filter(String).join(' y ');
+var gan = Math.max(0, c.neta), seg = costos.filter(function (x) { return !x[3] && x[1] > 0; }).map(function (x) { return [x[0], x[1], x[2]]; }).concat([[completa ? 'Ganancia' : 'Queda', gan, VERDE]]);
+var h = '<div class="fn-rcf">' + cifrasHtml([['az', 'Liquidado', esc(pesosCorto(tot)), 'el 100 %'], ['#0047e0', 'Costos', esc(pesosCorto(sumaCostos)), pct(sumaCostos) + (completa ? '' : ' · faltan datos')],
+[c.neta < 0 ? '#e5484d' : '#0fa968', completa ? 'Ganancia neta' : 'Ganancia (incompleta)', esc(pesosCorto(c.neta)), pct(c.neta) + ' de lo liquidado']]) + '</div>';
+h += '<div class="fn-100" role="img" aria-label="Reparto de lo liquidado">' + seg.map(function (x) {
+return '<i style="width:' + (tot ? x[1] * 100 / tot : 0) + '%;' + tono(x[2]) + '" title="' + esc(x[0] + ': ' + pesos(x[1]) + ' · ' + pct(x[1])) + '"></i>';
+}).join('') + '</div><div class="fn-ley">' + seg.map(function (x) { return '<span style="' + tono(x[2]) + '">' + esc(x[0]) + ' ' + esc(pct(x[1])) + '</span>'; }).join('') + '</div>';
 h += '<div class="fn-rec"><div class="f top"><span>Liquidado</span><span></span><b>' + esc(pesosCorto(tot)) + '</b><em>100 %</em></div>';
 costos.forEach(function (x) {
-if (x[3]) { h += '<div class="f res"><span>' + esc(x[0]) + '</span><span class="falta">Falta el dato' + (conf ? '<button class="sec chico" data-fn-conf>Configurar</button>' : ' · Incentivos → Configuración') + '</span></div>'; return; }
-h += '<div class="f res" title="' + esc(x[0] + ': ' + pesos(x[1] || 0)) + '"><span>' + esc(x[0]) + '</span><span class="b"><i style="width:' + Math.round((x[1] || 0) * 100 / max) + '%;background:' + x[2] + '"></i></span><b>−' + esc(pesosCorto(x[1] || 0)) + '</b><em>' + pct(x[1] || 0) + '</em></div>';
+if (x[3]) { h += '<div class="f res"><span>' + esc(x[0]) + '</span><span class="falta"><span class="estado" style="--c:#e8a800">Falta el dato</span>' + (conf ? '<button class="sec chico" data-fn-conf>Configurar</button>' : '<small class="gris">Incentivos → Configuración</small>') + '</span></div>'; return; }
+h += '<div class="f res" title="' + esc(x[0] + ': ' + pesos(x[1] || 0)) + '"><span>' + esc(x[0]) + '</span><span class="b"><i style="width:' + Math.round((x[1] || 0) * 100 / max) + '%;' + tono(x[2]) + '"></i></span><b>' + esc(pesosCorto(x[1] || 0)) + '</b><em>' + pct(x[1] || 0) + '</em></div>';
 });
-h += '<div class="f tot' + (c.neta < 0 ? ' neg' : '') + '"><span>' + (completa ? 'Ganancia neta' : 'Ganancia antes de ' + [faltaVin ? 'vinculados' : '', faltaFij ? 'gastos fijos' : ''].filter(String).join(' y ')) +
-(completa ? '' : '<small>Falta restar lo que dice "Falta el dato"</small>') + '</span><span></span><b>' + esc(pesosCorto(c.neta)) + '</b><em>' + pct(c.neta) + '</em></div></div>';
+h += '<div class="f tot' + (c.neta < 0 ? ' neg' : '') + '"><span>' + esc(nombreGan) + (completa ? '' : '<small>Falta restar lo que dice "Falta el dato"</small>') +
+'</span><span></span><b>' + esc(pesosCorto(c.neta)) + '</b><em>' + pct(c.neta) + '</em></div></div>';
 return h;
 }
 function tabla(cols, filas, tot) {
