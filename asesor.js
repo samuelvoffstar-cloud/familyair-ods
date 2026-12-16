@@ -289,7 +289,8 @@ function tarjetaVoz(v) {
 var gem = v.activa === 'GEMINI', pg = Math.min(100, v.gemini / v.tope * 100), pc = Math.min(100, v.chirp / v.topeChirp * 100);
 var resp = Math.round(v.gemini / 400), alerta = '';
 if (v.motivo === 'TOPE') alerta = '<div class="alerta"><b>Airton habla con Chirp hasta el 1 del mes siguiente.</b> Llegó al tope de la voz Gemini que usted puso. Para seguir con Gemini este mes, suba el tope.</div>';
-else if (v.motivo === 'SALDO') alerta = '<div class="alerta"><b>Hoy la voz Gemini no respondió</b> (sin saldo o falla en Google AI Studio). Airton usa Chirp y mañana vuelve a probar.</div>';
+else if (v.motivo === 'SALDO') alerta = '<div class="alerta"><b>La voz Gemini está sin saldo</b> en Google AI Studio. Airton usa Chirp y mañana vuelve a probar.</div>';
+else if (v.motivo === 'PAUSA') alerta = '<small>La voz Gemini falló hace un momento: Airton usa Chirp unos minutos y vuelve a probar sola.</small>';
 else if (v.motivo === 'SIN_LLAVE') alerta = '<small>Sin llave de Google AI Studio: en la hoja, menú Family Air → Voz de Airton (Gemini).</small>';
 return '<div class="as-vz"><hr><div class="cab"><b>Voz de Airton</b>' + (gem ? '<span class="est ok"><span class="dot"></span>Gemini · Charon</span>' : '<span class="est wa"><span class="dot"></span>Chirp 3 HD' + (v.motivo === 'MODO' || v.motivo === 'SIN_LLAVE' ? '' : ' · respaldo') + '</span>') + '</div>' +
 (v.hayLlave ? '<div class="fila"><span>Gemini este mes</span><b>' + milesTxt(v.gemini) + ' <span>de ' + milesTxt(v.tope) + ' caracteres</span></b></div><div class="bar' + (pg >= 100 ? ' am' : '') + '"><i style="width:' + pg + '%"></i></div>' +
