@@ -40,6 +40,11 @@ st.textContent =
 '.as-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 10px}.as-kpi div{background:#f3f7fc;border-radius:12px;padding:8px 10px}.as-kpi b{display:block;font-size:19px;font-weight:900}.as-kpi small{font-size:11.5px;color:#5f6b79;font-weight:700}' +
 '.as-dias{display:flex;align-items:flex-end;gap:3px;height:60px;margin:4px 0}.as-dias i{flex:1;min-width:4px;background:linear-gradient(180deg,#1fb6ff,#0047e0);border-radius:3px 3px 0 0}' +
 '.as-saldo{background:#fff8e1;border:1px solid #f3d27a;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;margin:8px 0}' +
+'.as-vz hr{border:0;border-top:1px solid #e9eff6;margin:14px 0 4px}.as-vz .fila{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;margin:10px 0 4px}.as-vz .fila b{font:900 15px Nunito,sans-serif}.as-vz .fila b span{font:700 12px Nunito,sans-serif;color:#8592a3}' +
+'.as-vz .bar{height:9px;border-radius:9px;background:#e9eff6;overflow:hidden}.as-vz .bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#1fb6ff,#0a6cff)}.as-vz .bar.am i{background:linear-gradient(90deg,#ffb547,#f08c2e)}' +
+'.as-vz small{display:block;font-size:12px;color:#5f6b79;margin-top:4px}.as-vz .cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.as-vz .cab>b{font:900 14.5px Nunito,sans-serif}' +
+'.as-vz .est{display:inline-flex;align-items:center;gap:6px;font:800 12px Nunito,sans-serif;padding:4px 10px;border-radius:99px}.as-vz .ok{background:#e3f7ee;color:#0b7a50}.as-vz .wa{background:#fff1dc;color:#9a5b00}.as-vz .dot{width:7px;height:7px;border-radius:50%;background:currentColor}' +
+'.as-vz .alerta{margin-top:12px;background:#fff8ec;border:1px solid #f6dcae;border-radius:12px;padding:10px 12px;font-size:13px;color:#7a4a00}.as-vznota{margin-top:14px;background:#eef5ff;border:1px solid #cfe0fb;border-radius:12px;padding:10px 12px;font-size:13px;color:#0a4fb8}' +
 '.as-man{font-size:13px;margin:6px 0 0;padding-left:18px}.as-pron textarea{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px}';
 document.head.appendChild(st);
 
@@ -270,6 +275,40 @@ api('adminAirtonCaso', { titulo: t, caso: Q(m, '#acCaso').value, idOrden: orden 
 };
 }
 
+function milesTxt(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function usdTxt(n) { return 'US$ ' + Number(n || 0).toFixed(2).replace('.', ','); }
+function tarjetaVoz(v) {
+var gem = v.activa === 'GEMINI', pg = Math.min(100, v.gemini / v.tope * 100), pc = Math.min(100, v.chirp / v.topeChirp * 100);
+var resp = Math.round(v.gemini / 400), alerta = '';
+if (v.motivo === 'TOPE') alerta = '<div class="alerta"><b>Airton habla con Chirp hasta el 1 del mes siguiente.</b> Llegó al tope de la voz Gemini que usted puso. Para seguir con Gemini este mes, suba el tope.</div>';
+else if (v.motivo === 'SALDO') alerta = '<div class="alerta"><b>Hoy la voz Gemini no respondió</b> (sin saldo o falla en Google AI Studio). Airton usa Chirp y mañana vuelve a probar.</div>';
+else if (v.motivo === 'SIN_LLAVE') alerta = '<small>Sin llave de Google AI Studio: en la hoja, menú Family Air → Voz de Airton (Gemini).</small>';
+return '<div class="as-vz"><hr><div class="cab"><b>Voz de Airton</b>' + (gem ? '<span class="est ok"><span class="dot"></span>Gemini · Charon</span>' : '<span class="est wa"><span class="dot"></span>Chirp 3 HD' + (v.motivo === 'MODO' || v.motivo === 'SIN_LLAVE' ? '' : ' · respaldo') + '</span>') + '</div>' +
+(v.hayLlave ? '<div class="fila"><span>Gemini este mes</span><b>' + milesTxt(v.gemini) + ' <span>de ' + milesTxt(v.tope) + ' caracteres</span></b></div><div class="bar' + (pg >= 100 ? ' am' : '') + '"><i style="width:' + pg + '%"></i></div>' +
+'<small>≈ ' + milesTxt(resp) + ' respuestas habladas · gasto estimado ' + usdTxt(v.usdGemini) + (v.modo === 'CHIRP' ? ' · voz principal: Solo Chirp' : '') + '</small>' : '') +
+'<div class="fila"><span>Chirp (gratis)</span><b>' + milesTxt(v.chirp) + ' <span>de ' + milesTxt(v.topeChirp) + '</span></b></div><div class="bar"><i style="width:' + pc + '%"></i></div>' + alerta + '</div>';
+}
+function configurarVoz(v, listo) {
+var est = function (t) { var n = Number(String(t).replace(/\D/g, '')) || 0; return '≈ ' + milesTxt(n / 400) + ' respuestas habladas · ≈ ' + usdTxt(n * v.usdMChar / 1e6) + ' al mes'; };
+var m = modal('Configurar la voz de Airton', '<p class="gris" style="margin-top:0">La voz Gemini (Charon con estilo) se cobra en Google AI Studio. La app la usa hasta el tope; después habla con Chirp 3 HD, que es gratis, hasta el día 1 del mes siguiente.</p>' +
+'<label>Voz principal</label>' + opciones('vzModo', ['GEMINI', 'CHIRP'], v.modo, false, { GEMINI: 'Gemini · Charon', CHIRP: 'Solo Chirp (gratis)' }) +
+'<label for="vzTope">Tope mensual de la voz Gemini (caracteres)</label><input id="vzTope" inputmode="numeric" value="' + milesTxt(v.tope) + '"><small class="gris" id="vzEst">' + est(v.tope) + '</small>' +
+'<label>Avisarme al llegar al</label>' + opciones('vzPct', ['50', '80', '100'], String(v.avisoPct), false, { 50: '50 %', 80: '80 %', 100: '100 %' }) +
+'<div class="as-vznota">El costo en dólares es un estimado con la tarifa publicada del modelo (US$ ' + v.usdMChar + ' por millón de caracteres). El cobro real lo ve en Google AI Studio. Ponga allá también un límite de gasto.</div>' +
+'<div class="acciones der"><button class="sec" id="vzNo">Cancelar</button><button id="vzOk">Guardar</button></div>', 560);
+activarOpciones(m);
+var tope = Q(m, '#vzTope');
+tope.oninput = function () { Q(m, '#vzEst').textContent = est(tope.value); };
+tope.onblur = function () { var n = Number(tope.value.replace(/\D/g, '')); if (n) tope.value = milesTxt(n); };
+Q(m, '#vzNo').onclick = function () { m.remove(); };
+Q(m, '#vzOk').onclick = function () {
+var n = Number(tope.value.replace(/\D/g, ''));
+if (!(n >= 10000 && n <= 5000000)) return marcarError(tope, 'Escriba un tope entre 10.000 y 5.000.000 caracteres.');
+var b = this; b.disabled = true;
+api('adminConfigVozAirton', { modo: valorOpcion('vzModo', m), tope: n, avisoPct: Number(valorOpcion('vzPct', m)) }).then(function (r) { m.remove(); aviso('Voz de Airton guardada.', 3000, 'exito'); listo(r); }).catch(function (e) { b.disabled = false; falla(e); });
+};
+}
+
 function chat(raiz, orden) {
 var hist = [], fotos = [], pdfs = [], conversando = false, cerrado = false, silencios = 0, convId = '', medicion = null, pararVigia = function () {};
 var MAX_FOTOS = 6, MAX_PDFS = 2, MAX_PREGUNTAS = 20, habla = guardado('habla') === '1';
@@ -299,7 +338,9 @@ if (g) {
 g.innerHTML = '<h2>Gasto del mes</h2>' + (!e.hayLlave ? '<p class="error">Falta la llave de Claude: en la hoja, menú Family Air → Llave de Claude (Airton).</p>' :
 '<b class="as-usd">USD ' + Number(e.gastoMes).toFixed(2).replace('.', ',') + '</b> <span class="gris">de ' + e.tope + '</span><div class="medidor"><div style="width:' + Math.min(100, e.gastoMes / e.tope * 100) + '%"></div></div>' +
 '<small class="gris">' + (e.quedanHoy == null ? 'Usted no tiene tope diario' : 'Quedan ' + e.quedanHoy + ' de ' + (e.topeDia || 20) + ' consultas hoy') + '</small>' + (e.aviso ? '<p class="error">Ya se usó más del 80 % del presupuesto del mes.</p>' : '') + saldo +
-(e.admin ? '<div class="acciones"><button class="sec" id="asRecarga">Marcar recarga</button>' + (e.saldo && e.saldo.marcada ? '<small class="gris">Última: ' + esc(fechaAmable(e.saldo.marcada) || e.saldo.marcada) + '</small>' : '') + '</div>' : ''));
+(e.admin ? '<div class="acciones"><button class="sec" id="asRecarga">Marcar recarga</button>' + (e.saldo && e.saldo.marcada ? '<small class="gris">Última: ' + esc(fechaAmable(e.saldo.marcada) || e.saldo.marcada) + '</small>' : '') + '</div>' : '')) +
+(e.voz ? tarjetaVoz(e.voz) + '<div class="acciones"><button class="sec" id="asVozCfg">Configurar voz</button></div>' : '');
+if ($('asVozCfg')) $('asVozCfg').onclick = function () { configurarVoz(e.voz, function (v) { e.voz = v; pintarEstado(e); }); };
 if ($('asRecarga')) $('asRecarga').onclick = function () {
 confirmar('¿Ya recargó créditos en Anthropic? El aviso de saldo vuelve a contar desde hoy.', 'Marcar recarga').then(function (si) { if (si) api('adminAirtonRecarga').then(function () { aviso('Recarga marcada.', 3000, 'exito'); api('adminAsesorEstado').then(pintarEstado); }).catch(falla); });
 };
@@ -308,7 +349,9 @@ q('#asEstado').innerHTML = !e.hayLlave ? '<span class="error">Falta la llave de 
 'Este mes: <b>USD ' + Number(e.gastoMes).toFixed(2).replace('.', ',') + '</b> de ' + e.tope + ' · ' + tope + (e.aviso ? ' · <span class="error">ya se usó más del 80 % del presupuesto del mes</span>' : '');
 q('#asEnviar').disabled = !e.hayLlave || e.quedanHoy === 0 || e.gastoMes + 0.15 > e.tope;
 };
-api('adminAsesorEstado').then(pintarEstado).catch(function (e) { q('#asEstado').innerHTML = '<span class="error">' + esc(e.message) + '</span>'; });
+var pe = api('adminAsesorEstado');
+if (!window.AS_ABIERTO) { window.AS_ABIERTO = true; if (!orden) pe = pantallaCarga(pe, ABRIENDO.adminAsesorEstado, 'Trayendo la información…', null, true); }
+pe.then(pintarEstado).catch(function (e) { q('#asEstado').innerHTML = '<span class="error">' + esc(e.message) + '</span>'; });
 
 var agregar = function (rol, html, clase) {
 var v = q('.as-vacio'); if (v) v.remove();
@@ -531,7 +574,7 @@ return '<div class="as-caso" data-fila="' + c.fila + '"><b>' + esc(c.titulo) + '
 }).join('') : '<p class="gris">No hay casos pendientes.</p>');
 $('asActualizar').onclick = function () {
 var b = this; b.disabled = true;
-api('adminAirtonActualizarSaber').then(function (s) { b.disabled = false; aviso('Airton actualizado: ' + s.caracteres.toLocaleString('es-CO') + ' caracteres y ' + s.manuales + ' manuales.', 4000, 'exito'); }).catch(function (e) { b.disabled = false; falla(e); });
+pantallaCarga(api('adminAirtonActualizarSaber'), 'Lo que sabe Airton', 'Actualizando el manual y los casos…', null).then(function (s) { b.disabled = false; aviso('Airton actualizado: ' + s.caracteres.toLocaleString('es-CO') + ' caracteres y ' + s.manuales + ' manuales.', 4000, 'exito'); }).catch(function (e) { b.disabled = false; falla(e); });
 };
 $('asPron').onclick = pronunciacion;
 $$('.as-caso', box).forEach(function (el) {
