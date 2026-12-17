@@ -2,7 +2,7 @@
 var st = document.createElement('style');
 st.textContent =
 '.as-estado{font-size:14px;margin-bottom:8px}.as-ctx{margin:0 0 8px;font-size:14px}' +
-'.as-chat{display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow-y:auto;padding:4px 2px 8px}' +
+'.as-ver{display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow-y:auto;padding:4px 2px 8px}' +
 '.as-msg{border-radius:16px;padding:12px 15px;max-width:82%;font-size:14px;line-height:1.5;overflow-wrap:anywhere}' +
 '.as-msg p{margin:0 0 6px}.as-msg ul,.as-msg ol{margin:4px 0 8px 20px;padding:0}.as-msg li{margin:2px 0}.as-msg .as-tit{display:block;margin:8px 0 4px;font-size:14.5px}' +
 '.as-msg code{background:rgba(0,0,0,.06);border-radius:4px;padding:0 4px}.as-msg pre{background:#0b1f3a;color:#e6f0ff;border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:12.5px;margin:6px 0}' +
@@ -185,8 +185,8 @@ return out.filter(String);
 }
 function partir(t) { t = plano(t); var m = /^(.{20,160}?[.!?])\s+(.+)$/.exec(t); return m ? [m[1], m[2]] : [t]; }
 var AVISO_SIN_VOZ = 0;
-function sinVoz(fin) {
-if (Date.now() - AVISO_SIN_VOZ > 60000) { AVISO_SIN_VOZ = Date.now(); aviso('La voz de Airton no respondió. La respuesta queda en pantalla.', 5000, 'error'); }
+function sinVoz(fin, e) {
+if (Date.now() - AVISO_SIN_VOZ > 60000) { AVISO_SIN_VOZ = Date.now(); aviso('La voz de Airton no respondió. La respuesta queda en pantalla.' + (e && e.message && tieneRol('ADMIN') ? ' (' + e.message + ')' : ''), 6000, 'error'); }
 if (fin) fin();
 }
 function pedirVoz(textos) {
@@ -196,7 +196,7 @@ function hablar(texto, fin, vozInicio) {
 callar();
 var turno = ++TURNO_VOZ, listo = false, acabar = function () { if (listo) return; listo = true; if (fin) fin(); };
 var sonar = function (l) { if (turno === TURNO_VOZ) tocar(l, acabar, function () { sinVoz(acabar); }); };
-var pedir = function () { pedirVoz(partir(texto)).then(function (r) { sonar(r.audios); }).catch(function () { if (turno === TURNO_VOZ) sinVoz(acabar); }); };
+var pedir = function () { pedirVoz(plano(texto).length > 300 ? trozos(texto) : partir(texto)).then(function (r) { sonar(r.audios); }).catch(function (e) { if (turno === TURNO_VOZ) sinVoz(acabar, e); }); };
 if (!CTX) audioListo();
 if (!CTX) return sinVoz(acabar);
 if (!vozInicio && MUL && MUL[texto]) return tocar(MUL[texto], acabar, pedir);
@@ -205,7 +205,7 @@ if (vozInicio) {
 var resto = pedirVoz(trozos(vozInicio.resto)); resto.catch(function () {});
 return tocar(vozInicio.audio, function () {
 if (turno !== TURNO_VOZ) return;
-resto.then(function (r) { sonar(r.audios); }).catch(function () { sinVoz(acabar); });
+resto.then(function (r) { sonar(r.audios); }).catch(function (e) { sinVoz(acabar, e); });
 }, function () { pedir(); });
 }
 pedir();
@@ -396,7 +396,7 @@ function copiar(t, msj) {
 function chat(raiz, orden, alHistorial) {
 var hist = [], fotos = [], pdfs = [], conversando = false, cerrado = false, silencios = 0, convId = '', medicion = null, pararVigia = function () {}, actual = null;
 var MAX_FOTOS = 6, MAX_PDFS = 2, habla = guardado('habla') === '1', fondo = false, estado = null, admin = tieneRol('ADMIN'), capa = null;
-raiz.innerHTML = '<div class="ai-card">' +
+raiz.innerHTML = '<div class="ai-card as-chat">' +
 '<div class="ai-cab"><span class="ai-av">' + ICON.asesor + '</span><b><span data-tit>Airton</span><span class="ai-cab-sub">' + (orden ? 'Sobre la ' + esc(orden.id) + ' · sin datos personales del cliente' : 'Ingeniero de climatización de Family Air') + '</span></b>' +
 '<button class="ai-pill" data-nueva title="Empezar de cero (la anterior queda en el historial)">' + ico('mas') + ' Nueva</button>' +
 '<button class="ai-ib" data-mas aria-label="Más opciones" title="Más opciones">' + SVG.puntos + '</button></div>' +
@@ -830,7 +830,7 @@ $$('.as-convfila', box).forEach(function (b) {
 b.onclick = function () {
 api('adminAirtonVerConversacion', b.getAttribute('data-id')).then(function (c) {
 modal('Conversación de ' + c.nombre + (c.orden ? ' · ' + c.orden : ''), (c.resumen ? '<p class="gris" style="margin-top:0"><b>Resumen:</b> ' + esc(c.resumen) + '</p>' : '') +
-'<div class="as-chat">' + c.turnos.map(function (t) { return '<div class="as-msg ' + (t.rol === 'yo' ? 'yo' : 'asesor') + '">' + (t.rol === 'yo' ? '' : '<b class="as-nombre">Airton:</b>') + md(t.texto) + '<small class="gris" style="display:block">' + esc(t.fecha || '') + '</small></div>'; }).join('') + '</div>', 760);
+'<div class="as-ver">' + c.turnos.map(function (t) { return '<div class="as-msg ' + (t.rol === 'yo' ? 'yo' : 'asesor') + '">' + (t.rol === 'yo' ? '' : '<b class="as-nombre">Airton:</b>') + md(t.texto) + '<small class="gris" style="display:block">' + esc(t.fecha || '') + '</small></div>'; }).join('') + '</div>', 760);
 }).catch(falla);
 };
 });
