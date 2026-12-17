@@ -342,7 +342,7 @@ rec.lang = 'es-CO'; rec.continuous = true; rec.interimResults = false; rec.maxAl
 rec.onresult = function (ev) {
 for (var i = ev.resultIndex; i < ev.results.length; i++) {
 if (!ev.results[i].isFinal) continue;
-var m = /^\s*ingeniero\b[\s,.:;!¡¿?]*([\s\S]*)$/i.exec(ev.results[i][0].transcript);
+var m = /^\s*(?:(?:oye|hola|ey|hey)[\s,.]+)?ingeniero\b[\s,.:;!¡¿?]*(?:(?:airton|ayrton|aitor|airtón|hairton)\b[\s,.:;!¡¿?]*)?([\s\S]*)$/i.exec(ev.results[i][0].transcript);
 if (!m) continue;
 vivo = false; ING = null; try { rec.abort(); } catch (e) {}
 var resto = corregir(m[1].trim());
