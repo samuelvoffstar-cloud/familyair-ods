@@ -120,6 +120,7 @@ st.textContent =
 'background:var(--vidrio);border:1px solid var(--borde-v);box-shadow:var(--sombra-v);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}' +
 '.ai-conv[data-largo] .ai-resp{display:block}.ai-resp small{display:block;font:900 11px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e8007f;margin-bottom:4px}.ai-resp p{margin:0;font:800 16px/1.4 Nunito,sans-serif;color:#0b1f3a}' +
 '.ai-conv-bot{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9002;pointer-events:auto;display:flex;gap:8px;padding:6px;border-radius:22px;background:var(--vidrio);border:1px solid var(--borde-v);box-shadow:var(--sombra-v);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}' +
+'body:has(.ai-conv) #aviso{bottom:86px}' +
 '.ai-conv-bot button{height:40px;padding:0 16px;border-radius:16px;font:900 14px Nunito,sans-serif;white-space:nowrap}' +
 '@media (prefers-reduced-motion:reduce){.ai-gota,.ai-dice{animation:none!important;transition:none!important}.ai-conv[data-e=piensa] .ai-giro,.ai-puntos i{animation:none!important}}' +
 '.ai-ing{display:flex;align-items:center;gap:12px;cursor:pointer;font:800 14px Nunito,sans-serif;color:#0b1f3a}.ai-ing .sw{flex:0 0 40px;width:40px;height:22px;border-radius:14px;background:#d5deea;position:relative;transition:background .15s}' +
@@ -305,21 +306,27 @@ var MULETILLAS = [[/orden|historial|agenda|cliente/i, 'Déjeme mirar la orden.']
 [/tabla|carga t/i, 'Hago la cuenta.'], [/cifras|cartera|resumen/i, 'Reviso las cifras.'], [/casos/i, 'Miro si ya nos pasó antes.'], [/pregunta|intento/i, 'Ya le digo.']];
 var MUL = null, VOZ_CLAVE = '', MUL_PIDIENDO = false;
 var FRASE_INGENIERO = 'Cuénteme, ¿en qué le ayudo?', SALUDO_FRASE = 'Hola. ¿En qué le ayudo?', SALUDO_RE = /^(hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|buen d[ií]a|qu[eé] m[aá]s|hey)( airton)?[\s,.!¡¿?]*$/i;
+var MUL_LISTO = false;
 function prepararMuletillas() {
-if (MUL || MUL_PIDIENDO || !CTX) return;
-var clave = 'fa_airton_mul_v4_' + VOZ_CLAVE; // v4 (17/12/2026): agrega la respuesta a "Ingeniero"
-try { MUL = JSON.parse(localStorage.getItem(clave) || 'null'); } catch (e) { MUL = null; }
-if (MUL) return;
-try { Object.keys(localStorage).forEach(function (k) { if (/^fa_airton_mul_v[23]_/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
-var frases = MULETILLAS.map(function (m) { return m[1]; }).concat([SALUDO_FRASE, FRASE_INGENIERO]);
+if (MUL_LISTO || MUL_PIDIENDO || !CTX) return;
+var clave = 'fa_airton_mul_v5_' + VOZ_CLAVE;
+if (!MUL) { try { MUL = JSON.parse(localStorage.getItem(clave) || 'null'); } catch (e) { MUL = null; } }
+MUL = MUL || {};
+try { Object.keys(localStorage).forEach(function (k) { if (/^fa_airton_mul_v[234]_/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+var todas = [FRASE_INGENIERO, SALUDO_FRASE].concat(MULETILLAS.map(function (m) { return m[1]; }));
+var faltan = todas.filter(function (f) { return !MUL[f]; });
+if (!faltan.length) { MUL_LISTO = true; return; }
 MUL_PIDIENDO = true;
-api('adminAsesorVoz', frases).then(function (r) {
-MUL_PIDIENDO = false;
-if (!r.principal) return; // con otra voz no se guardan; se vuelven a pedir en la próxima conversación
-MUL = {};
-frases.forEach(function (f, i) { if (r.audios[i]) MUL[f] = r.audios[i]; });
+(function siguiente() {
+var par = faltan.splice(0, 2);
+if (!par.length) { MUL_PIDIENDO = false; MUL_LISTO = true; return; }
+api('adminAsesorVoz', par).then(function (r) {
+if (!r.principal) { MUL_PIDIENDO = false; return; }
+par.forEach(function (f, i) { if (r.audios[i]) MUL[f] = r.audios[i]; });
 try { localStorage.setItem(clave, JSON.stringify(MUL)); } catch (e) {}
+setTimeout(siguiente, 2000);
 }).catch(function () { MUL_PIDIENDO = false; });
+})();
 }
 function muletilla(paso, dichas) {
 if (!MUL || FUENTES.length) return;
@@ -334,6 +341,8 @@ var DICTADO = [[/\berre\s*cuatro\s*diez\s*a\b|\br\s*-?\s*410\s*a?\b/gi, 'R-410A'
 function corregir(t) { DICTADO.forEach(function (d) { t = t.replace(d[0], d[1]); }); return t; }
 var OYENDO = null;
 var ING = null, ING_NEGADO = false;
+var NOMBRE_AIRTON = '(?:airton|ayrton|airtón|hairton|aitor)';
+var PALABRA_RE = new RegExp('^\\s*(?:(?:oye|hola|ey|hey)[\\s,.]+)?(?:ingeniero(?:[\\s,.]+' + NOMBRE_AIRTON + ')?|' + NOMBRE_AIRTON + ')\\b[\\s,.:;!¡¿?]*([\\s\\S]*)$', 'i');
 function pararIngeniero() { if (ING) { var r = ING; ING = null; r.parar(); } }
 function oirIngeniero(alOir, puede) {
 if (ING || ING_NEGADO || !RECONOCER || OYENDO || document.hidden || !puede()) return;
@@ -342,7 +351,7 @@ rec.lang = 'es-CO'; rec.continuous = true; rec.interimResults = false; rec.maxAl
 rec.onresult = function (ev) {
 for (var i = ev.resultIndex; i < ev.results.length; i++) {
 if (!ev.results[i].isFinal) continue;
-var m = /^\s*(?:(?:oye|hola|ey|hey)[\s,.]+)?ingeniero\b[\s,.:;!¡¿?]*(?:(?:airton|ayrton|aitor|airtón|hairton)\b[\s,.:;!¡¿?]*)?([\s\S]*)$/i.exec(ev.results[i][0].transcript);
+var m = PALABRA_RE.exec(ev.results[i][0].transcript);
 if (!m) continue;
 vivo = false; ING = null; try { rec.abort(); } catch (e) {}
 var resto = corregir(m[1].trim());
@@ -354,6 +363,32 @@ rec.onerror = function (ev) { if (/not-allowed|service-not-allowed|audio-capture
 rec.onend = function () { if (ING && ING.rec === rec) ING = null; if (vivo) setTimeout(function () { oirIngeniero(alOir, puede); }, 400); };
 ING = { rec: rec, parar: function () { vivo = false; try { rec.abort(); } catch (e) {} } };
 try { rec.start(); } catch (e) { ING = null; }
+}
+var INST = { seccion: null, fondo: null }, OIDO_INI = false;
+function ingEncendido() { try { return !!SES && localStorage.getItem('fa_airton_ingeniero_' + SES.usuario) === '1'; } catch (e) { return false; } }
+function hayConversando() { return [INST.seccion, INST.fondo].some(function (x) { return x && x.vivo() && x.ocupado(); }); }
+function puedeOir() { return !!(SES && tieneRol('ADMIN') && ingEncendido() && !OYENDO && !document.hidden && !hayConversando()); }
+function destinoPalabra() {
+if (INST.seccion && INST.seccion.vivo()) return INST.seccion;
+if (!INST.fondo || !INST.fondo.vivo()) {
+var d = document.createElement('div'); d.className = 'ai-fondo'; d.hidden = true; document.body.appendChild(d);
+chat(d, null, null, { fondo: true });
+}
+return INST.fondo;
+}
+function escucharGlobal() {
+if (!RECONOCER || !puedeOir()) return;
+oirIngeniero(function (resto) { if (!puedeOir()) return; var x = destinoPalabra(); if (x) x.despertar(resto); }, puedeOir);
+}
+function oido() {
+if (OIDO_INI || !RECONOCER) return;
+OIDO_INI = true;
+document.addEventListener('visibilitychange', function () { if (document.hidden) pararIngeniero(); else setTimeout(escucharGlobal, 300); });
+document.addEventListener('fa-ingeniero', function () { ING_NEGADO = false; if (ingEncendido()) escucharGlobal(); else pararIngeniero(); });
+document.addEventListener('pointerdown', function () { audioListo(); if (ingEncendido()) setTimeout(prepararMuletillas, 1500); }, { once: true });
+if (!VOZ_CLAVE) api('adminAsesorEstado').then(function (e) { if (e && e.vozClave && !VOZ_CLAVE) VOZ_CLAVE = e.vozClave; }).catch(function () {});
+setInterval(function () { if (!ING) escucharGlobal(); }, 4000);
+setTimeout(escucharGlobal, 800);
 }
 function detenerOido() { if (OYENDO) { try { OYENDO.parar(); } catch (e) {} } }
 function escuchar(enVivo, fin) {
@@ -506,7 +541,8 @@ function copiar(t, msj) {
 (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso(msj, 2500, 'exito'); }, function () { aviso('No se pudo copiar: selecciónelo y cópielo.', 4000, 'error'); });
 }
 
-function chat(raiz, orden, alHistorial) {
+function chat(raiz, orden, alHistorial, opc) {
+var enFondo = !!(opc && opc.fondo);
 var hist = [], fotos = [], pdfs = [], conversando = false, cerrado = false, silencios = 0, convId = '', medicion = null, pararVigia = function () {}, actual = null;
 var MAX_FOTOS = 6, MAX_PDFS = 2, habla = guardado('habla') === '1', fondo = false, estado = null, admin = tieneRol('ADMIN'), capa = null;
 raiz.innerHTML = '<div class="ai-card as-chat">' +
@@ -606,7 +642,7 @@ pintarNota();
 if (document.getElementById('asGasto')) pintarGasto(estado);
 };
 var pe = api('adminAsesorEstado');
-if (!window.AS_ABIERTO) { window.AS_ABIERTO = true; if (!orden) pe = pantallaCarga(pe, ABRIENDO.adminAsesorEstado, 'Trayendo la información…', null, true); }
+if (!window.AS_ABIERTO) { window.AS_ABIERTO = true; if (!orden && !enFondo) pe = pantallaCarga(pe, ABRIENDO.adminAsesorEstado, 'Trayendo la información…', null, true); }
 pe.then(function (e) {
 pintarEstado(e);
 var k = 'fa_airton_prep';
@@ -814,7 +850,7 @@ callar();
 if (gota) { gota.parar(); gota = null; }
 if (capa) { capa.remove(); capa = null; }
 document.removeEventListener('keydown', escTecla);
-if (habia) setTimeout(escucharIngeniero, 900);
+if (habia) setTimeout(escucharGlobal, 900);
 };
 var escTecla = function (e) { if (e.key === 'Escape') terminar(); };
 var interrumpir = function () { if (!conversando) return; pararVigia(); callar(); turno(); };
@@ -852,22 +888,12 @@ var frase = o.saludo || (!hist.length ? 'Hola, soy Airton. Cuénteme qué necesi
 if (frase) { estadoConv('habla', 'Airton', frase); hablar(frase, turno); } else turno();
 };
 var conversar = function () { abrirConv({}); };
-var ingActivo = function () { return admin && !orden && !conversando && !cerrado && !OYENDO && guardado('ingeniero') === '1' && document.body.contains(raiz); };
-var escucharIngeniero = function () {
-if (!ingActivo()) return;
-oirIngeniero(function (resto) {
-if (!ingActivo()) return;
-if (resto) abrirConv({ pregunta: resto }); else abrirConv({ saludo: FRASE_INGENIERO });
-}, ingActivo);
+var yo = {
+despertar: function (resto) { if (conversando || cerrado) return; if (resto) abrirConv({ pregunta: resto }); else abrirConv({ saludo: FRASE_INGENIERO }); },
+ocupado: function () { return conversando; },
+vivo: function () { return !cerrado && document.body.contains(raiz); }
 };
-var alVerPagina = function () { if (document.hidden) pararIngeniero(); else setTimeout(escucharIngeniero, 300); };
-var alCambiarIng = function () { ING_NEGADO = false; if (guardado('ingeniero') === '1') escucharIngeniero(); else pararIngeniero(); };
-if (admin && !orden && RECONOCER) {
-document.addEventListener('visibilitychange', alVerPagina);
-document.addEventListener('fa-ingeniero', alCambiarIng);
-document.addEventListener('pointerdown', audioListo, { once: true });
-setTimeout(escucharIngeniero, 1200);
-}
+if (admin && !orden) { if (enFondo) INST.fondo = yo; else INST.seccion = yo; }
 if (PUEDE_OIR) {
 q('[data-conversar]').onclick = conversar;
 q('[data-dictar]').onclick = function () {
@@ -877,7 +903,7 @@ escuchar(function (t) { if (!/^(Escuchando|Pasando)/.test(t)) { caja.value = t; 
 function (t, err) { b.classList.remove('on'); b.innerHTML = ico('mic'); if (err) aviso('Permita el micrófono para hablar con Airton.', 6000, 'error'); if (t) { caja.value = t; crecer(); } caja.focus(); });
 };
 }
-var vigilar = setInterval(function () { if (!ING && admin && !orden) escucharIngeniero(); if (!document.body.contains(raiz)) { cerrado = true; terminar(); pararIngeniero(); document.removeEventListener('visibilitychange', alVerPagina); document.removeEventListener('fa-ingeniero', alCambiarIng); if (actual) actual.detener(); clearInterval(vigilar); } }, 1000);
+var vigilar = setInterval(function () { if (!document.body.contains(raiz)) { cerrado = true; terminar(); if (actual) actual.detener(); clearInterval(vigilar); } }, 1000);
 return {
 conversar: conversar, nueva: nueva,
 abrir: function (idConv) {
@@ -905,6 +931,7 @@ if (t === 'hist') historial(cont.querySelector('[data-p=hist]'), function (id) {
 if (t === 'aj' && !cont.querySelector('[data-p=aj]').innerHTML) ajustes(cont.querySelector('[data-p=aj]'));
 };
 var C = chat(cont.querySelector('[data-p=chat]'), null, function () { ir('hist'); });
+if (admin) oido();
 $$('.ai-tabs [data-t]', cont).forEach(function (b) { b.onclick = function () { ir(b.getAttribute('data-t')); }; });
 if ($('asHablar')) $('asHablar').onclick = function () { ir('chat'); C.conversar(); };
 }
@@ -937,15 +964,15 @@ if (admin) { conversaciones(''); var ta; $('acBuscar').oninput = function () { v
 }
 function ajustes(panel) {
 panel.innerHTML = '<div class="ai-ajustes"><div><div class="tarjeta" id="asGasto"><h2>Gasto del mes</h2><p class="gris">Cargando…</p></div><div class="tarjeta" id="asTablero"><h2>Cómo va Airton</h2><p class="gris">Cargando…</p></div></div>' +
-'<div>' + (RECONOCER ? '<div class="tarjeta" id="asIng"><h2>Palabra para activar</h2><label class="ai-ing" role="switch" tabindex="0"><span class="sw"></span>Activar con la palabra "Ingeniero"</label>' +
-'<p class="gris as-nota">Con la sección Airton abierta y a la vista, diga "Ingeniero" para que Airton le conteste, o "Ingeniero, …" con la pregunta. El navegador escucha esa palabra sin costo; se ve el indicador del micrófono.</p></div>' : '') +
+'<div>' + (RECONOCER ? '<div class="tarjeta" id="asIng"><h2>Palabra para activar</h2><label class="ai-ing" role="switch" tabindex="0"><span class="sw"></span>Activar con "Ingeniero" o "Airton"</label>' +
+'<p class="gris as-nota">En cualquier pantalla de la app, diga "Airton" o "Ingeniero" para que le conteste, o "Airton, …" con la pregunta. Escucha mientras la app está abierta y al frente, sin costo; se ve el indicador del micrófono.</p></div>' : '') +
 '<div class="tarjeta" id="asSaber"><h2>Lo que sabe Airton</h2><p class="gris">Cargando…</p></div></div></div>';
 var ing = Q(panel, '.ai-ing');
 if (ing) {
 var pintarIng = function () { var on = guardado('ingeniero') === '1'; Q(ing, '.sw').classList.toggle('on', on); ing.setAttribute('aria-checked', on ? 'true' : 'false'); };
 var cambiarIng = function () {
 var on = guardado('ingeniero') !== '1'; guardado('ingeniero', on ? '1' : '0'); pintarIng(); audioListo();
-aviso(on ? 'Listo: diga "Ingeniero" con la sección Airton abierta.' : 'Airton ya no se activa con la palabra.', 3500, 'exito');
+aviso(on ? 'Listo: diga "Airton" o "Ingeniero" en cualquier pantalla.' : 'Airton ya no se activa con la palabra.', 3500, 'exito');
 try { document.dispatchEvent(new Event('fa-ingeniero')); } catch (e) {}
 };
 ing.onclick = cambiarIng; ing.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cambiarIng(); } };
@@ -1036,5 +1063,5 @@ function abrir(d) {
 var m = modal('Airton · ' + d.id, '<div class="ai-modal" id="asRaizM"></div>', 780);
 chat(Q(m, '#asRaizM'), d);
 }
-window.MOD_asesor = { vista: vista, modal: abrir };
+window.MOD_asesor = { vista: vista, modal: abrir, oido: oido };
 })();
