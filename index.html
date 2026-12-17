@@ -1041,6 +1041,10 @@ vigilarCambios();
 cargarNotificaciones();
 ir(location.hash ? location.hash.slice(1) : 'inicio');
 setTimeout(function () {
+var on = false; try { on = localStorage.getItem('fa_airton_ingeniero_' + SES.usuario) === '1'; } catch (e) {}
+if (on && tieneRol('ADMIN') && puede('asesor') && !pronto('asesor')) modulo('asesor').then(function (M) { if (M.oido) M.oido(); }).catch(function () {});
+}, 2500);
+setTimeout(function () {
 var ids = [], detalles = function (l) { (l || []).slice(0, 8).forEach(function (o) { ids.push(o.id); }); };
 var l = [['adminListar', [{}], detalles]];
 if (puede('revisar')) l.push(['adminListar', [{ bandeja: 'REVISION' }], detalles]);
