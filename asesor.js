@@ -270,12 +270,6 @@ if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; }
 if (ultimo) ultimo.onended = function () { FUENTES = []; if (bien) bien(); };
 }).catch(function () { if (mal) mal(); });
 }
-function trozos(t) {
-var f = plano(t).match(/[^.!?]+[.!?]*\s*/g) || [t], n = Math.min(3, f.length), tam = Math.ceil(f.length / n), out = [];
-for (var i = 0; i < f.length; i += tam) out.push(f.slice(i, i + tam).join('').trim());
-return out.filter(String);
-}
-function partir(t) { t = plano(t); var m = /^(.{20,160}?[.!?])\s+(.+)$/.exec(t); return m ? [m[1], m[2]] : [t]; }
 var AVISO_SIN_VOZ = 0;
 function sinVoz(fin, e) {
 if (Date.now() - AVISO_SIN_VOZ > 60000) { AVISO_SIN_VOZ = Date.now(); aviso('La voz de Airton no respondió. La respuesta queda en pantalla.' + (e && e.message && tieneRol('ADMIN') ? ' (' + e.message + ')' : ''), 6000, 'error'); }
@@ -288,13 +282,13 @@ function hablar(texto, fin, vozInicio) {
 callar();
 var turno = ++TURNO_VOZ, listo = false, acabar = function () { if (listo) return; listo = true; if (fin) fin(); };
 var sonar = function (l) { if (turno === TURNO_VOZ) tocar(l, acabar, function () { sinVoz(acabar); }); };
-var pedir = function () { pedirVoz(plano(texto).length > 300 ? trozos(texto) : partir(texto)).then(function (r) { sonar(r.audios); }).catch(function (e) { if (turno === TURNO_VOZ) sinVoz(acabar, e); }); };
+var pedir = function () { pedirVoz([plano(texto)]).then(function (r) { sonar(r.audios); }).catch(function (e) { if (turno === TURNO_VOZ) sinVoz(acabar, e); }); };
 if (!CTX) audioListo();
 if (!CTX) return sinVoz(acabar);
 if (!vozInicio && MUL && MUL[texto]) return tocar(MUL[texto], acabar, pedir);
 if (vozInicio && (vozInicio.audioResto || !vozInicio.resto)) return tocar([vozInicio.audio, vozInicio.audioResto], acabar, function () { pedir(); });
 if (vozInicio) {
-var resto = pedirVoz(trozos(vozInicio.resto)); resto.catch(function () {});
+var resto = pedirVoz([plano(vozInicio.resto)]); resto.catch(function () {});
 return tocar(vozInicio.audio, function () {
 if (turno !== TURNO_VOZ) return;
 resto.then(function (r) { sonar(r.audios); }).catch(function (e) { sinVoz(acabar, e); });
@@ -314,7 +308,7 @@ var clave = 'fa_airton_mul_v6_' + VOZ_CLAVE;
 if (!MUL) { try { MUL = JSON.parse(localStorage.getItem(clave) || 'null'); } catch (e) { MUL = null; } }
 MUL = MUL || {};
 try { Object.keys(localStorage).forEach(function (k) { if (/^fa_airton_mul_v[2-5]_/.test(k) || (/^fa_airton_mul_v6_/.test(k) && k !== clave)) localStorage.removeItem(k); }); } catch (e) {}
-var todas = [FRASE_INGENIERO, SALUDO_FRASE].concat(MULETILLAS.map(function (m) { return m[1]; }));
+var todas = [FRASE_INGENIERO, SALUDO_FRASE];
 var faltan = todas.filter(function (f) { return !MUL[f]; });
 if (!faltan.length) { MUL_LISTO = true; return; }
 MUL_PIDIENDO = true;
