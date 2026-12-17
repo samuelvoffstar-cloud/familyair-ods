@@ -45,14 +45,86 @@ st.textContent =
 '.as-vz small{display:block;font-size:12px;color:#5f6b79;margin-top:4px}.as-vz .cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.as-vz .cab>b{font:900 14.5px Nunito,sans-serif}' +
 '.as-vz .est{display:inline-flex;align-items:center;gap:6px;font:800 12px Nunito,sans-serif;padding:4px 10px;border-radius:99px}.as-vz .ok{background:#e3f7ee;color:#0b7a50}.as-vz .wa{background:#fff1dc;color:#9a5b00}.as-vz .dot{width:7px;height:7px;border-radius:50%;background:currentColor}' +
 '.as-vz .alerta{margin-top:12px;background:#fff8ec;border:1px solid #f6dcae;border-radius:12px;padding:10px 12px;font-size:13px;color:#7a4a00}.as-vznota{margin-top:14px;background:#eef5ff;border:1px solid #cfe0fb;border-radius:12px;padding:10px 12px;font-size:13px;color:#0a4fb8}' +
-'.as-man{font-size:13px;margin:6px 0 0;padding-left:18px}.as-pron textarea{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px}';
+'.as-man{font-size:13px;margin:6px 0 0;padding-left:18px}.as-pron textarea{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px}' +
+'.ai-tabs{margin-bottom:12px}.ai-caja textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+'.ai-card{background:var(--vidrio);border:1px solid var(--borde-v);border-radius:18px;box-shadow:var(--sombra-v);display:flex;flex-direction:column;height:calc(100vh - 250px);min-height:460px;overflow:hidden;position:relative}' +
+'.ai-modal .ai-card{height:min(72vh,720px);border:0;box-shadow:none;background:none}' +
+'.ai-cab{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #edf2f8}.ai-cab b{flex:1;min-width:0;font:900 15px Nunito,sans-serif;color:#0b1f3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+'.ai-cab .ai-cab-sub{display:block;font:700 12px Nunito,sans-serif;color:#7b8796}' +
+'.ai-ib{width:38px;height:38px;min-height:0;padding:0;border-radius:12px;display:inline-grid;place-items:center;background:#fff;border:1px solid #dbe6f3;color:#0a5bd6;box-shadow:none;cursor:pointer;flex:0 0 auto}' +
+'.ai-ib:hover{background:#eef5ff}.ai-ib svg{width:18px;height:18px}.ai-ib.on{background:linear-gradient(135deg,#ff6b6b,#d50000);border-color:transparent;color:#fff}' +
+'.ai-pill{display:inline-flex;align-items:center;gap:6px;height:36px;min-height:0;padding:0 13px;border-radius:12px;font:800 13px Nunito,sans-serif;background:#fff;border:1px solid #dbe6f3;color:#0a5bd6;box-shadow:none;cursor:pointer}.ai-pill:hover{background:#eef5ff}.ai-pill svg{width:16px;height:16px}' +
+'.ai-msgs{flex:1;overflow-y:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}' +
+'.ai-av{width:34px;height:34px;border-radius:12px;flex:0 0 34px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#1fb6ff,#0a6cff 55%,#0047e0);box-shadow:0 8px 16px -8px rgba(0,71,224,.7)}.ai-av svg{width:18px;height:18px}' +
+'.ai-fila{display:flex;gap:10px;align-items:flex-start;max-width:100%}.ai-fila.yo{justify-content:flex-end}' +
+'.as-msg{border-radius:18px;padding:12px 15px;max-width:min(760px,86%);font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}' +
+'.as-msg p{margin:0 0 7px}.as-msg p:last-child{margin-bottom:0}.as-msg ul,.as-msg ol{margin:4px 0 8px 20px;padding:0}.as-msg li{margin:3px 0}.as-msg .as-tit{display:block;margin:10px 0 4px;font:900 15px Nunito,sans-serif;color:#0b1f3a}' +
+'.as-msg code{background:rgba(0,0,0,.06);border-radius:4px;padding:0 4px}.as-msg pre{background:#0b1f3a;color:#e6f0ff;border-radius:10px;padding:10px 12px;overflow-x:auto;font-size:12.5px;margin:6px 0}' +
+'.as-msg a{color:#0a5bd6;font-weight:700}.as-msg img{max-width:220px;max-height:220px;border-radius:10px;display:block;margin-bottom:6px}' +
+'.as-tabla{overflow-x:auto;margin:6px 0 8px}.as-tabla table{border-collapse:collapse;font-size:13px;min-width:100%}.as-tabla th,.as-tabla td{border:1px solid #e3eaf3;padding:5px 8px;text-align:left;vertical-align:top}.as-tabla th{background:#f3f7fc;font-weight:800}' +
+'.as-msg.yo{background:linear-gradient(135deg,#1fb6ff,#0a6cff 55%,#0047e0);color:#fff;border-bottom-right-radius:6px;box-shadow:0 10px 22px -14px rgba(0,71,224,.8)}.as-msg.yo a{color:#fff}' +
+'.as-msg.asesor{background:#fff;border:1px solid #e3ebf5;border-top-left-radius:6px;box-shadow:0 8px 20px -18px rgba(7,42,85,.45);flex:1;min-width:0}' +
+'.ai-yo-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:86%}.ai-yo-wrap .as-msg{max-width:100%}' +
+'.ai-yo-acc{display:flex;gap:4px;margin-top:-2px}.ai-yo-acc .ai-ib{width:28px;height:28px;border-radius:9px}.ai-yo-acc .ai-ib svg{width:14px;height:14px}.ai-yo-acc{opacity:0;transition:opacity .15s}.ai-fila.yo:hover .ai-yo-acc,.ai-fila.yo:focus-within .ai-yo-acc{opacity:1}@media (hover:none){.ai-yo-acc{opacity:1}}' +
+'.ai-acc{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:10px;padding-top:8px;border-top:1px solid #eef2f7}' +
+'.ai-acc button{background:none;border:0;box-shadow:none;min-height:0;height:30px;padding:0 8px;border-radius:9px;color:#5f6b79;font:800 12px Nunito,sans-serif;display:inline-flex;align-items:center;gap:5px;cursor:pointer}' +
+'.ai-acc button:hover{background:#eef5ff;color:#0a5bd6}.ai-acc button svg{width:15px;height:15px}.ai-acc .hecho{color:#0e7553;font:800 12px Nunito,sans-serif;padding:0 8px}.ai-acc small{margin-left:auto;color:#8592a3;font:700 11.5px Nunito,sans-serif}' +
+'.ai-sig{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 0 44px}.ai-sig button{font:800 12.5px Nunito,sans-serif;padding:7px 12px;border-radius:20px;background:#eef5ff;color:#0a5bd6;border:1px solid #d4e5fb;box-shadow:none;min-height:0;cursor:pointer;text-align:left;justify-content:flex-start!important}.ai-sig button:hover{background:#e0eeff}' +
+'.ai-aviso{align-self:center;font:700 12.5px Nunito,sans-serif;color:#5f6b79;background:#f3f7fc;border-radius:20px;padding:6px 12px;text-align:center}' +
+'.ai-pensando{display:flex;align-items:center;gap:10px;color:#3b4a5c;font:700 13.5px Nunito,sans-serif}.ai-puntos{display:inline-flex;gap:4px}.ai-puntos i{width:7px;height:7px;border-radius:50%;background:#1fb6ff;animation:aiP 1.2s infinite ease-in-out}.ai-puntos i:nth-child(2){animation-delay:.15s;background:#0a6cff}.ai-puntos i:nth-child(3){animation-delay:.3s;background:#0047e0}' +
+'@keyframes aiP{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}' +
+'.ai-pensando button{margin-left:auto;background:none;border:0;box-shadow:none;min-height:0;color:#b42318;font:800 12.5px Nunito,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.ai-pensando button svg{width:14px;height:14px}' +
+'.ai-vacio{margin:auto;max-width:640px;width:100%;text-align:center;display:grid;justify-items:center;gap:8px;padding:10px 4px}' +
+'.ai-vacio .ai-av{width:64px;height:64px;border-radius:22px;flex-basis:64px}.ai-vacio .ai-av svg{width:30px;height:30px}.ai-vacio h3{margin:6px 0 0;font:900 22px Nunito,sans-serif;color:#0b1f3a}.ai-vacio p{margin:0;color:#5f6b79;font-size:14px}' +
+'.ai-ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin-top:14px}' +
+'.ai-idea{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid #e3ebf5;box-shadow:0 8px 18px -16px rgba(7,42,85,.45);cursor:pointer;min-height:0;font:inherit;color:inherit;justify-content:flex-start!important;text-align:left}' +
+'.ai-idea:hover{border-color:#b9d4f5;background:#f7fbff}.ai-idea i{width:30px;height:30px;border-radius:10px;flex:0 0 30px;display:grid;place-items:center;background:#eef5ff;color:#0a5bd6}.ai-idea i svg{width:16px;height:16px}' +
+'.ai-idea b{display:block;font:800 13.5px Nunito,sans-serif;color:#0b1f3a}.ai-idea small{display:block;font-size:12px;color:#7b8796;margin-top:2px}' +
+'.ai-pie{padding:10px 14px 14px;border-top:1px solid #edf2f8;background:linear-gradient(180deg,rgba(255,255,255,0),#fff 30%)}' +
+'.ai-caja{display:flex;align-items:flex-end;gap:6px;background:#fff;border:1.5px solid #d4e2f3;border-radius:18px;padding:6px;box-shadow:0 10px 24px -20px rgba(7,42,85,.5);transition:border-color .15s,box-shadow .15s}' +
+'.ai-caja:focus-within{border-color:#1fb6ff;box-shadow:0 0 0 4px rgba(31,182,255,.15)}' +
+'.ai-caja textarea{flex:1;border:0;outline:0;resize:none;min-height:38px;max-height:180px;padding:9px 6px;font:600 15px Nunito,sans-serif;background:none;box-shadow:none;line-height:1.4}' +
+'.ai-caja .ai-ib{border:0;background:none;color:#5f6b79}.ai-caja .ai-ib:hover{background:#eef5ff;color:#0a5bd6}.ai-caja .ai-ib.on{background:linear-gradient(135deg,#ff6b6b,#d50000);color:#fff}' +
+'.ai-env{width:40px;height:40px;min-height:0;padding:0;border-radius:13px;flex:0 0 40px;display:grid;place-items:center;border:0;color:#fff;background:linear-gradient(135deg,#1fb6ff,#0a6cff 55%,#0047e0);box-shadow:0 8px 18px -8px rgba(0,110,255,.8);cursor:pointer}' +
+'.ai-env:disabled{opacity:.45;box-shadow:none;cursor:default}.ai-env svg{width:19px;height:19px}' +
+'.ai-adj{display:flex;flex-wrap:wrap;gap:8px;padding:2px 4px 8px}.ai-adj img{width:58px;height:58px;object-fit:cover;border-radius:10px;border:1px solid #e3ebf5}' +
+'.as-mini{position:relative;display:inline-block}.as-mini button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-size:14px;line-height:22px;padding:0;cursor:pointer;min-height:0}' +
+'.as-miniaturas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.as-miniaturas img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.4)}' +
+'.as-pdf{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:#fff1f0;color:#b42318;font-weight:800;font-size:12.5px;border:1px solid #fecdca}.as-msg.yo .as-pdf{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.35)}' +
+'.ai-nota{font:700 11.5px Nunito,sans-serif;color:#8592a3;margin:6px 4px 0;display:flex;gap:10px;flex-wrap:wrap}.ai-nota .on{color:#0a5bd6}' +
+'.ai-menu{position:absolute;z-index:30;min-width:230px;background:var(--vidrio);border:1px solid var(--borde-v);border-radius:14px;box-shadow:0 18px 40px -18px rgba(7,42,85,.45);padding:6px}' +
+'.ai-menu button{display:flex;width:100%;align-items:center;gap:9px;background:none;border:0;box-shadow:none;min-height:0;padding:9px 10px;border-radius:10px;font:800 13px Nunito,sans-serif;color:#24364b;cursor:pointer;text-align:left}' +
+'.ai-menu button:hover{background:#eef5ff;color:#0a5bd6}.ai-menu button svg{width:16px;height:16px;flex:0 0 16px}.ai-menu .sw{margin-left:auto;width:32px;height:18px;border-radius:12px;background:#d5deea;position:relative;transition:background .15s}' +
+'.ai-menu .sw:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}.ai-menu .sw.on{background:linear-gradient(90deg,#1fb6ff,#0a6cff)}.ai-menu .sw.on:after{transform:translateX(14px)}' +
+'.ai-menu hr{border:0;border-top:1px solid #edf2f8;margin:4px 0}' +
+'.ai-soltar{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:rgba(238,245,255,.92);border:2px dashed #1fb6ff;border-radius:18px;font:900 16px Nunito,sans-serif;color:#0a5bd6}.ai-card.arrastrando .ai-soltar{display:grid}' +
+'.ai-conv{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;background:radial-gradient(ellipse at 50% 35%,#e6f4ff 0%,#f4f8fd 55%,#eef3f9 100%)}' +
+'.ai-orbe{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fdcff 0%,#1fb6ff 30%,#0a6cff 62%,#0047e0 100%);box-shadow:0 30px 60px -20px rgba(0,71,224,.65),inset 0 -12px 30px rgba(0,30,120,.35);transition:transform .3s}' +
+'.ai-conv[data-e=escucha] .ai-orbe{animation:aiRespira 1.6s ease-in-out infinite}.ai-conv[data-e=piensa] .ai-orbe{animation:aiGira 1.4s linear infinite;background:conic-gradient(from 0deg,#8fdcff,#1fb6ff,#0a6cff,#0047e0,#8fdcff)}' +
+'.ai-conv[data-e=habla] .ai-orbe{animation:aiHabla .45s ease-in-out infinite alternate}' +
+'@keyframes aiRespira{0%,100%{transform:scale(.94)}50%{transform:scale(1.04)}}@keyframes aiGira{to{transform:rotate(360deg)}}@keyframes aiHabla{from{transform:scale(.97)}to{transform:scale(1.07)}}' +
+'.ai-conv-est{font:900 20px Nunito,sans-serif;color:#0b1f3a;text-align:center}.ai-conv-txt{font:600 15px Nunito,sans-serif;color:#4a5a6c;text-align:center;max-width:560px;min-height:44px}' +
+'.ai-conv-bot{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.ai-conv-bot button{height:48px;padding:0 22px;border-radius:16px;font:900 15px Nunito,sans-serif}' +
+'@media (prefers-reduced-motion:reduce){.ai-orbe,.ai-puntos i{animation:none!important}}' +
+'.ai-hist{display:grid;gap:12px}.ai-hist-lista{display:grid;gap:8px}' +
+'.ai-hist-it{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--vidrio);border:1px solid var(--borde-v);box-shadow:var(--sombra-v);cursor:pointer}' +
+'.ai-hist-it:hover{border-color:#b9d4f5}.ai-hist-it .ai-av{width:34px;height:34px}.ai-hist-it div{flex:1;min-width:0}.ai-hist-it b{display:block;font:800 14px Nunito,sans-serif;color:#0b1f3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+'.ai-hist-it small{font:700 12px Nunito,sans-serif;color:#7b8796}.ai-ajustes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.ai-ajustes>div>.tarjeta{margin-bottom:16px}' +
+'@media (max-width:1000px){.ai-ajustes{grid-template-columns:1fr}}' +
+'@media (max-width:700px){.ai-card{height:calc(100dvh - 330px);min-height:430px;border-radius:16px}.ai-msgs{padding:14px 10px 6px}.ai-ideas{grid-template-columns:1fr}.ai-idea:nth-child(n+4){display:none}' +
+'.as-msg{max-width:100%;font-size:15px}.ai-fila .ai-av{display:none}.ai-sig{margin-left:0}.ai-pie{padding:8px 8px 10px}.ai-vacio h3{font-size:19px}.ai-cab{padding:10px 12px}}';
 document.head.appendChild(st);
 
 var SVG = {
 copiar: '<svg class="i1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 3h9a2 2 0 0 1 2 2v12h-2V5H8zM5 7h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm0 2v10h9V9z"/></svg>',
 bien: '<svg class="i1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 21h3V9H2zm20-11a2 2 0 0 0-2-2h-6.3l1-4.6V3l-1-1L7 9v12h10a2 2 0 0 0 1.8-1.2l3-7.1c.1-.2.2-.5.2-.7z"/></svg>',
 mal: '<svg class="i1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 3h-3v12h3zM2 14a2 2 0 0 0 2 2h6.3l-1 4.6V21l1 1L17 15V3H7a2 2 0 0 0-1.8 1.2l-3 7.1c-.1.2-.2.5-.2.7z"/></svg>',
-pdf: '<svg class="i1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5z"/></svg>'
+pdf: '<svg class="i1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5z"/></svg>',
+puntos: '<svg class="i1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+enviar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+reloj: '<svg class="i1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ajustes: '<svg class="i1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+archivar: '<svg class="i1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10h14V9M10 13h4"/></svg>'
 };
 var Q = function (raiz, sel) { return raiz.querySelector(sel); };
 var falla = function (e) { aviso(e.message, 6000, 'error'); };
@@ -97,7 +169,7 @@ var RECONOCER = window.SpeechRecognition || window.webkitSpeechRecognition || nu
 var ES_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 var GRABAR = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
 var PUEDE_OIR = !!(RECONOCER || GRABAR);
-var CTX = null, FUENTES = [], TURNO_VOZ = 0, VOZ_OK = true, VOLUMEN = 2.4, AL_SONAR = null;
+var CTX = null, FUENTES = [], TURNO_VOZ = 0, VOLUMEN = 2.4, AL_SONAR = null;
 function audioListo() {
 try { if (!CTX) { var C = window.AudioContext || window.webkitAudioContext; if (C) CTX = new C(); } if (CTX && CTX.state === 'suspended') CTX.resume(); } catch (e) { CTX = null; }
 }
@@ -105,46 +177,6 @@ function callar() {
 TURNO_VOZ++;
 FUENTES.forEach(function (f) { try { f.onended = null; f.stop(); } catch (e) {} });
 FUENTES = [];
-if (window.speechSynthesis) speechSynthesis.cancel();
-}
-function vozCelular(texto, fin) {
-if (!window.speechSynthesis) { if (fin) fin(); return; }
-var vs = speechSynthesis.getVoices() || [], v = vs.filter(function (x) { return /^es[-_](CO|MX|US|419)/i.test(x.lang); })[0] || vs.filter(function (x) { return /^es/i.test(x.lang); })[0];
-var u = new SpeechSynthesisUtterance(plano(texto)); if (v) u.voice = v; u.lang = v ? v.lang : 'es-CO'; u.rate = 1.02;
-u.onstart = function () { if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; } };
-u.onend = u.onerror = function () { if (fin) fin(); };
-speechSynthesis.speak(u);
-}
-function decodificar(b64) {
-return new Promise(function (ok, mal) {
-var bin = atob(b64), buf = new Uint8Array(bin.length);
-for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-CTX.decodeAudioData(buf.buffer, ok, function () { mal(new Error('audio')); });
-});
-}
-function bordes(a) {
-var d = a.getChannelData(0), n = d.length, u = 0.012, x = 0, y = n - 1;
-while (x < n && Math.abs(d[x]) < u) x++;
-while (y > x && Math.abs(d[y]) < u) y--;
-if (x >= y) return { ini: 0, dur: a.duration };
-var ini = Math.max(0, x / a.sampleRate - 0.04), fin = Math.min(a.duration, y / a.sampleRate + 0.06);
-return { ini: ini, dur: fin - ini };
-}
-function tocar(lista, bien, mal) {
-lista = (Array.isArray(lista) ? lista : [lista]).filter(Boolean);
-if (!CTX || !lista.length) { if (mal) mal(); return; }
-Promise.all(lista.map(decodificar)).then(function (audios) {
-if (CTX.state === 'suspended') CTX.resume();
-var t = CTX.currentTime + 0.05, ultimo = null;
-audios.forEach(function (a, k) {
-var src = CTX.createBufferSource(), g = CTX.createGain(), comp = CTX.createDynamicsCompressor(), b = bordes(a);
-src.buffer = a; g.gain.value = VOLUMEN; src.connect(g); g.connect(comp); comp.connect(CTX.destination);
-src.start(t, b.ini, b.dur); t += b.dur + (k < audios.length - 1 ? 0.18 : 0);
-FUENTES.push(src); ultimo = src;
-});
-if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; }
-if (ultimo) ultimo.onended = function () { FUENTES = []; if (bien) bien(); };
-}).catch(function () { if (mal) mal(); });
 }
 function trozos(t) {
 var f = plano(t).match(/[^.!?]+[.!?]*\s*/g) || [t], n = Math.min(3, f.length), tam = Math.ceil(f.length / n), out = [];
@@ -152,39 +184,51 @@ for (var i = 0; i < f.length; i += tam) out.push(f.slice(i, i + tam).join('').tr
 return out.filter(String);
 }
 function partir(t) { t = plano(t); var m = /^(.{20,160}?[.!?])\s+(.+)$/.exec(t); return m ? [m[1], m[2]] : [t]; }
+var AVISO_SIN_VOZ = 0;
+function sinVoz(fin) {
+if (Date.now() - AVISO_SIN_VOZ > 60000) { AVISO_SIN_VOZ = Date.now(); aviso('La voz de Airton no respondió. La respuesta queda en pantalla.', 5000, 'error'); }
+if (fin) fin();
+}
+function pedirVoz(textos) {
+return api('adminAsesorVoz', textos).catch(function () { return api('adminAsesorVoz', textos); });
+}
 function hablar(texto, fin, vozInicio) {
 callar();
 var turno = ++TURNO_VOZ, listo = false, acabar = function () { if (listo) return; listo = true; if (fin) fin(); };
-var aCelular = function (t) { if (turno === TURNO_VOZ) vozCelular(t, acabar); };
-if (!CTX || !VOZ_OK) return vozCelular(texto, acabar);
-if (!vozInicio && MUL && MUL[texto]) return tocar(MUL[texto], acabar, function () { aCelular(texto); });
-var sonar = function (l, siFalla) { if (turno === TURNO_VOZ) tocar(l, acabar, function () { aCelular(siFalla); }); };
-var error = function (e, t) { if (/VOZ_NO_DISPONIBLE/.test(e.message)) VOZ_OK = false; aCelular(t); };
-if (vozInicio && (vozInicio.audioResto || !vozInicio.resto)) return sonar([vozInicio.audio, vozInicio.audioResto], texto);
+var sonar = function (l) { if (turno === TURNO_VOZ) tocar(l, acabar, function () { sinVoz(acabar); }); };
+var pedir = function () { pedirVoz(partir(texto)).then(function (r) { sonar(r.audios); }).catch(function () { if (turno === TURNO_VOZ) sinVoz(acabar); }); };
+if (!CTX) audioListo();
+if (!CTX) return sinVoz(acabar);
+if (!vozInicio && MUL && MUL[texto]) return tocar(MUL[texto], acabar, pedir);
+if (vozInicio && (vozInicio.audioResto || !vozInicio.resto)) return tocar([vozInicio.audio, vozInicio.audioResto], acabar, function () { pedir(); });
 if (vozInicio) {
-var resto = llamar('adminAsesorVoz', [trozos(vozInicio.resto)]); resto.catch(function () {});
+var resto = pedirVoz(trozos(vozInicio.resto)); resto.catch(function () {});
 return tocar(vozInicio.audio, function () {
 if (turno !== TURNO_VOZ) return;
-resto.then(function (r) { sonar(r.audios, vozInicio.resto); }).catch(function (e) { error(e, vozInicio.resto); });
-}, function () { aCelular(texto); });
+resto.then(function (r) { sonar(r.audios); }).catch(function () { sinVoz(acabar); });
+}, function () { pedir(); });
 }
-llamar('adminAsesorVoz', [partir(texto)]).then(function (r) { sonar(r.audios, texto); }).catch(function (e) { error(e, texto); });
+pedir();
 }
 var MULETILLAS = [[/orden|historial|agenda|cliente/i, 'Déjeme mirar la orden.'], [/manuales/i, 'Reviso el manual del fabricante.'], [/internet/i, 'Lo busco en internet, un momento.'],
-[/tabla|carga t/i, 'Hago la cuenta.'], [/cifras|cartera|resumen/i, 'Reviso las cifras.'], [/casos/i, 'Miro si ya nos pasó antes.'], [/pregunta/i, 'Ya le digo.']];
-var MUL = null, VOZ_CLAVE = '';
+[/tabla|carga t/i, 'Hago la cuenta.'], [/cifras|cartera|resumen/i, 'Reviso las cifras.'], [/casos/i, 'Miro si ya nos pasó antes.'], [/pregunta|intento/i, 'Ya le digo.']];
+var MUL = null, VOZ_CLAVE = '', MUL_PIDIENDO = false;
 var SALUDO_FRASE = 'Hola. ¿En qué le ayudo?', SALUDO_RE = /^(hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|buen d[ií]a|qu[eé] m[aá]s|hey)( airton)?[\s,.!¡¿?]*$/i;
 function prepararMuletillas() {
-if (MUL || !CTX || !VOZ_OK) return;
-var clave = 'fa_airton_mul_v2_' + VOZ_CLAVE; // con otra voz (voz fija nueva) se vuelven a generar
+if (MUL || MUL_PIDIENDO || !CTX) return;
+var clave = 'fa_airton_mul_v3_' + VOZ_CLAVE; // v3 (17/12/2026): las v2 pudieron quedar grabadas con Chirp
 try { MUL = JSON.parse(localStorage.getItem(clave) || 'null'); } catch (e) { MUL = null; }
 if (MUL) return;
-MUL = {};
+try { Object.keys(localStorage).forEach(function (k) { if (/^fa_airton_mul_v2_/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
 var frases = MULETILLAS.map(function (m) { return m[1]; }).concat([SALUDO_FRASE]);
-llamar('adminAsesorVoz', [frases]).then(function (r) {
+MUL_PIDIENDO = true;
+api('adminAsesorVoz', frases).then(function (r) {
+MUL_PIDIENDO = false;
+if (!r.principal) return; // con otra voz no se guardan; se vuelven a pedir en la próxima conversación
+MUL = {};
 frases.forEach(function (f, i) { if (r.audios[i]) MUL[f] = r.audios[i]; });
 try { localStorage.setItem(clave, JSON.stringify(MUL)); } catch (e) {}
-}).catch(function () { MUL = null; });
+}).catch(function () { MUL_PIDIENDO = false; });
 }
 function muletilla(paso, dichas) {
 if (!MUL || FUENTES.length) return;
@@ -318,205 +362,342 @@ api('adminConfigVozAirton', { modo: valorOpcion('vzModo', m), tope: n, avisoPct:
 };
 }
 
-function chat(raiz, orden) {
-var hist = [], fotos = [], pdfs = [], conversando = false, cerrado = false, silencios = 0, convId = '', medicion = null, pararVigia = function () {};
-var MAX_FOTOS = 6, MAX_PDFS = 2, MAX_PREGUNTAS = 20, habla = guardado('habla') === '1';
-raiz.innerHTML = '<div class="as-estado gris" id="asEstado">Cargando…</div>' +
-(orden ? '<p class="gris as-ctx">Airton ya conoce los equipos, el tipo de servicio y la falla de <b>' + esc(orden.id) + '</b> (sin datos personales del cliente).</p>' : '') +
-'<div class="as-chat" id="asChat"><div class="as-vacio"><i>' + ICON.asesor + '</i><b>Pregúntele a Airton</b><p class="gris">Fallas, códigos de error, presiones y sobrecalentamiento, carga térmica, manuales de fabricante, órdenes, agenda y cómo se hace algo en la app. Escriba, hable o adjunte fotos y PDF.</p>' +
-(!orden && new Date().getHours() < 12 && guardado('dia') !== hoyTxt() ? '<div class="as-dia"><b>¿Le cuento cómo arranca el día?</b><button class="sec" id="asDia">Resumen del día</button></div>' : '') + '</div></div>' +
-'<div class="as-foto" id="asFoto" style="display:none"></div>' +
-'<div class="as-conv" id="asConv" style="display:none" title="Toque para interrumpir a Airton"><span class="as-onda"></span><span id="asConvTxt">Escuchando…</span><button class="sec" id="asConvFin">Terminar</button></div>' +
-'<div class="sug">' + ['Presión de trabajo del R-410A en Medellín', 'Carga térmica de una oficina de 30 m²', 'Código E1 en Midea', 'Mis servicios de hoy'].map(function (t) { return '<button type="button" data-sug>' + t + '</button>'; }).join('') + '</div>' +
-'<div class="as-entrada"><textarea id="asPregunta" rows="1" placeholder="Escriba su pregunta…" title="Enter envía; Mayús+Enter, nueva línea"></textarea>' +
-'<div class="as-botones">' +
-(PUEDE_OIR ? '<button class="sec as-ico" id="asDictar" title="Dictar la pregunta" aria-label="Dictar la pregunta">' + ico('mic') + '</button><button class="sec as-ico" id="asConversar" title="Conversar con Airton sin usar las manos" aria-label="Conversar con Airton">' + ico('audifonos') + '</button>' : '') +
-'<label class="as-adj as-ico" title="Adjuntar fotos (hasta 6) o PDF (hasta 2, 10 MB)" aria-label="Adjuntar fotos o PDF">' + ico('camara') + '<input type="file" id="asArchivo" accept="image/*,application/pdf" multiple hidden></label><button id="asEnviar">Enviar</button></div></div>' +
-'<div class="as-opc"><label><input type="checkbox" id="asFondo"> Pensar a fondo</label><label><input type="checkbox" id="asHabla"' + (habla ? ' checked' : '') + '> Airton habla</label>' +
-'<button class="link" id="asNueva" style="display:none" title="Empezar de cero (la anterior queda guardada)">＋ Nueva conversación</button>' +
-'<button class="link" id="asCaso" style="display:none" title="Guardar lo que se resolvió para que Airton lo sepa siempre">' + ico('pin') + ' Guardar caso</button></div>' +
-(PUEDE_OIR ? '' : '<p class="gris" style="margin:6px 0 0;font-size:13px">Este navegador no permite usar el micrófono. Para hablar con Airton use Chrome o Safari.</p>');
-var q = function (s) { return Q(raiz, s); };
-$$('[data-sug]', raiz).forEach(function (b) { b.onclick = function () { q('#asPregunta').value = b.textContent; q('#asPregunta').focus(); }; });
-q('#asHabla').onchange = function () { habla = this.checked; guardado('habla', habla ? '1' : '0'); if (habla) audioListo(); };
 
-var pintarEstado = function (e) {
-if (e.vozClave) VOZ_CLAVE = e.vozClave;
-var g = document.getElementById('asGasto'), tope = e.quedanHoy == null ? 'sin tope diario' : 'quedan ' + e.quedanHoy + ' de ' + (e.topeDia || 20) + ' consultas hoy';
-var saldo = e.saldo && e.saldo.aviso ? '<div class="as-saldo">Se han gastado USD ' + String(e.saldo.gastadoDesdeRecarga).replace('.', ',') + ' desde la última recarga: revise el saldo en console.anthropic.com.</div>' : '';
-if (g) {
-g.innerHTML = '<h2>Gasto del mes</h2>' + (!e.hayLlave ? '<p class="error">Falta la llave de Claude: en la hoja, menú Family Air → Llave de Claude (Airton).</p>' :
-'<b class="as-usd">USD ' + Number(e.gastoMes).toFixed(2).replace('.', ',') + '</b> <span class="gris">de ' + e.tope + '</span><div class="medidor"><div style="width:' + Math.min(100, e.gastoMes / e.tope * 100) + '%"></div></div>' +
-'<small class="gris">' + (e.quedanHoy == null ? 'Usted no tiene tope diario' : 'Quedan ' + e.quedanHoy + ' de ' + (e.topeDia || 20) + ' consultas hoy') + '</small>' + (e.aviso ? '<p class="error">Ya se usó más del 80 % del presupuesto del mes.</p>' : '') + saldo +
-(e.admin ? '<div class="acciones"><button class="sec" id="asRecarga">Marcar recarga</button>' + (e.saldo && e.saldo.marcada ? '<small class="gris">Última: ' + esc(fechaAmable(e.saldo.marcada) || e.saldo.marcada) + '</small>' : '') + '</div>' : '')) +
-(e.voz ? tarjetaVoz(e.voz) + '<div class="acciones"><button class="sec" id="asVozCfg">Configurar voz</button></div>' : '');
-if ($('asVozCfg')) $('asVozCfg').onclick = function () { configurarVoz(e.voz, function (v) { e.voz = v; pintarEstado(e); }); };
-if ($('asRecarga')) $('asRecarga').onclick = function () {
-confirmar('¿Ya recargó créditos en Anthropic? El aviso de saldo vuelve a contar desde hoy.', 'Marcar recarga').then(function (si) { if (si) api('adminAirtonRecarga').then(function () { aviso('Recarga marcada.', 3000, 'exito'); api('adminAsesorEstado').then(pintarEstado); }).catch(falla); });
-};
+function saludoHora() { var h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; }
+function ideasDe(orden) {
+var I = function (i, t, d, p) { return { i: i, t: t, d: d, p: p || t }; };
+if (orden) return [I('herramienta', '¿Qué reviso primero?', 'Causas probables de la falla de esta orden', '¿Qué reviso primero en la falla de esta orden?'),
+I('libro', 'Historial de los equipos', 'Fallas repetidas y último mantenimiento', 'Muéstreme el historial de los equipos de esta sede y si hay fallas repetidas.'),
+I('idea', '¿Qué repuestos llevo?', 'Con la especificación de cada uno', '¿Qué repuestos y materiales debería llevar para esta orden?'),
+I('lapiz', 'Redacte el informe', 'Trabajo realizado, claro y profesional', 'Redacte el trabajo realizado de esta orden para el cliente, claro y profesional.')];
+var r = (SES && SES.roles) || [SES && SES.rol], tiene = function (x) { return r.indexOf(x) >= 0; }, lista = [];
+if (tiene('ADMIN')) lista.push(I('inicio', '¿Cómo arranca el día?', 'Servicios, pendientes y prospectos', 'Dame el resumen del día'), I('cobro', '¿Cuánto nos deben?', 'Cartera por tramos de días', '¿Cuánto nos deben?'));
+if (tiene('AUXILIAR')) lista.push(I('calendario', 'Servicios de hoy', 'Con técnico, hora y barrio', '¿Qué servicios hay hoy?'), I('wa', 'Mensaje para confirmar', 'Un mantenimiento, listo para WhatsApp', 'Redacte un mensaje de WhatsApp para confirmar la fecha de un mantenimiento preventivo.'));
+if (tiene('LIQUIDACION')) lista.push(I('calendario', 'Agenda de mañana', 'Para asignar técnicos', '¿Qué servicios hay mañana?'), I('liquidacion', '¿Cómo liquido una garantía?', 'Paso a paso en la app'));
+if (tiene('COBRO')) lista.push(I('wa', 'Mensaje de cobro', 'Amable y claro, listo para enviar', 'Redacte un mensaje de cobro amable para un cliente con una factura vencida de 30 días.'), I('cobro', '¿Cómo vinculo una factura?', 'Facturar desde la cotización en Siigo', '¿Cómo vinculo una factura de Siigo a la orden?'));
+lista.push(I('alerta', 'Código de error', 'Qué significa y cómo verificarlo', '¿Qué significa el código E1 en un Midea y cómo lo verifico?'),
+I('herramienta', 'Presión del R-410A', 'Succión y descarga en Medellín', '¿Qué presión de trabajo debe tener un mini split con R-410A en Medellín?'),
+I('idea', 'Carga térmica', 'Qué equipo necesita un espacio', 'Carga térmica de una oficina de 30 m²'));
+var vistas = {};
+return lista.filter(function (x) { if (vistas[x.t]) return false; vistas[x.t] = true; return true; }).slice(0, 4);
 }
-q('#asEstado').innerHTML = !e.hayLlave ? '<span class="error">Falta la llave de Claude: en la hoja, menú Family Air → Llave de Claude (Airton).</span>' :
-'Este mes: <b>USD ' + Number(e.gastoMes).toFixed(2).replace('.', ',') + '</b> de ' + e.tope + ' · ' + tope + (e.aviso ? ' · <span class="error">ya se usó más del 80 % del presupuesto del mes</span>' : '');
-q('#asEnviar').disabled = !e.hayLlave || e.quedanHoy === 0 || e.gastoMes + 0.15 > e.tope;
-};
-var pe = api('adminAsesorEstado');
-if (!window.AS_ABIERTO) { window.AS_ABIERTO = true; if (!orden) pe = pantallaCarga(pe, ABRIENDO.adminAsesorEstado, 'Trayendo la información…', null, true); }
-pe.then(pintarEstado).catch(function (e) { q('#asEstado').innerHTML = '<span class="error">' + esc(e.message) + '</span>'; });
+function paraWhatsApp(t) {
+return String(t || '').replace(/\r/g, '').split('\n').map(function (l) {
+if (/^\s*\|?\s*:?-{2,}/.test(l)) return null;
+if (/^\s*\|.*\|\s*$/.test(l)) return celdas(l).join(' · ');
+var h = /^#{1,4}\s*(.+)$/.exec(l); if (h) return '*' + h[1].replace(/\*\*/g, '') + '*';
+return l.replace(/^\s*[-*•]\s+/, '• ').replace(/\*\*([^*\n]+)\*\*/g, '*$1*').replace(/`([^`]+)`/g, '$1').replace(/\[([^\]]+)\]\((https:[^)]+)\)/g, '$1 $2');
+}).filter(function (l) { return l !== null; }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+function copiar(t, msj) {
+(navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso(msj, 2500, 'exito'); }, function () { aviso('No se pudo copiar: selecciónelo y cópielo.', 4000, 'error'); });
+}
 
-var agregar = function (rol, html, clase) {
-var v = q('.as-vacio'); if (v) v.remove();
-var d = document.createElement('div'); d.className = 'as-msg ' + rol + (clase ? ' ' + clase : ''); d.innerHTML = html;
-q('#asChat').appendChild(d); d.scrollIntoView({ block: 'nearest' }); return d;
+function chat(raiz, orden, alHistorial) {
+var hist = [], fotos = [], pdfs = [], conversando = false, cerrado = false, silencios = 0, convId = '', medicion = null, pararVigia = function () {}, actual = null;
+var MAX_FOTOS = 6, MAX_PDFS = 2, habla = guardado('habla') === '1', fondo = false, estado = null, admin = tieneRol('ADMIN'), capa = null;
+raiz.innerHTML = '<div class="ai-card">' +
+'<div class="ai-cab"><span class="ai-av">' + ICON.asesor + '</span><b><span data-tit>Airton</span><span class="ai-cab-sub">' + (orden ? 'Sobre la ' + esc(orden.id) + ' · sin datos personales del cliente' : 'Ingeniero de climatización de Family Air') + '</span></b>' +
+'<button class="ai-pill" data-nueva title="Empezar de cero (la anterior queda en el historial)">' + ico('mas') + ' Nueva</button>' +
+'<button class="ai-ib" data-mas aria-label="Más opciones" title="Más opciones">' + SVG.puntos + '</button></div>' +
+'<div class="ai-msgs" data-msgs aria-live="polite"></div>' +
+'<div class="ai-pie"><div class="ai-adj" data-adj hidden></div>' +
+'<div class="ai-caja"><label class="ai-ib" title="Adjuntar fotos (hasta 6) o PDF (hasta 2, 10 MB)" aria-label="Adjuntar fotos o PDF">' + ico('mas') + '<input type="file" data-archivo accept="image/*,application/pdf" multiple hidden></label>' +
+'<textarea data-pregunta rows="1" placeholder="Pregúntele a Airton…" aria-label="Pregunta para Airton"></textarea>' +
+(PUEDE_OIR ? '<button class="ai-ib" data-dictar title="Dictar la pregunta" aria-label="Dictar la pregunta">' + ico('mic') + '</button>' +
+'<button class="ai-ib" data-conversar title="Conversar por voz, sin usar las manos" aria-label="Conversar por voz">' + ico('audifonos') + '</button>' : '') +
+'<button class="ai-env" data-enviar aria-label="Enviar" title="Enviar">' + SVG.enviar + '</button></div>' +
+'<div class="ai-nota" data-nota></div></div>' +
+'<div class="ai-soltar">Suelte aquí las fotos o el PDF</div></div>';
+var q = function (s) { return Q(raiz, s); }, card = q('.ai-card'), msgs = q('[data-msgs]'), caja = q('[data-pregunta]'), btnEnv = q('[data-enviar]');
+var abajo = function () { msgs.scrollTop = msgs.scrollHeight; };
+var crecer = function () { caja.style.height = 'auto'; caja.style.height = Math.min(180, caja.scrollHeight) + 'px'; };
+caja.addEventListener('input', crecer);
+
+var vacio = function () {
+var n = String((SES && SES.nombre) || '').split(' ')[0];
+msgs.innerHTML = '<div class="ai-vacio"><span class="ai-av">' + ICON.asesor + '</span><h3>' + saludoHora() + (n ? ', ' + esc(n) : '') + '</h3><p>' +
+(orden ? 'Pregúnteme por la ' + esc(orden.id) + ': ya conozco sus equipos, la falla y lo que se ha hecho.' : 'Soy Airton. Pregúnteme por fallas, presiones, códigos de error, la agenda o cómo se hace algo en la app. Puede escribir, hablar o mandarme fotos.') +
+'</p><div class="ai-ideas">' + ideasDe(orden).map(function (x, i) { return '<button type="button" class="ai-idea" data-idea="' + i + '"><i>' + ico(x.i) + '</i><span><b>' + esc(x.t) + '</b><small>' + esc(x.d) + '</small></span></button>'; }).join('') + '</div></div>';
+var ideas = ideasDe(orden);
+$$('[data-idea]', msgs).forEach(function (b) { b.onclick = function () { enviar(ideas[+b.getAttribute('data-idea')].p, false); }; });
+q('[data-tit]').textContent = 'Airton';
 };
-var pintarRespuesta = function (el, r, pregunta) {
-var texto = r.respuesta, oir = r.hablado || texto;
-el.innerHTML = '<b class="as-nombre">Airton:</b>' + md(texto) + '<div class="as-pie">' +
-'<button class="link" data-oir>' + ico('sonido') + ' Repetir</button><button class="link" data-callar>' + ico('detener') + ' Detener</button><button class="link" data-copiar>' + SVG.copiar + ' Copiar</button>' +
-(r.idTurno !== undefined ? '<span data-val><button class="link" data-util>' + SVG.bien + ' Útil</button><button class="link" data-noutil>' + SVG.mal + ' No útil</button></span>' : '') +
-(r.rapida ? '<small class="gris">Respuesta rápida' + (r.segundos ? ' · ' + String(r.segundos).replace('.', ',') + ' s' : '') + '</small>' :
-r.costo != null ? '<small class="gris">' + (r.segundos ? String(r.segundos).replace('.', ',') + ' s · ' : '') + 'USD ' + String(r.costo).replace('.', ',') + '</small>' : '') + '</div>';
-Q(el, '[data-oir]').onclick = function () { audioListo(); hablar(oir); };
-Q(el, '[data-callar]').onclick = function () { callar(); };
-Q(el, '[data-copiar]').onclick = function () {
-(navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject()).then(function () { aviso('Respuesta copiada.', 2500, 'exito'); }, function () { aviso('No se pudo copiar: selecciónela y cópiela.', 4000, 'error'); });
+var quitarVacio = function () { var v = Q(msgs, '.ai-vacio'); if (v) v.remove(); };
+var avisoEnChat = function (t) { quitarVacio(); var d = document.createElement('div'); d.className = 'ai-aviso'; d.textContent = t; msgs.appendChild(d); abajo(); return d; };
+var filaYo = function (html) {
+quitarVacio();
+var f = document.createElement('div'); f.className = 'ai-fila yo';
+f.innerHTML = '<div class="ai-yo-wrap"><div class="as-msg yo">' + html + '</div><div class="ai-yo-acc"><button class="ai-ib" data-editar title="Editar y volver a preguntar" aria-label="Editar y volver a preguntar">' + ico('lapiz') + '</button></div></div>';
+msgs.appendChild(f); abajo(); return f;
 };
+var filaAirton = function (html) {
+quitarVacio();
+var f = document.createElement('div'); f.className = 'ai-fila';
+f.innerHTML = '<span class="ai-av">' + ICON.asesor + '</span><div class="as-msg asesor">' + (html || '') + '</div>';
+msgs.appendChild(f); abajo(); return f;
+};
+var quitarSiguientes = function () { $$('.ai-sig', msgs).forEach(function (x) { x.remove(); }); $$('[data-otra]', msgs).forEach(function (x) { x.remove(); }); };
+var pintarRespuesta = function (fila, r, pregunta, ultima) {
+var el = Q(fila, '.as-msg'), texto = r.respuesta, oir = r.hablado || texto, meta = '';
+if (admin && (r.segundos || r.costo != null)) meta = (r.rapida ? 'Rápida · ' : '') + (r.segundos ? String(r.segundos).replace('.', ',') + ' s' : '') + (r.costo ? ' · USD ' + String(r.costo).replace('.', ',') : '');
+el.innerHTML = md(texto) + '<div class="ai-acc">' +
+'<button data-copiar title="Copiar la respuesta">' + SVG.copiar + ' Copiar</button>' +
+'<button data-wa title="Copiar con el formato de WhatsApp">' + ico('wa') + ' WhatsApp</button>' +
+'<button data-oir title="Escuchar o detener">' + ico('sonido') + ' Escuchar</button>' +
+(ultima && r.idTurno !== undefined && !r.rapida && r.rapida !== 'saludo' ? '<button data-otra title="Volver a responder la misma pregunta">' + ico('actualizar') + ' Otra respuesta</button>' : '') +
+(r.idTurno !== undefined ? '<span data-val><button data-util title="Útil" aria-label="Respuesta útil">' + SVG.bien + '</button><button data-noutil title="No útil" aria-label="Respuesta no útil">' + SVG.mal + '</button></span>' : '') +
+(meta ? '<small>' + esc(meta) + '</small>' : '') + '</div>';
+Q(el, '[data-oir]').onclick = function () { if (FUENTES.length) return callar(); audioListo(); hablar(oir); };
+Q(el, '[data-copiar]').onclick = function () { copiar(texto, 'Respuesta copiada.'); };
+Q(el, '[data-wa]').onclick = function () { copiar(paraWhatsApp(texto), 'Copiada con formato de WhatsApp: péguela en el chat.'); };
+if (Q(el, '[data-otra]')) Q(el, '[data-otra]').onclick = otraRespuesta;
 var val = Q(el, '[data-val]');
-if (!val) return;
+if (val) {
 Q(el, '[data-util]').onclick = function () { api('adminAirtonValorar', { util: true, idOrden: orden ? orden.id : '' }).then(function () { val.innerHTML = '<span class="hecho">Gracias</span>'; }).catch(falla); };
 Q(el, '[data-noutil]').onclick = function () {
-var m = modal('¿Qué estuvo mal?', '<p class="gris" style="margin-top:0">Queda para que Samuel corrija lo que sabe Airton.</p><textarea id="nuNota" rows="4" maxlength="1000" placeholder="Ej.: el capacitor de ese equipo es de 45 µF, no de 35"></textarea><div class="acciones der"><button id="nuOk">Enviar</button></div>', 520);
+var m = modal('¿Qué estuvo mal?', '<p class="gris" style="margin-top:0">Queda para que Samuel corrija lo que sabe Airton.</p><textarea id="nuNota" rows="4" maxlength="1000" placeholder="Ej.: el capacitor de ese equipo es de 45 µF, no de 35"></textarea><div class="acciones der"><button id="nuOk">Enviar</button></div>', 460);
 Q(m, '#nuOk').onclick = function () {
 var n = Q(m, '#nuNota').value.trim(); if (n.length < 5) return marcarError(Q(m, '#nuNota'), 'Cuente en una línea qué estuvo mal.');
 api('adminAirtonValorar', { util: false, nota: n, pregunta: pregunta, respuesta: texto, idOrden: orden ? orden.id : '' }).then(function () { m.remove(); val.innerHTML = '<span class="hecho">Anotado</span>'; }).catch(falla);
 };
 };
+}
+if (ultima && r.siguientes && r.siguientes.length) {
+var sg = document.createElement('div'); sg.className = 'ai-sig';
+sg.innerHTML = r.siguientes.map(function (x, i) { return '<button type="button" data-s="' + i + '">' + esc(x) + '</button>'; }).join('');
+fila.after(sg);
+$$('[data-s]', sg).forEach(function (b) { b.onclick = function () { enviar(r.siguientes[+b.getAttribute('data-s')], false); }; });
+}
+abajo();
 };
-api('adminAirtonConversacion', { idOrden: orden ? orden.id : '' }).then(function (c) {
-if (!c || !c.turnos || !c.turnos.length || hist.length || cerrado) return;
-convId = c.id;
-agregar('asesor', '<span class="gris">Conversación guardada del ' + esc(String(c.actualizada).slice(0, 10)) + '. Siga donde iba o toque ＋ Nueva conversación.</span>', 'as-aviso');
-c.turnos.forEach(function (t) {
-if (t.rol === 'yo') agregar('yo', md(t.texto)); else pintarRespuesta(agregar('asesor', ''), { respuesta: t.texto }, '');
-hist.push({ rol: t.rol, texto: t.texto });
+var pintarYo = function (h, conVoz) {
+var f = filaYo(adjuntosHtml(h.fotos || [], h.pdfs || []) + (conVoz ? '<span class="as-voz">' + ico('mic') + ' </span>' : '') + md(h.texto || (h.pdfs && h.pdfs.length ? '(PDF)' : '(foto)')));
+Q(f, '[data-editar]').onclick = function () { editar(h); };
+return f;
+};
+var pintarNota = function () {
+var n = [];
+if (estado && !estado.hayLlave) n.push('<span class="error">Falta la llave de Claude: en la hoja, menú Family Air → Llave de Claude (Airton).</span>');
+if (fondo) n.push('<span class="on">Pensar a fondo</span>');
+if (habla) n.push('<span class="on">Airton habla</span>');
+if (estado && estado.quedanHoy != null && estado.quedanHoy < 5) n.push(estado.quedanHoy ? 'Le quedan ' + estado.quedanHoy + ' consultas hoy' : 'Ya usó las consultas de hoy');
+if (estado && estado.aviso && admin) n.push('<span class="error">Ya se usó más del 80 % del presupuesto del mes</span>');
+q('[data-nota]').innerHTML = n.join('');
+btnEnv.disabled = !!(estado && (!estado.hayLlave || estado.quedanHoy === 0 || estado.gastoMes + 0.15 > estado.tope)) || !!actual;
+};
+var pintarEstado = function (e) {
+estado = Object.assign(estado || {}, e);
+if (e.vozClave) VOZ_CLAVE = e.vozClave;
+pintarNota();
+if (document.getElementById('asGasto')) pintarGasto(estado);
+};
+var pe = api('adminAsesorEstado');
+if (!window.AS_ABIERTO) { window.AS_ABIERTO = true; if (!orden) pe = pantallaCarga(pe, ABRIENDO.adminAsesorEstado, 'Trayendo la información…', null, true); }
+pe.then(function (e) {
+pintarEstado(e);
+var k = 'fa_airton_prep';
+try { if (e.hayLlave && Date.now() - Number(localStorage.getItem(k) || 0) > 50 * 60000) { localStorage.setItem(k, String(Date.now())); api('adminAirtonPreparar').catch(function () {}); } } catch (x) {}
+}).catch(function (e) { q('[data-nota]').innerHTML = '<span class="error">' + esc(e.message) + '</span>'; });
+
+var mostrarConversacion = function (c, aviso1) {
+hist = []; convId = c.id; msgs.innerHTML = '';
+if (aviso1) avisoEnChat(aviso1);
+c.turnos.forEach(function (t, i) {
+var h = { rol: t.rol, texto: t.texto };
+if (t.rol === 'yo') h.fila = pintarYo(h); else { h.fila = filaAirton(); pintarRespuesta(h.fila, { respuesta: t.texto }, '', false); }
+hist.push(h);
 });
-q('#asNueva').style.display = ''; q('#asCaso').style.display = '';
-}).catch(function () {});
-q('#asNueva').onclick = function () {
-hist = []; convId = ''; callar();
-q('#asChat').innerHTML = '<div class="as-vacio"><i>' + ICON.asesor + '</i><b>Conversación nueva</b><p class="gris">Pregúntele a Airton lo que necesite.</p></div>';
-this.style.display = 'none'; q('#asCaso').style.display = 'none'; q('#asEnviar').disabled = false;
+q('[data-tit]').textContent = c.titulo || 'Airton';
+if (!hist.length) vacio();
+abajo();
 };
+vacio();
+api('adminAirtonConversacion', { idOrden: orden ? orden.id : '' }).then(function (c) {
+if (!c || !c.turnos || !c.turnos.length || hist.length || cerrado || actual) return;
+mostrarConversacion(c, 'Conversación del ' + (fechaAmable(c.actualizada) || String(c.actualizada).slice(0, 10)) + '. Siga donde iba o toque Nueva.');
+}).catch(function () {});
+var nueva = function () {
+if (actual) actual.detener();
+hist = []; convId = ''; callar(); quitarAdjuntos(); vacio(); caja.focus();
+};
+q('[data-nueva]').onclick = nueva;
+
 var pintarAdjuntos = function () {
-var box = q('#asFoto');
-if (!fotos.length && !pdfs.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
-box.style.display = '';
-box.innerHTML = '<div class="as-miniaturas">' + fotos.map(function (u, i) { return '<span class="as-mini"><img src="' + u + '" alt="Foto ' + (i + 1) + '"><button type="button" data-qf="' + i + '" aria-label="Quitar la foto ' + (i + 1) + '">×</button></span>'; }).join('') +
-pdfs.map(function (p, i) { return '<span class="as-mini"><span class="as-pdf">' + SVG.pdf + esc(p.nombre) + '</span><button type="button" data-qp="' + i + '" aria-label="Quitar ' + esc(p.nombre) + '">×</button></span>'; }).join('') +
-'</div><span class="gris">Se envía con la próxima pregunta' + (conversando ? ' (dígala en voz alta)' : '') + '.</span>';
+var box = q('[data-adj]');
+if (!fotos.length && !pdfs.length) { box.hidden = true; box.innerHTML = ''; return; }
+box.hidden = false;
+box.innerHTML = fotos.map(function (u, i) { return '<span class="as-mini"><img src="' + u + '" alt="Foto ' + (i + 1) + '"><button type="button" data-qf="' + i + '" aria-label="Quitar la foto ' + (i + 1) + '">×</button></span>'; }).join('') +
+pdfs.map(function (p, i) { return '<span class="as-mini"><span class="as-pdf">' + SVG.pdf + esc(p.nombre) + '</span><button type="button" data-qp="' + i + '" aria-label="Quitar ' + esc(p.nombre) + '">×</button></span>'; }).join('');
 $$('[data-qf]', box).forEach(function (b) { b.onclick = function () { fotos.splice(+b.getAttribute('data-qf'), 1); pintarAdjuntos(); }; });
 $$('[data-qp]', box).forEach(function (b) { b.onclick = function () { pdfs.splice(+b.getAttribute('data-qp'), 1); pintarAdjuntos(); }; });
 };
-q('#asArchivo').onchange = function () {
-var lista = Array.prototype.slice.call(this.files || []); this.value = '';
+var quitarAdjuntos = function () { fotos = []; pdfs = []; pintarAdjuntos(); };
+var agregarArchivos = function (lista) {
 var imgs = lista.filter(function (f) { return /^image\//.test(f.type); }), docs = lista.filter(function (f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); });
+if (!imgs.length && !docs.length) return aviso('Solo fotos o PDF.', 3500, 'error');
 if (fotos.length + imgs.length > MAX_FOTOS) aviso('Máximo ' + MAX_FOTOS + ' fotos por pregunta.', 4000, 'error');
 if (pdfs.length + docs.length > MAX_PDFS) aviso('Máximo ' + MAX_PDFS + ' PDF por pregunta.', 4000, 'error');
 imgs = imgs.slice(0, Math.max(0, MAX_FOTOS - fotos.length)); docs = docs.slice(0, Math.max(0, MAX_PDFS - pdfs.length));
 Promise.all(imgs.map(function (f) { return reducirImagen(f, 1568, 0.8).catch(function () { return null; }); })).then(function (us) {
 fotos = fotos.concat(us.filter(Boolean)); if (us.some(function (u) { return !u; })) aviso('No se pudo leer una foto.', 4000, 'error');
 return Promise.all(docs.map(function (f) { return leerPdf(f).catch(function (e) { falla(e); return null; }); }));
-}).then(function (ps) { pdfs = pdfs.concat((ps || []).filter(Boolean)); pintarAdjuntos(); });
+}).then(function (ps) { pdfs = pdfs.concat((ps || []).filter(Boolean)); pintarAdjuntos(); caja.focus(); });
 };
+q('[data-archivo]').onchange = function () { var l = Array.prototype.slice.call(this.files || []); this.value = ''; agregarArchivos(l); };
+caja.addEventListener('paste', function (e) {
+var l = Array.prototype.slice.call((e.clipboardData && e.clipboardData.files) || []);
+if (l.length) { e.preventDefault(); agregarArchivos(l); }
+});
+var conArchivos = function (e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
+card.addEventListener('dragover', function (e) { if (conArchivos(e)) { e.preventDefault(); card.classList.add('arrastrando'); } });
+card.addEventListener('dragleave', function (e) { if (!card.contains(e.relatedTarget)) card.classList.remove('arrastrando'); });
+card.addEventListener('drop', function (e) { if (!conArchivos(e)) return; e.preventDefault(); card.classList.remove('arrastrando'); agregarArchivos(Array.prototype.slice.call(e.dataTransfer.files || [])); });
+
 var historialEnvio = function () {
-var h = hist.slice(-40), yo = 0;
+var h = hist.slice(-40).map(function (x) { return { rol: x.rol, texto: x.texto, fotos: x.fotos, pdfs: x.pdfs }; }), yo = 0;
 for (var i = h.length - 1; i >= 0; i--) {
-var x = { rol: h[i].rol, texto: h[i].texto };
-if (h[i].rol === 'yo' && ++yo <= 2) { if (h[i].fotos) x.fotos = h[i].fotos; if (h[i].pdfs) x.pdfs = h[i].pdfs; }
-h[i] = x;
+if (h[i].rol === 'yo' && ++yo <= 2) continue;
+delete h[i].fotos; delete h[i].pdfs;
 }
 return h;
 };
 var enviar = function (pregunta, voz, luego) {
-if (!pregunta && !fotos.length && !pdfs.length) { if (!voz) marcarError(q('#asPregunta'), 'Escriba la pregunta.'); return; }
-if (/^\s*recuerd[ae] que\b/i.test(pregunta) && !voz) { q('#asPregunta').value = ''; return guardarCaso(orden, '', pregunta.replace(/^\s*recuerd[ae] que\s*/i, '')); }
-if (hist.filter(function (h) { return h.rol === 'yo'; }).length >= MAX_PREGUNTAS) {
-agregar('asesor', '<span class="gris">Esta conversación ya tiene ' + MAX_PREGUNTAS + ' preguntas. Toque ＋ Nueva conversación para seguir (esta queda guardada).</span>', 'as-aviso');
-q('#asNueva').style.display = ''; if (voz) terminar(); return;
-}
-var conFotos = fotos.slice(), conPdfs = pdfs.slice(), fondo = q('#asFondo').checked, hablar2 = !voz && habla;
-agregar('yo', adjuntosHtml(conFotos, conPdfs) + (voz ? '<span class="as-voz">' + ico('mic') + '</span>' : '') + md(pregunta || (conPdfs.length ? '(PDF)' : conFotos.length > 1 ? '(' + conFotos.length + ' fotos)' : '(foto)')));
-if (!conFotos.length && !conPdfs.length && SALUDO_RE.test(pregunta)) {
+pregunta = String(pregunta || '').trim();
+if (actual) return;
+if (!pregunta && !fotos.length && !pdfs.length) { if (!voz) marcarError(caja, 'Escriba la pregunta.'); return; }
+if (/^\s*recuerd[ae] que\b/i.test(pregunta) && !voz) { caja.value = ''; crecer(); return guardarCaso(orden, '', pregunta.replace(/^\s*recuerd[ae] que\s*/i, '')); }
+quitarSiguientes();
+var yo = { rol: 'yo', texto: pregunta || '(adjunto)', fotos: fotos.length ? fotos.slice() : undefined, pdfs: pdfs.length ? pdfs.slice() : undefined };
+var previo = historialEnvio(), hablar2 = !voz && habla;
+yo.fila = pintarYo(yo, voz);
+caja.value = ''; crecer(); quitarAdjuntos();
+if (!yo.fotos && !yo.pdfs && SALUDO_RE.test(pregunta)) {
 var rs = { respuesta: SALUDO_FRASE, hablado: SALUDO_FRASE, rapida: 'saludo', segundos: 0 };
-pintarRespuesta(agregar('asesor', ''), rs, pregunta);
-hist.push({ rol: 'yo', texto: pregunta }, { rol: 'asesor', texto: SALUDO_FRASE });
-q('#asPregunta').value = '';
+var fs = filaAirton(); pintarRespuesta(fs, rs, pregunta, false);
+hist.push(yo, { rol: 'asesor', texto: SALUDO_FRASE, fila: fs });
 if (voz || hablar2) { audioListo(); prepararMuletillas(); hablar(SALUDO_FRASE, function () { if (luego) luego(); }); } else if (luego) luego();
 return;
 }
-var espera = agregar('asesor', '<span class="as-paso">Airton está pensando…</span>', 'esperando');
-q('#asPregunta').value = ''; fotos = []; pdfs = []; pintarAdjuntos();
-q('#asEnviar').disabled = true;
-if (conversando) q('#asConvTxt').textContent = 'Airton está pensando…';
+var espera = filaAirton('<div class="ai-pensando"><span class="ai-puntos"><i></i><i></i><i></i></span><span data-paso>Airton está pensando…</span><button type="button" data-detener>' + ico('detener') + ' Detener</button></div>');
 var id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), vivo = true, ultimo = '', dichas = {}, t0 = Date.now();
+actual = { detener: function () {
+if (!vivo) return; vivo = false; actual = null;
+espera.remove(); yo.fila.remove();
+caja.value = pregunta; crecer(); fotos = yo.fotos || []; pdfs = yo.pdfs || []; pintarAdjuntos();
+avisoEnChat('Detenido. La pregunta quedó en la caja para corregirla o enviarla de nuevo.');
+pintarNota(); if (voz) terminar();
+} };
+Q(espera, '[data-detener]').onclick = function () { actual && actual.detener(); };
+pintarNota();
+estadoConv('piensa', 'Airton está pensando…', pregunta);
 if (voz || hablar2) { audioListo(); prepararMuletillas(); }
 var seguir = function () {
 if (!vivo) return;
 api('adminAirtonPaso', id).then(function (p) {
 if (!vivo || !p || !p.t || p.t === ultimo) return;
-ultimo = p.t; Q(espera, '.as-paso').textContent = p.t;
-if (conversando) q('#asConvTxt').textContent = p.t;
+ultimo = p.t; Q(espera, '[data-paso]').textContent = p.t;
+estadoConv('piensa', null, p.t);
 if (voz) muletilla(p.t, dichas);
 }).catch(function () {}).then(function () { if (vivo) setTimeout(seguir, 700); });
 };
 setTimeout(seguir, 700);
-api('adminAsesor', { pregunta: pregunta, idOrden: orden ? orden.id : '', historial: historialEnvio(), fotos: conFotos, pdfs: conPdfs, voz: !!voz, hablar: hablar2, profundo: fondo,
+api('adminAsesor', { pregunta: pregunta, idOrden: orden ? orden.id : '', historial: previo, fotos: yo.fotos || [], pdfs: yo.pdfs || [], voz: !!voz, hablar: hablar2, profundo: fondo,
 conversacionId: convId, idPeticion: id, medicionAnterior: medicion }).then(function (r) {
-vivo = false; medicion = null;
+if (!vivo) return;
+vivo = false; actual = null; medicion = null;
 if (cerrado) return;
-espera.classList.remove('esperando');
-pintarRespuesta(espera, r, pregunta);
+var ultimaFila = filaAirton(); espera.replaceWith(ultimaFila);
+pintarRespuesta(ultimaFila, r, pregunta, true);
 if (r.conversacionId) convId = r.conversacionId;
-hist.push({ rol: 'yo', texto: pregunta || '(adjunto)', fotos: conFotos.length ? conFotos : undefined, pdfs: conPdfs.length ? conPdfs : undefined }, { rol: 'asesor', texto: r.respuesta });
-q('#asNueva').style.display = ''; q('#asCaso').style.display = '';
-pintarEstado({ hayLlave: true, gastoMes: r.gastoMes, tope: r.tope, quedanHoy: r.quedanHoy, topeDia: r.topeDia, aviso: r.aviso, saldo: r.saldo, admin: tieneRol('ADMIN') });
+hist.push(yo, { rol: 'asesor', texto: r.respuesta, fila: ultimaFila });
+if (hist.length === 2) q('[data-tit]').textContent = pregunta.length > 60 ? pregunta.slice(0, 59) + '…' : pregunta;
+pintarEstado({ gastoMes: r.gastoMes, tope: r.tope, quedanHoy: r.quedanHoy, topeDia: r.topeDia, aviso: r.aviso, saldo: r.saldo });
 if (voz || (hablar2 && r.hablado)) {
-AL_SONAR = function () { medicion = { idTurno: r.idTurno, primeraVoz: Math.round((Date.now() - t0) / 100) / 10 }; };
-if (conversando) { q('#asConvTxt').textContent = 'Airton está hablando… (toque aquí o diga "espera" para interrumpir)'; pararVigia = vigilarEspera(interrumpir); }
+AL_SONAR = function () { medicion = { idTurno: r.idTurno, primeraVoz: Math.round((Date.now() - t0) / 100) / 10 }; estadoConv('habla', 'Airton está hablando…', 'Toque el círculo o diga "espera" para interrumpir.'); };
+if (conversando) pararVigia = vigilarEspera(interrumpir);
 hablar(r.hablado || r.respuesta, function () { pararVigia(); if (luego) luego(); }, r.vozInicio);
 } else if (luego) luego();
 }).catch(function (e) {
-vivo = false;
-espera.classList.remove('esperando'); espera.innerHTML = '<span class="error">' + esc(e.message) + '</span>';
-if (!voz) { q('#asPregunta').value = pregunta; fotos = conFotos; pdfs = conPdfs; pintarAdjuntos(); }
-q('#asEnviar').disabled = false;
-if (voz) { hablar(e.message); terminar(); }
+if (!vivo) return;
+vivo = false; actual = null;
+Q(espera, '.as-msg').innerHTML = '<span class="error">' + esc(e.message) + '</span>';
+if (!voz) { caja.value = pregunta; crecer(); fotos = yo.fotos || []; pdfs = yo.pdfs || []; pintarAdjuntos(); }
+pintarNota();
+if (voz) { estadoConv('piensa', 'No se pudo', e.message); setTimeout(terminar, 2500); }
 });
 };
-q('#asEnviar').onclick = function () { enviar(q('#asPregunta').value.trim(), false); };
-q('#asPregunta').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); q('#asEnviar').click(); } });
-q('#asCaso').onclick = function () {
+var otraRespuesta = function () {
+if (actual) return;
+var i = hist.length - 1; if (i < 1 || hist[i].rol !== 'asesor' || hist[i - 1].rol !== 'yo') return;
+var yo = hist[i - 1];
+hist[i].fila.remove(); yo.fila.remove(); quitarSiguientes(); hist = hist.slice(0, i - 1);
+fotos = yo.fotos || []; pdfs = yo.pdfs || [];
+enviar(yo.texto === '(adjunto)' ? '' : yo.texto, false);
+};
+var editar = function (h) {
+if (actual) return;
+var i = hist.indexOf(h); if (i < 0) return;
+hist.slice(i).forEach(function (x) { if (x.fila) x.fila.remove(); });
+quitarSiguientes(); hist = hist.slice(0, i);
+caja.value = h.texto === '(adjunto)' ? '' : h.texto; crecer(); fotos = h.fotos || []; pdfs = h.pdfs || []; pintarAdjuntos();
+if (!hist.length) vacio();
+caja.focus();
+};
+btnEnv.onclick = function () { enviar(caja.value, false); };
+caja.addEventListener('keydown', function (e) {
+if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !window.matchMedia('(hover: none)').matches) { e.preventDefault(); btnEnv.click(); }
+});
+
+var guardarComoCaso = function () {
 var preguntas = hist.filter(function (h) { return h.rol === 'yo'; }).map(function (h) { return h.texto; }).join(' / ');
 var ultima = (hist.filter(function (h) { return h.rol === 'asesor'; }).pop() || {}).texto || '';
 guardarCaso(orden, '', 'Equipo y falla: ' + preguntas + '\n\nSolución: ' + plano(ultima));
 };
-if (q('#asDia')) q('#asDia').onclick = function () { guardado('dia', hoyTxt()); enviar('Dame el resumen del día', false); };
-
-if (!PUEDE_OIR) return;
-q('#asDictar').onclick = function () {
-var b = this; if (OYENDO) { OYENDO.parar(); return; }
-audioListo(); b.classList.add('activo'); b.innerHTML = ico('detener');
-escuchar(function (t) { if (!/^(Escuchando|Pasando)/.test(t)) q('#asPregunta').value = t; },
-function (t, err) { b.classList.remove('activo'); b.innerHTML = ico('mic'); if (err) aviso('Permita el micrófono para hablar con Airton.', 6000, 'error'); if (t) q('#asPregunta').value = t; q('#asPregunta').focus(); });
+q('[data-mas]').onclick = function (ev) {
+ev.stopPropagation();
+var abierto = Q(card, '.ai-menu'); if (abierto) return abierto.remove();
+var m = document.createElement('div'); m.className = 'ai-menu'; m.setAttribute('role', 'menu');
+m.innerHTML = '<button data-m="fondo" role="menuitemcheckbox">' + ico('destellos') + 'Pensar a fondo<span class="sw' + (fondo ? ' on' : '') + '"></span></button>' +
+'<button data-m="habla" role="menuitemcheckbox">' + ico('sonido') + 'Airton habla<span class="sw' + (habla ? ' on' : '') + '"></span></button><hr>' +
+'<button data-m="nueva" role="menuitem">' + ico('mas') + 'Nueva conversación</button>' +
+(alHistorial ? '<button data-m="hist" role="menuitem">' + SVG.reloj + 'Ver historial</button>' : '') +
+(hist.length ? '<button data-m="caso" role="menuitem">' + ico('pin') + 'Guardar como caso resuelto</button>' : '');
+var b = this.getBoundingClientRect(), c = card.getBoundingClientRect();
+m.style.top = (b.bottom - c.top + 6) + 'px'; m.style.right = (c.right - b.right) + 'px';
+card.appendChild(m);
+$$('[data-m]', m).forEach(function (x) {
+x.onclick = function (e) {
+e.stopPropagation();
+var k = x.getAttribute('data-m');
+if (k === 'fondo') { fondo = !fondo; Q(x, '.sw').classList.toggle('on', fondo); pintarNota(); return; }
+if (k === 'habla') { habla = !habla; guardado('habla', habla ? '1' : '0'); if (habla) audioListo(); Q(x, '.sw').classList.toggle('on', habla); pintarNota(); return; }
+m.remove();
+if (k === 'nueva') nueva(); else if (k === 'hist') alHistorial(); else if (k === 'caso') guardarComoCaso();
 };
+});
+var cerrar = function (e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', cerrar, true); } };
+setTimeout(function () { document.addEventListener('click', cerrar, true); }, 0);
+};
+
+function estadoConv(e, est, txt) {
+if (!capa) return;
+capa.setAttribute('data-e', e);
+if (est != null) Q(capa, '[data-est]').textContent = est;
+if (txt != null) Q(capa, '[data-txt]').textContent = txt;
+}
 var terminar = function () {
 conversando = false; pararVigia(); if (OYENDO) OYENDO.abortar();
-callar(); q('#asConv').style.display = 'none'; q('#asConversar').style.display = '';
+callar();
+if (capa) { capa.remove(); capa = null; }
+document.removeEventListener('keydown', escTecla);
 };
+var escTecla = function (e) { if (e.key === 'Escape') terminar(); };
 var interrumpir = function () { if (!conversando) return; pararVigia(); callar(); turno(); };
 var turno = function () {
 if (!conversando || cerrado) return;
-q('#asConvTxt').textContent = 'Escuchando… hable cuando quiera';
-escuchar(function (t) { q('#asConvTxt').textContent = t || 'Escuchando…'; }, function (texto, err) {
+estadoConv('escucha', 'Escuchando…', 'Hable cuando quiera.');
+escuchar(function (t) { estadoConv('escucha', 'Escuchando…', t || 'Hable cuando quiera.'); }, function (texto, err) {
 if (!conversando || cerrado) return;
 if (err) { aviso('Permita el micrófono para hablar con Airton.', 6000, 'error'); return terminar(); }
 if (!texto && !fotos.length && !pdfs.length) { if (++silencios >= 3) { hablar('No le escuché. Toque Conversar cuando me necesite.'); return terminar(); } return turno(); }
@@ -526,30 +707,108 @@ if (/^\s*recuerd[ae] que\b/i.test(texto)) { hablar('Listo, revise el caso y guá
 enviar(texto, true, turno);
 });
 };
-q('#asConversar').onclick = function () {
+var conversar = function () {
+if (!PUEDE_OIR) return aviso('Este navegador no permite usar el micrófono. Use Chrome o Safari.', 5000, 'error');
+if (conversando) return;
 audioListo(); prepararMuletillas();
-conversando = true; silencios = 0; q('#asConv').style.display = ''; q('#asConversar').style.display = 'none';
-if (!hist.length) { q('#asConvTxt').textContent = 'Airton saluda…'; hablar('Hola, soy Airton. Cuénteme qué necesita.', turno); } else turno();
+conversando = true; silencios = 0;
+capa = document.createElement('div'); capa.className = 'ai-conv'; capa.setAttribute('data-e', 'habla'); capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-label', 'Conversación por voz con Airton');
+capa.innerHTML = '<div class="ai-orbe" data-orbe title="Toque para interrumpir"></div><div class="ai-conv-est" data-est>Airton saluda…</div><div class="ai-conv-txt" data-txt></div>' +
+'<div class="ai-conv-bot"><button class="sec" data-int>' + ico('detener') + ' Interrumpir</button><button data-fin>Terminar</button></div>';
+document.body.appendChild(capa);
+Q(capa, '[data-orbe]').onclick = function () { if (FUENTES.length) interrumpir(); };
+Q(capa, '[data-int]').onclick = function () { if (actual) actual.detener(); else interrumpir(); };
+Q(capa, '[data-fin]').onclick = terminar;
+document.addEventListener('keydown', escTecla);
+if (!hist.length) hablar('Hola, soy Airton. Cuénteme qué necesita.', turno); else turno();
 };
-q('#asConv').onclick = function (e) { if (e.target.closest('#asConvFin')) return; if (FUENTES.length || (window.speechSynthesis && speechSynthesis.speaking)) interrumpir(); };
-q('#asConvFin').onclick = function (e) { e.stopPropagation(); terminar(); };
-var vigilar = setInterval(function () { if (!document.body.contains(raiz)) { cerrado = true; terminar(); clearInterval(vigilar); } }, 1000);
+if (PUEDE_OIR) {
+q('[data-conversar]').onclick = conversar;
+q('[data-dictar]').onclick = function () {
+var b = this; if (OYENDO) { OYENDO.parar(); return; }
+audioListo(); b.classList.add('on'); b.innerHTML = ico('detener');
+escuchar(function (t) { if (!/^(Escuchando|Pasando)/.test(t)) { caja.value = t; crecer(); } },
+function (t, err) { b.classList.remove('on'); b.innerHTML = ico('mic'); if (err) aviso('Permita el micrófono para hablar con Airton.', 6000, 'error'); if (t) { caja.value = t; crecer(); } caja.focus(); });
+};
+}
+var vigilar = setInterval(function () { if (!document.body.contains(raiz)) { cerrado = true; terminar(); if (actual) actual.detener(); clearInterval(vigilar); } }, 1000);
+return {
+conversar: conversar, nueva: nueva,
+abrir: function (idConv) {
+if (actual) actual.detener();
+api('adminAirtonAbrirConversacion', idConv).then(function (c) {
+if (!c.propia) return aviso('Esa conversación es de ' + c.nombre + ': ábrala desde Conversaciones de todo el equipo.', 5000, 'error');
+mostrarConversacion(c, 'Conversación del ' + (fechaAmable(c.actualizada) || String(c.actualizada).slice(0, 10)) + (c.orden ? ' · ' + c.orden : '') + '. Siga donde iba.');
+caja.focus();
+}).catch(falla);
+}
+};
 }
 
 function vista(cont) {
 var tit = document.querySelector('#vista .titulo-pag h1');
-if (tit && PUEDE_OIR && !$('asHablar')) tit.insertAdjacentHTML('afterend', '<button class="sec" id="asHablar">' + ico('mic') + ' Hablar</button>');
+if (tit && PUEDE_OIR && !$('asHablar')) tit.insertAdjacentHTML('afterend', '<button class="sec" id="asHablar">' + ico('audifonos') + ' Conversar</button>');
 var admin = tieneRol('ADMIN');
-cont.innerHTML = '<div class="as-grid"><div class="tarjeta as-principal"><h2><span class="ic">' + ICON.asesor + '</span>Conversación<em class="h2-der gris">sin datos personales del cliente</em></h2><div id="asRaiz"></div></div><div class="as-lado">' +
-'<div class="tarjeta" id="asGasto"><h2>Gasto del mes</h2><p class="gris">Cargando…</p></div>' +
-(admin ? '<div class="tarjeta" id="asTablero"><h2>Cómo va Airton</h2><p class="gris">Cargando…</p></div><div class="tarjeta" id="asSaber"><h2>Lo que sabe Airton</h2><p class="gris">Cargando…</p></div>' +
-'<div class="tarjeta" id="asConvs"><h2>Conversaciones recientes</h2><input id="acBuscar" type="search" placeholder="Buscar por persona, orden o tema"><div id="acLista"><p class="gris">Cargando…</p></div></div>' : '') + '</div></div>';
-chat($('asRaiz'), null);
-if ($('asHablar')) $('asHablar').onclick = function () { var b = $('asConversar'); if (b && b.style.display !== 'none') b.click(); };
-if (!admin) return;
-tablero(); saber(); conversaciones('');
-var tb; $('acBuscar').oninput = function () { var v = this.value; clearTimeout(tb); tb = setTimeout(function () { conversaciones(v); }, 350); };
+cont.innerHTML = '<div class="tabs2 ai-tabs" role="tablist"><button class="on" data-t="chat" role="tab">' + ico('asesor') + ' Chat</button><button data-t="hist" role="tab">' + SVG.reloj + ' Historial</button>' +
+(admin ? '<button data-t="aj" role="tab">' + SVG.ajustes + ' Ajustes</button>' : '') + '</div>' +
+'<div data-p="chat"></div><div data-p="hist" hidden></div>' + (admin ? '<div data-p="aj" hidden></div>' : '');
+var ir = function (t) {
+$$('.ai-tabs [data-t]', cont).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
+$$('[data-p]', cont).forEach(function (p) { p.hidden = p.getAttribute('data-p') !== t; });
+if (t === 'hist') historial(cont.querySelector('[data-p=hist]'), function (id) { ir('chat'); C.abrir(id); });
+if (t === 'aj' && !cont.querySelector('[data-p=aj]').innerHTML) ajustes(cont.querySelector('[data-p=aj]'));
+};
+var C = chat(cont.querySelector('[data-p=chat]'), null, function () { ir('hist'); });
+$$('.ai-tabs [data-t]', cont).forEach(function (b) { b.onclick = function () { ir(b.getAttribute('data-t')); }; });
+if ($('asHablar')) $('asHablar').onclick = function () { ir('chat'); C.conversar(); };
 }
+function historial(panel, alAbrir) {
+var admin = tieneRol('ADMIN');
+panel.innerHTML = '<div class="ai-hist"><input type="search" data-hb placeholder="Buscar en sus conversaciones" aria-label="Buscar en sus conversaciones"><div class="ai-hist-lista" data-hl><p class="gris">Cargando…</p></div>' +
+(admin ? '<div class="tarjeta" id="asConvs"><h2>Conversaciones de todo el equipo</h2><input id="acBuscar" type="search" placeholder="Buscar por persona, orden o tema"><div id="acLista"><p class="gris">Cargando…</p></div></div>' : '') + '</div>';
+var lista = Q(panel, '[data-hl]');
+var cargar = function (b) {
+api('adminAirtonMisConversaciones', { buscar: b }).then(function (l) {
+lista.innerHTML = l.length ? l.map(function (c) {
+return '<div class="ai-hist-it" data-id="' + esc(c.id) + '" tabindex="0" role="button"><span class="ai-av">' + ICON.asesor + '</span><div><b>' + esc(c.titulo) + '</b><small>' + esc(fechaAmable(c.actualizada) || c.actualizada) + (c.orden ? ' · ' + esc(c.orden) : '') + '</small></div>' +
+'<button class="ai-ib" data-arch title="Archivar (sale del historial)" aria-label="Archivar">' + SVG.archivar + '</button></div>';
+}).join('') : '<div class="tarjeta"><p class="gris" style="margin:0">' + (b ? 'Nada con esa búsqueda.' : 'Todavía no tiene conversaciones con Airton.') + '</p></div>';
+$$('.ai-hist-it', lista).forEach(function (it) {
+var id = it.getAttribute('data-id');
+it.onclick = function (e) { if (e.target.closest('[data-arch]')) return; alAbrir(id); };
+it.onkeydown = function (e) { if (e.key === 'Enter') alAbrir(id); };
+Q(it, '[data-arch]').onclick = function () {
+confirmar('¿Archivar esta conversación? Sale de su historial; no se borra.', 'Archivar').then(function (si) {
+if (si) api('adminAirtonArchivarConversacion', id).then(function () { it.remove(); aviso('Conversación archivada.', 3000, 'exito'); }).catch(falla);
+});
+};
+});
+}).catch(function (e) { lista.innerHTML = '<p class="error">' + esc(e.message) + '</p>'; });
+};
+cargar('');
+var tb; Q(panel, '[data-hb]').oninput = function () { var v = this.value; clearTimeout(tb); tb = setTimeout(function () { cargar(v); }, 350); };
+if (admin) { conversaciones(''); var ta; $('acBuscar').oninput = function () { var v = this.value; clearTimeout(ta); ta = setTimeout(function () { conversaciones(v); }, 350); }; }
+}
+function ajustes(panel) {
+panel.innerHTML = '<div class="ai-ajustes"><div><div class="tarjeta" id="asGasto"><h2>Gasto del mes</h2><p class="gris">Cargando…</p></div><div class="tarjeta" id="asTablero"><h2>Cómo va Airton</h2><p class="gris">Cargando…</p></div></div>' +
+'<div><div class="tarjeta" id="asSaber"><h2>Lo que sabe Airton</h2><p class="gris">Cargando…</p></div></div></div>';
+api('adminAsesorEstado').then(pintarGasto).catch(function (e) { $('asGasto').innerHTML = '<h2>Gasto del mes</h2><p class="error">' + esc(e.message) + '</p>'; });
+tablero(); saber();
+}
+function pintarGasto(e) {
+var g = $('asGasto'); if (!g) return;
+var saldo = e.saldo && e.saldo.aviso ? '<div class="as-saldo">Se han gastado USD ' + String(e.saldo.gastadoDesdeRecarga).replace('.', ',') + ' desde la última recarga: revise el saldo en console.anthropic.com.</div>' : '';
+g.innerHTML = '<h2>Gasto del mes</h2>' + (!e.hayLlave ? '<p class="error">Falta la llave de Claude: en la hoja, menú Family Air → Llave de Claude (Airton).</p>' :
+'<b class="as-usd">USD ' + Number(e.gastoMes).toFixed(2).replace('.', ',') + '</b> <span class="gris">de ' + e.tope + '</span><div class="medidor"><div style="width:' + Math.min(100, e.gastoMes / e.tope * 100) + '%"></div></div>' +
+'<small class="gris">Usted no tiene tope diario. Los demás: ' + (e.topeDia || 20) + ' consultas al día.</small>' + (e.aviso ? '<p class="error">Ya se usó más del 80 % del presupuesto del mes.</p>' : '') + saldo +
+'<div class="acciones"><button class="sec" id="asRecarga">Marcar recarga</button>' + (e.saldo && e.saldo.marcada ? '<small class="gris">Última: ' + esc(fechaAmable(e.saldo.marcada) || e.saldo.marcada) + '</small>' : '') + '</div>') +
+(e.voz ? tarjetaVoz(e.voz) + '<div class="acciones"><button class="sec" id="asVozCfg">Configurar voz</button></div>' : '');
+if ($('asVozCfg')) $('asVozCfg').onclick = function () { configurarVoz(e.voz, function (v) { e.voz = v; pintarGasto(e); }); };
+if ($('asRecarga')) $('asRecarga').onclick = function () {
+confirmar('¿Ya recargó créditos en Anthropic? El aviso de saldo vuelve a contar desde hoy.', 'Marcar recarga').then(function (si) { if (si) api('adminAirtonRecarga').then(function () { aviso('Recarga marcada.', 3000, 'exito'); api('adminAsesorEstado').then(pintarGasto); }).catch(falla); });
+};
+}
+
 function tablero() {
 var box = $('asTablero'); if (!box) return;
 api('adminAirtonTablero').then(function (t) {
@@ -615,7 +874,7 @@ Q(m, '#prOk').onclick = function () { api('adminAirtonPronuncia', lista()).then(
 }).catch(falla);
 }
 function abrir(d) {
-var m = modal('Airton · Ingeniero de climatización · ' + d.id, '<div id="asRaizM"></div>', 760);
+var m = modal('Airton · ' + d.id, '<div class="ai-modal" id="asRaizM"></div>', 780);
 chat(Q(m, '#asRaizM'), d);
 }
 window.MOD_asesor = { vista: vista, modal: abrir };
