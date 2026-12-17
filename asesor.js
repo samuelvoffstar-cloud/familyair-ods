@@ -178,6 +178,37 @@ TURNO_VOZ++;
 FUENTES.forEach(function (f) { try { f.onended = null; f.stop(); } catch (e) {} });
 FUENTES = [];
 }
+function decodificar(b64) {
+return new Promise(function (ok, mal) {
+var bin = atob(b64), buf = new Uint8Array(bin.length);
+for (var i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+CTX.decodeAudioData(buf.buffer, ok, function () { mal(new Error('audio')); });
+});
+}
+function bordes(a) {
+var d = a.getChannelData(0), n = d.length, u = 0.012, x = 0, y = n - 1;
+while (x < n && Math.abs(d[x]) < u) x++;
+while (y > x && Math.abs(d[y]) < u) y--;
+if (x >= y) return { ini: 0, dur: a.duration };
+var ini = Math.max(0, x / a.sampleRate - 0.04), fin = Math.min(a.duration, y / a.sampleRate + 0.06);
+return { ini: ini, dur: fin - ini };
+}
+function tocar(lista, bien, mal) {
+lista = (Array.isArray(lista) ? lista : [lista]).filter(Boolean);
+if (!CTX || !lista.length) { if (mal) mal(); return; }
+Promise.all(lista.map(decodificar)).then(function (audios) {
+if (CTX.state === 'suspended') CTX.resume();
+var t = CTX.currentTime + 0.05, ultimo = null;
+audios.forEach(function (a, k) {
+var src = CTX.createBufferSource(), g = CTX.createGain(), comp = CTX.createDynamicsCompressor(), b = bordes(a);
+src.buffer = a; g.gain.value = VOLUMEN; src.connect(g); g.connect(comp); comp.connect(CTX.destination);
+src.start(t, b.ini, b.dur); t += b.dur + (k < audios.length - 1 ? 0.18 : 0);
+FUENTES.push(src); ultimo = src;
+});
+if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; }
+if (ultimo) ultimo.onended = function () { FUENTES = []; if (bien) bien(); };
+}).catch(function () { if (mal) mal(); });
+}
 function trozos(t) {
 var f = plano(t).match(/[^.!?]+[.!?]*\s*/g) || [t], n = Math.min(3, f.length), tam = Math.ceil(f.length / n), out = [];
 for (var i = 0; i < f.length; i += tam) out.push(f.slice(i, i + tam).join('').trim());
