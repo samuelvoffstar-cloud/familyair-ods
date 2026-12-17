@@ -307,12 +307,13 @@ var MULETILLAS = [[/orden|historial|agenda|cliente/i, 'Déjeme mirar la orden.']
 var MUL = null, VOZ_CLAVE = '', MUL_PIDIENDO = false;
 var FRASE_INGENIERO = 'Cuénteme, ¿en qué le ayudo?', SALUDO_FRASE = 'Hola. ¿En qué le ayudo?', SALUDO_RE = /^(hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|buen d[ií]a|qu[eé] m[aá]s|hey)( airton)?[\s,.!¡¿?]*$/i;
 var MUL_LISTO = false;
+function ponerVozClave(k) { if (!k || k === 'charonestilo' || k === VOZ_CLAVE) return; VOZ_CLAVE = k; MUL = null; MUL_LISTO = false; prepararMuletillas(); }
 function prepararMuletillas() {
-if (MUL_LISTO || MUL_PIDIENDO || !CTX) return;
-var clave = 'fa_airton_mul_v5_' + VOZ_CLAVE;
+if (MUL_LISTO || MUL_PIDIENDO || !CTX || !VOZ_CLAVE) return;
+var clave = 'fa_airton_mul_v6_' + VOZ_CLAVE;
 if (!MUL) { try { MUL = JSON.parse(localStorage.getItem(clave) || 'null'); } catch (e) { MUL = null; } }
 MUL = MUL || {};
-try { Object.keys(localStorage).forEach(function (k) { if (/^fa_airton_mul_v[234]_/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+try { Object.keys(localStorage).forEach(function (k) { if (/^fa_airton_mul_v[2-5]_/.test(k) || (/^fa_airton_mul_v6_/.test(k) && k !== clave)) localStorage.removeItem(k); }); } catch (e) {}
 var todas = [FRASE_INGENIERO, SALUDO_FRASE].concat(MULETILLAS.map(function (m) { return m[1]; }));
 var faltan = todas.filter(function (f) { return !MUL[f]; });
 if (!faltan.length) { MUL_LISTO = true; return; }
@@ -344,24 +345,30 @@ var ING = null, ING_NEGADO = false;
 var NOMBRE_AIRTON = '(?:airton|ayrton|airtón|hairton|aitor)';
 var PALABRA_RE = new RegExp('^\\s*(?:(?:oye|hola|ey|hey)[\\s,.]+)?(?:ingeniero(?:[\\s,.]+' + NOMBRE_AIRTON + ')?|' + NOMBRE_AIRTON + ')\\b[\\s,.:;!¡¿?]*([\\s\\S]*)$', 'i');
 function pararIngeniero() { if (ING) { var r = ING; ING = null; r.parar(); } }
+var ING_ESPERA_MS = 600;
 function oirIngeniero(alOir, puede) {
 if (ING || ING_NEGADO || !RECONOCER || OYENDO || document.hidden || !puede()) return;
-var rec = new RECONOCER(), vivo = true;
-rec.lang = 'es-CO'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
+var rec = new RECONOCER(), vivo = true, espera = null;
+rec.lang = 'es-CO'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+var disparar = function (resto) {
+if (!vivo) return;
+clearTimeout(espera); vivo = false; ING = null; try { rec.abort(); } catch (e) {}
+setTimeout(function () { alOir(resto); }, 60);
+};
 rec.onresult = function (ev) {
+clearTimeout(espera); espera = null;
 for (var i = ev.resultIndex; i < ev.results.length; i++) {
-if (!ev.results[i].isFinal) continue;
 var m = PALABRA_RE.exec(ev.results[i][0].transcript);
 if (!m) continue;
-vivo = false; ING = null; try { rec.abort(); } catch (e) {}
 var resto = corregir(m[1].trim());
-setTimeout(function () { alOir(resto); }, 250);
+if (ev.results[i].isFinal) return disparar(resto);
+if (!resto) espera = setTimeout(function () { disparar(''); }, ING_ESPERA_MS);
 return;
 }
 };
 rec.onerror = function (ev) { if (/not-allowed|service-not-allowed|audio-capture/.test(ev.error)) { vivo = false; ING_NEGADO = true; } };
-rec.onend = function () { if (ING && ING.rec === rec) ING = null; if (vivo) setTimeout(function () { oirIngeniero(alOir, puede); }, 400); };
-ING = { rec: rec, parar: function () { vivo = false; try { rec.abort(); } catch (e) {} } };
+rec.onend = function () { clearTimeout(espera); if (ING && ING.rec === rec) ING = null; if (vivo) setTimeout(function () { oirIngeniero(alOir, puede); }, 400); };
+ING = { rec: rec, parar: function () { vivo = false; clearTimeout(espera); try { rec.abort(); } catch (e) {} } };
 try { rec.start(); } catch (e) { ING = null; }
 }
 var INST = { seccion: null, fondo: null }, OIDO_INI = false;
@@ -386,7 +393,7 @@ OIDO_INI = true;
 document.addEventListener('visibilitychange', function () { if (document.hidden) pararIngeniero(); else setTimeout(escucharGlobal, 300); });
 document.addEventListener('fa-ingeniero', function () { ING_NEGADO = false; if (ingEncendido()) escucharGlobal(); else pararIngeniero(); });
 document.addEventListener('pointerdown', function () { audioListo(); if (ingEncendido()) setTimeout(prepararMuletillas, 1500); }, { once: true });
-if (!VOZ_CLAVE) api('adminAsesorEstado').then(function (e) { if (e && e.vozClave && !VOZ_CLAVE) VOZ_CLAVE = e.vozClave; }).catch(function () {});
+if (!VOZ_CLAVE) api('adminAsesorEstado').then(function (e) { if (e && !VOZ_CLAVE) ponerVozClave(e.vozClave); }).catch(function () {});
 setInterval(function () { if (!ING) escucharGlobal(); }, 4000);
 setTimeout(escucharGlobal, 800);
 }
@@ -637,7 +644,7 @@ btnEnv.disabled = !!(estado && (!estado.hayLlave || estado.quedanHoy === 0 || es
 };
 var pintarEstado = function (e) {
 estado = Object.assign(estado || {}, e);
-if (e.vozClave) VOZ_CLAVE = e.vozClave;
+ponerVozClave(e.vozClave);
 pintarNota();
 if (document.getElementById('asGasto')) pintarGasto(estado);
 };
