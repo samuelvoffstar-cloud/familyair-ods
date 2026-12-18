@@ -1,5 +1,5 @@
-/* Family Air ODS · versión 8304a50f43. Lo genera test/web-build.js. */
-const CACHE = 'familyair-ods-8304a50f43';
+/* Family Air ODS · versión c42b17a580. Lo genera test/web-build.js. */
+const CACHE = 'familyair-ods-c42b17a580';
 const ARCHIVOS = ['./', './index.html', './avisos.js', './navidad.js', './anonuevo.js', './asesor.js', './comercial.js', './contabilidad.js', './contactar.js', './finanzas.js', './incentivos.js', './linea.js', './pendientes.js', './recap.js', './manifest.json', './icono-180.png', './icono-192.png', './icono-512.png', './logo.png', './privacidad.html', './terminos.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
