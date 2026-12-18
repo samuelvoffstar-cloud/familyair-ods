@@ -255,22 +255,32 @@ if (x >= y) return { ini: 0, dur: a.duration };
 var ini = Math.max(0, x / a.sampleRate - 0.04), fin = Math.min(a.duration, y / a.sampleRate + 0.06);
 return { ini: ini, dur: fin - ini };
 }
-function tocar(lista, bien, mal, turno) {
+function tocar(lista, bien, mal, turno, mul) {
 lista = (Array.isArray(lista) ? lista : [lista]).filter(Boolean);
 if (!CTX || !lista.length) { if (mal) mal(); return; }
 Promise.all(lista.map(decodificar)).then(function (audios) {
-if (turno != null && (turno !== TURNO_VOZ || FUENTES.length)) { if (mal) mal(); return; }
+if (turno != null && (turno !== TURNO_VOZ || FUENTES.length || (mul && mul.cortada))) { if (mal) mal(); return; }
 if (CTX.state === 'suspended') CTX.resume();
 var t = CTX.currentTime + 0.05, ultimo = null;
 audios.forEach(function (a, k) {
 var src = CTX.createBufferSource(), g = CTX.createGain(), comp = CTX.createDynamicsCompressor(), b = bordes(a);
-src.buffer = a; g.gain.value = VOLUMEN; src.connect(g); g.connect(comp); comp.connect(analizador());
+src.buffer = a; g.gain.value = VOLUMEN; src.connect(g); g.connect(comp); comp.connect(analizador()); src._g = g;
 src.start(t, b.ini, b.dur); t += b.dur + (k < audios.length - 1 ? 0.18 : 0);
 FUENTES.push(src); ultimo = src;
 });
 if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; }
 if (ultimo) ultimo.onended = function () { FUENTES = []; if (bien) bien(); };
 }).catch(function () { if (mal) mal(); });
+}
+function apagarMuletilla(luego) {
+if (MUL_SONANDO) MUL_SONANDO.cortada = true; // si aún está cargando, ya no suena
+MUL_SONANDO = null;
+var ahora = CTX ? CTX.currentTime : 0;
+FUENTES.forEach(function (f) {
+try { f.onended = null; if (f._g) { f._g.gain.setValueAtTime(f._g.gain.value, ahora); f._g.gain.linearRampToValueAtTime(0, ahora + 0.18); } f.stop(ahora + 0.2); } catch (e) { try { f.stop(); } catch (e2) {} }
+});
+FUENTES = [];
+setTimeout(luego, 200);
 }
 var AVISO_SIN_VOZ = 0, VOZ_CAIDA_HASTA = 0, AL_SIN_VOZ = null;
 function vozCaida() { return Date.now() < VOZ_CAIDA_HASTA; }
@@ -287,23 +297,12 @@ return api('adminAsesorVoz', textos);
 });
 }
 function hablar(texto, fin, vozInicio, conMuletilla) {
-if (MUL_SONANDO) {
-var m = MUL_SONANDO, ya = false, seguir = function () { if (ya) return; ya = true; if (MUL_SONANDO === m) MUL_SONANDO = null; hablar(texto, fin, vozInicio, conMuletilla); };
-m.luego = seguir; setTimeout(seguir, 2500); return;
-}
+if (MUL_SONANDO) { apagarMuletilla(function () { hablar(texto, fin, vozInicio, conMuletilla); }); return; }
 callar();
 var turno = ++TURNO_VOZ, listo = false, calla = function () {}, acabar = function () { calla(); if (listo) return; listo = true; if (fin) fin(); };
 var sonar = function (l) {
 calla(); if (turno !== TURNO_VOZ) return;
-if (MUL_SONANDO) {
-var m = MUL_SONANDO, ya = false, ir = function () {
-if (ya || turno !== TURNO_VOZ) return; ya = true;
-if (MUL_SONANDO === m) MUL_SONANDO = null;
-FUENTES.forEach(function (f) { try { f.onended = null; f.stop(); } catch (e) {} }); FUENTES = [];
-sonar(l);
-};
-m.luego = ir; setTimeout(ir, 2500); return;
-}
+if (MUL_SONANDO) { apagarMuletilla(function () { if (turno === TURNO_VOZ) sonar(l); }); return; }
 tocar(l, function () { VOZ_CAIDA_HASTA = 0; acabar(); }, function () { sinVoz(acabar); });
 };
 var pedir = function () {
@@ -368,7 +367,7 @@ if (!libres.length) return;
 var f = libres[Math.floor(Math.random() * libres.length)], yo = {};
 dichas[f] = true; MUL_SONANDO = yo;
 var listo = function () { if (MUL_SONANDO !== yo) return; MUL_SONANDO = null; if (yo.luego) yo.luego(); };
-tocar(MUL[f], listo, listo, TURNO_VOZ);
+tocar(MUL[f], listo, listo, TURNO_VOZ, yo);
 }, ms);
 });
 return function () { timers.forEach(clearTimeout); };
