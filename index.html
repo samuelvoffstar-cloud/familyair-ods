@@ -1299,6 +1299,7 @@ cerrarNotificaciones(); ir(b.getAttribute('data-ver'));
 }
 function puedeRefrescar() {
 if (AD.enFormulario || document.querySelector('.modal')) return false;
+if (window.pdOcupado && window.pdOcupado()) return false;
 if (document.querySelector('#vista .as-chat')) return false;
 var a = document.activeElement;
 if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return false;
