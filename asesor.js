@@ -99,26 +99,26 @@ st.textContent =
 '.ai-menu hr{border:0;border-top:1px solid #edf2f8;margin:4px 0}' +
 '.ai-soltar{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:rgba(238,245,255,.92);border:2px dashed #1fb6ff;border-radius:18px;font:900 16px Nunito,sans-serif;color:#0a5bd6}.ai-card.arrastrando .ai-soltar{display:grid}' +
 '.ai-conv{position:fixed;inset:0;z-index:9000;pointer-events:none;background:linear-gradient(180deg,rgba(6,22,60,.42),rgba(6,22,60,.10) 40%,rgba(6,22,60,0))}' +
-'.ai-gota{position:fixed;top:-34px;left:50%;width:230px;height:176px;margin-left:-115px;z-index:9001;pointer-events:auto;cursor:pointer;border-radius:46% 46% 50% 50%/38% 38% 62% 62%;overflow:hidden;' +
+'.ai-gota{position:fixed;top:78px;left:50%;width:230px;height:176px;margin-left:-115px;z-index:9001;pointer-events:auto;cursor:pointer;border-radius:46% 46% 50% 50%/38% 38% 62% 62%;overflow:hidden;' +
 '-webkit-backdrop-filter:blur(.8px) saturate(1.9) brightness(1.02) contrast(1.1);backdrop-filter:blur(.8px) saturate(1.9) brightness(1.02) contrast(1.1);' +
 'background:radial-gradient(ellipse 62% 26% at 50% 47%,rgba(2,14,52,.88),rgba(2,14,52,.35) 70%,rgba(2,14,52,0) 100%),radial-gradient(ellipse 90% 80% at 50% 40%,rgba(160,215,255,.10),rgba(31,120,255,.16) 80%,rgba(10,80,230,.30) 100%);' +
 'box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.75),inset 0 -14px 22px -10px rgba(255,255,255,.9),inset 0 10px 22px -12px rgba(255,255,255,.55),inset 0 0 30px rgba(31,182,255,.25),0 26px 50px -20px rgba(0,40,140,.55),0 0 60px -10px rgba(31,140,255,.45);' +
-'transform-origin:50% 0;transition:transform .5s cubic-bezier(.2,1.1,.3,1),opacity .3s;animation:aiGotaBaja .55s cubic-bezier(.2,1.1,.3,1)}' +
+'transform-origin:50% 0;transition:transform .5s cubic-bezier(.2,1.1,.3,1),opacity .3s;animation:aiGotaBaja .55s cubic-bezier(.2,1.1,.3,1),aiFlota 4.2s ease-in-out .55s infinite alternate}' +
 '.ai-gota canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen}' +
 '.ai-gota:after{content:"";position:absolute;left:16%;right:16%;top:7%;height:16%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0))}' +
-'@keyframes aiGotaBaja{from{transform:scale(.3,.15);opacity:0}}' +
-'.ai-conv[data-e=piensa] .ai-gota,.ai-conv[data-largo] .ai-gota{transform:scale(.3,.15);opacity:0;pointer-events:none}' +
+'@keyframes aiGotaBaja{from{transform:scale(.3,.15);opacity:0}}@keyframes aiFlota{from{transform:translateY(-4px)}to{transform:translateY(4px)}}' +
+'.ai-conv[data-e=piensa] .ai-gota,.ai-conv[data-largo] .ai-gota{animation:none;transform:scale(.3,.15);opacity:0;pointer-events:none}' +
 '.ai-giro{position:fixed;top:14px;left:50%;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:var(--vidrio);box-shadow:0 8px 20px -8px rgba(0,71,224,.5),inset 0 0 0 1px rgba(255,255,255,.9);z-index:9003;opacity:0;transition:opacity .25s}' +
 '.ai-conv[data-e=piensa] .ai-giro{opacity:1;animation:aiGira 1.1s linear infinite}' +
 '.ai-giro i{position:absolute;left:17px;top:5px;width:4px;height:4px;border-radius:50%;background:#0a6cff;transform-origin:2px 14px}' +
 '@keyframes aiGira{to{transform:rotate(360deg)}}' +
-'.ai-dice{position:fixed;top:150px;left:50%;transform:translateX(-50%);z-index:9002;box-sizing:border-box;width:max-content;max-width:min(560px,calc(100vw - 32px));padding:9px 16px;border-radius:16px;background:var(--vidrio);border:1px solid var(--borde-v);box-shadow:var(--sombra-v);' +
+'.ai-dice{position:fixed;top:270px;left:50%;transform:translateX(-50%);z-index:9002;box-sizing:border-box;width:max-content;max-width:min(560px,calc(100vw - 32px));padding:9px 16px;border-radius:16px;background:var(--vidrio);border:1px solid var(--borde-v);box-shadow:var(--sombra-v);' +
 '-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);font:800 15px/1.35 Nunito,sans-serif;color:#0b1f3a;text-align:center;transition:top .35s cubic-bezier(.2,1,.3,1)}' +
 '.ai-dice small{display:block;font:900 11px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0a6cff;margin-bottom:2px}.ai-dice span:empty{display:none}' +
-'.ai-conv[data-e=habla] .ai-dice small{color:#e8007f}.ai-conv[data-e=piensa] .ai-dice{top:64px}.ai-conv[data-largo] .ai-dice{display:none}' +
+'.ai-conv[data-e=habla] .ai-dice small{color:#0a6cff}.ai-conv[data-e=piensa] .ai-dice{top:64px}.ai-conv[data-largo] .ai-dice{display:none}' +
 '.ai-resp{position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:9002;box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 130px);overflow:auto;pointer-events:auto;display:none;padding:16px 18px;border-radius:24px;' +
 'background:var(--vidrio);border:1px solid var(--borde-v);box-shadow:var(--sombra-v);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}' +
-'.ai-conv[data-largo] .ai-resp{display:block}.ai-resp small{display:block;font:900 11px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#e8007f;margin-bottom:4px}.ai-resp p{margin:0;font:800 16px/1.4 Nunito,sans-serif;color:#0b1f3a}' +
+'.ai-conv[data-largo] .ai-resp{display:block}.ai-resp small{display:block;font:900 11px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0a6cff;margin-bottom:4px}.ai-resp p{margin:0;font:800 16px/1.4 Nunito,sans-serif;color:#0b1f3a}' +
 '.ai-conv-bot{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9002;pointer-events:auto;display:flex;gap:8px;padding:6px;border-radius:22px;background:var(--vidrio);border:1px solid var(--borde-v);box-shadow:var(--sombra-v);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}' +
 'body:has(.ai-conv) #aviso{bottom:86px}' +
 '.ai-conv-bot button{height:40px;padding:0 16px;border-radius:16px;font:900 14px Nunito,sans-serif;white-space:nowrap}' +
@@ -210,7 +210,7 @@ return Math.min(1, Math.sqrt(s / d.length) * 4);
 function gotaAirton(cv) {
 var x = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), est = 'habla', niv = 0, amp = 0.3, t0 = performance.now(), vivo = true;
 var quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-var LUCES = [['0,190,255', 0, 1.0], ['40,90,255', 1.3, 0.9], ['232,0,128', 2.6, 0.7], ['255,110,50', 3.9, 0.55], ['255,255,255', 5.1, 0.8]];
+var LUCES = [['0,190,255', 0, 1.0], ['40,90,255', 1.3, 0.9], ['0,71,224', 2.6, 0.8], ['120,215,255', 3.9, 0.65], ['255,255,255', 5.1, 0.8]]; // v70: solo azules (agua eléctrica)
 function borron(cx, cy, rx, ry, rot, col, a) {
 x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(Math.max(rx, 1), Math.max(ry, 1));
 var g = x.createRadialGradient(0, 0, 0, 0, 0, 1);
@@ -296,8 +296,8 @@ resto.then(function (r) { sonar(r.audios); }).catch(function (e) { sinVoz(acabar
 }
 pedir();
 }
-var MULETILLAS = [[/orden|historial|agenda|cliente/i, 'Déjeme mirar la orden.'], [/manuales/i, 'Reviso el manual del fabricante.'], [/internet/i, 'Lo busco en internet, un momento.'],
-[/tabla|carga t/i, 'Hago la cuenta.'], [/cifras|cartera|resumen/i, 'Reviso las cifras.'], [/casos/i, 'Miro si ya nos pasó antes.'], [/pregunta|intento/i, 'Ya le digo.']];
+var PENSANDO = ['Déjeme revisar.', 'Un momento, ya le digo.', 'Estoy mirando eso.', 'Ya casi lo tengo.'];
+var FRASE_CIERRE = 'Con gusto. Aquí estoy cuando me necesite.';
 var MUL = null, VOZ_CLAVE = '', MUL_PIDIENDO = false;
 var FRASE_INGENIERO = 'Cuénteme, ¿en qué le ayudo?', SALUDO_FRASE = 'Hola. ¿En qué le ayudo?', SALUDO_RE = /^(hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|buen d[ií]a|qu[eé] m[aá]s|hey)( airton)?[\s,.!¡¿?]*$/i;
 var MUL_LISTO = false;
@@ -308,7 +308,7 @@ var clave = 'fa_airton_mul_v6_' + VOZ_CLAVE;
 if (!MUL) { try { MUL = JSON.parse(localStorage.getItem(clave) || 'null'); } catch (e) { MUL = null; } }
 MUL = MUL || {};
 try { Object.keys(localStorage).forEach(function (k) { if (/^fa_airton_mul_v[2-5]_/.test(k) || (/^fa_airton_mul_v6_/.test(k) && k !== clave)) localStorage.removeItem(k); }); } catch (e) {}
-var todas = [FRASE_INGENIERO, SALUDO_FRASE];
+var todas = [FRASE_INGENIERO, SALUDO_FRASE].concat(PENSANDO, [FRASE_CIERRE]);
 var faltan = todas.filter(function (f) { return !MUL[f]; });
 if (!faltan.length) { MUL_LISTO = true; return; }
 MUL_PIDIENDO = true;
@@ -319,15 +319,21 @@ api('adminAsesorVoz', par).then(function (r) {
 if (!r.principal) { MUL_PIDIENDO = false; return; }
 par.forEach(function (f, i) { if (r.audios[i]) MUL[f] = r.audios[i]; });
 try { localStorage.setItem(clave, JSON.stringify(MUL)); } catch (e) {}
-setTimeout(siguiente, 2000);
+setTimeout(siguiente, MUL[FRASE_INGENIERO] && MUL[SALUDO_FRASE] ? 30000 : 2000);
 }).catch(function () { MUL_PIDIENDO = false; });
 })();
 }
-function muletilla(paso, dichas) {
+function muletillasPensando() {
+var dichas = {}, timers = [1500, 6000].map(function (ms) {
+return setTimeout(function () {
 if (!MUL || FUENTES.length) return;
-var m = MULETILLAS.filter(function (x) { return x[0].test(paso); })[0];
-if (!m || dichas[m[1]] || !MUL[m[1]] || Object.keys(dichas).length >= 2) return;
-dichas[m[1]] = true; tocar(MUL[m[1]]);
+var libres = PENSANDO.filter(function (f) { return MUL[f] && !dichas[f]; });
+if (!libres.length) return;
+var f = libres[Math.floor(Math.random() * libres.length)];
+dichas[f] = true; tocar(MUL[f]);
+}, ms);
+});
+return function () { timers.forEach(clearTimeout); };
 }
 
 var DICTADO = [[/\berre\s*cuatro\s*diez\s*a\b|\br\s*-?\s*410\s*a?\b/gi, 'R-410A'], [/\berre\s*treinta\s*y\s*dos\b|\br\s*-?\s*32\b/gi, 'R-32'], [/\berre\s*veintid[oó]s\b|\br\s*-?\s*22\b/gi, 'R-22'],
@@ -336,14 +342,33 @@ var DICTADO = [[/\berre\s*cuatro\s*diez\s*a\b|\br\s*-?\s*410\s*a?\b/gi, 'R-410A'
 function corregir(t) { DICTADO.forEach(function (d) { t = t.replace(d[0], d[1]); }); return t; }
 var OYENDO = null;
 var ING = null, ING_NEGADO = false;
-var NOMBRE_AIRTON = '(?:airton|ayrton|airtón|hairton|aitor)';
-var PALABRA_RE = new RegExp('^\\s*(?:(?:oye|hola|ey|hey)[\\s,.]+)?(?:ingeniero(?:[\\s,.]+' + NOMBRE_AIRTON + ')?|' + NOMBRE_AIRTON + ')\\b[\\s,.:;!¡¿?]*([\\s\\S]*)$', 'i');
+var NOMBRE_AIRTON = '(?:airton|ayrton|airtón|aírton|hairton|aitor|air ton|ayr ton|hilton|elton|arton|airto)';
+var SALUDO_ANTES = '(?:oye|oiga|hola|ey|hey|buenas|buenos d[ií]as|buen d[ií]a|buenas tardes|buenas noches|qu[eé] m[aá]s|qu[eé] hubo|quiubo)';
+var PALABRA_RE = new RegExp('^\\s*(?:' + SALUDO_ANTES + '[\\s,.!¡]+)?(?:ingeniero(?:[\\s,.]+' + NOMBRE_AIRTON + ')?|' + NOMBRE_AIRTON + ')(?![a-záéíóúñ])[\\s,.:;!¡¿?]*([\\s\\S]*)$', 'i');
+var NOMBRE_MEDIO_RE = new RegExp('(^|[\\s,.¿¡!?]+)(?:(\\S+)[\\s,]+)?' + NOMBRE_AIRTON + '(?![a-záéíóúñ])', 'i');
+var NO_ANTES = /^(a|al|de|del|con|le|el|la|los|las|en|para|por|sin|que|un|una|mi|su|tu|hotel|se[nñ]or|don)$/i;
+var ATENCION_RE = /^(ay[uú]da(me)?|ay[uú]deme|una pregunta|tengo una pregunta|te pregunto|le pregunto|est[aá]s? ah[ií]|me escuchas?|me oyes?|me oye|necesito (ayuda|algo|un favor)|un favor|por favor|oye|oiga|ven|venga|despierta)[\s,.!?¿¡]*$/i;
+function llamado(texto) {
+texto = String(texto || '');
+var m = PALABRA_RE.exec(texto), resto = null;
+if (m) resto = m[1];
+else {
+var k = NOMBRE_MEDIO_RE.exec(texto);
+if (k && !(k[2] && NO_ANTES.test(k[2].replace(/[^a-záéíóúñ]/gi, '')))) {
+var antes = texto.slice(0, k.index + k[1].length + (k[2] ? k[2].length : 0)).trim(), despues = texto.slice(k.index + k[0].length).replace(/^[\s,.:;!¡¿?]+/, '').trim();
+resto = despues.split(/\s+/).length >= 2 ? despues : (antes + ' ' + despues).trim();
+}
+}
+if (resto === null) return null;
+resto = corregir(resto.trim());
+return ATENCION_RE.test(resto) ? '' : resto;
+}
 function pararIngeniero() { if (ING) { var r = ING; ING = null; r.parar(); } }
 var ING_ESPERA_MS = 600;
 function oirIngeniero(alOir, puede) {
 if (ING || ING_NEGADO || !RECONOCER || OYENDO || document.hidden || !puede()) return;
 var rec = new RECONOCER(), vivo = true, espera = null;
-rec.lang = 'es-CO'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+rec.lang = 'es-CO'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
 var disparar = function (resto) {
 if (!vivo) return;
 clearTimeout(espera); vivo = false; ING = null; try { rec.abort(); } catch (e) {}
@@ -352,16 +377,16 @@ setTimeout(function () { alOir(resto); }, 60);
 rec.onresult = function (ev) {
 clearTimeout(espera); espera = null;
 for (var i = ev.resultIndex; i < ev.results.length; i++) {
-var m = PALABRA_RE.exec(ev.results[i][0].transcript);
-if (!m) continue;
-var resto = corregir(m[1].trim());
+var resto = null;
+for (var a = 0; a < ev.results[i].length && resto === null; a++) resto = llamado(ev.results[i][a].transcript);
+if (resto === null) continue;
 if (ev.results[i].isFinal) return disparar(resto);
 if (!resto) espera = setTimeout(function () { disparar(''); }, ING_ESPERA_MS);
 return;
 }
 };
 rec.onerror = function (ev) { if (/not-allowed|service-not-allowed|audio-capture/.test(ev.error)) { vivo = false; ING_NEGADO = true; } };
-rec.onend = function () { clearTimeout(espera); if (ING && ING.rec === rec) ING = null; if (vivo) setTimeout(function () { oirIngeniero(alOir, puede); }, 400); };
+rec.onend = function () { clearTimeout(espera); if (ING && ING.rec === rec) ING = null; if (vivo) setTimeout(function () { oirIngeniero(alOir, puede); }, 100); };
 ING = { rec: rec, parar: function () { vivo = false; clearTimeout(espera); try { rec.abort(); } catch (e) {} } };
 try { rec.start(); } catch (e) { ING = null; }
 }
@@ -388,24 +413,49 @@ document.addEventListener('visibilitychange', function () { if (document.hidden)
 document.addEventListener('fa-ingeniero', function () { ING_NEGADO = false; if (ingEncendido()) escucharGlobal(); else pararIngeniero(); });
 document.addEventListener('pointerdown', function () { audioListo(); if (ingEncendido()) setTimeout(prepararMuletillas, 1500); }, { once: true });
 if (!VOZ_CLAVE) api('adminAsesorEstado').then(function (e) { if (e && !VOZ_CLAVE) ponerVozClave(e.vozClave); }).catch(function () {});
-setInterval(function () { if (!ING) escucharGlobal(); }, 4000);
+setInterval(function () { if (!ING) escucharGlobal(); }, 1500);
 setTimeout(escucharGlobal, 800);
+}
+var ULTIMAS_ALT = [];
+var CIERRE_FUERTE = ['muchisimas gracias', 'muchas gracias', 'mil gracias', 'gracias', 'chao', 'chau', 'adios', 'hasta luego', 'hasta manana', 'hasta pronto', 'nos vemos',
+'eso es todo', 'eso era todo', 'eso era', 'era todo', 'nada mas', 'ya no mas', 'no mas', 'listo', 'ya esta', 'terminar conversacion', 'terminar', 'termina', 'terminemos', 'fin de la conversacion', 'cerrar', 'apagate'];
+var CIERRE_SUAVE = ['ok', 'okay', 'vale', 'bueno', 'perfecto', 'super', 'excelente', 'genial', 'muy bien', 'bien', 'dale', 'y', 'por ahora', 'por hoy', 'airton', 'ingeniero', 'que estes bien', 'que este bien', 'feliz dia', 'feliz tarde', 'feliz noche', 'con gusto'];
+function esCierre(texto) {
+var t = String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim(), fuerte = false;
+if (!t || t.split(' ').length > 9) return false;
+var frases = CIERRE_FUERTE.map(function (f) { return [f, true]; }).concat(CIERRE_SUAVE.map(function (f) { return [f, false]; })).sort(function (a, b) { return b[0].length - a[0].length; });
+while (t) {
+var f = frases.filter(function (x) { return t === x[0] || t.indexOf(x[0] + ' ') === 0; })[0];
+if (!f) return false;
+if (f[1]) fuerte = true;
+t = t.slice(f[0].length).trim();
+}
+return fuerte;
 }
 function detenerOido() { if (OYENDO) { try { OYENDO.parar(); } catch (e) {} } }
 function escuchar(enVivo, fin) {
-callar(); detenerOido(); pararIngeniero();
+callar(); detenerOido(); pararIngeniero(); ULTIMAS_ALT = [];
 if (RECONOCER) {
-var rec = new RECONOCER(), final = '', prov = '', t = null, error = '';
-rec.lang = 'es-CO'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+var rec = new RECONOCER(), final = '', prov = '', t = null, error = '', alt = [[], []];
+rec.lang = 'es-CO'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 3;
 OYENDO = { parar: function () { try { rec.stop(); } catch (e) {} }, abortar: function () { try { rec.abort(); } catch (e) {} } };
 rec.onresult = function (ev) {
 prov = '';
-for (var i = ev.resultIndex; i < ev.results.length; i++) { if (ev.results[i].isFinal) final += ev.results[i][0].transcript + ' '; else prov += ev.results[i][0].transcript; }
+for (var i = ev.resultIndex; i < ev.results.length; i++) {
+if (ev.results[i].isFinal) {
+final += ev.results[i][0].transcript + ' ';
+for (var a = 1; a < 3; a++) alt[a - 1].push(ev.results[i][a] ? ev.results[i][a].transcript : ev.results[i][0].transcript);
+} else prov += ev.results[i][0].transcript;
+}
 enVivo(corregir((final + prov).trim()));
 clearTimeout(t); t = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 1400);
 };
 rec.onerror = function (ev) { error = ev.error; };
-rec.onend = function () { clearTimeout(t); OYENDO = null; fin(corregir((final + prov).trim()), /not-allowed|service-not-allowed|audio-capture/.test(error) ? 'micro' : ''); };
+rec.onend = function () {
+clearTimeout(t); OYENDO = null;
+ULTIMAS_ALT = alt.map(function (l) { return corregir((l.join(' ') + ' ' + prov).trim()); }).filter(Boolean);
+fin(corregir((final + prov).trim()), /not-allowed|service-not-allowed|audio-capture/.test(error) ? 'micro' : '');
+};
 try { rec.start(); } catch (e) { OYENDO = null; fin('', ''); }
 return;
 }
@@ -730,9 +780,9 @@ if (voz || hablar2) { audioListo(); prepararMuletillas(); hablar(SALUDO_FRASE, f
 return;
 }
 var espera = filaAirton('<div class="ai-pensando"><span class="ai-puntos"><i></i><i></i><i></i></span><span data-paso>Airton está pensando…</span><button type="button" data-detener>' + ico('detener') + ' Detener</button></div>');
-var id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), vivo = true, ultimo = '', dichas = {}, t0 = Date.now();
+var id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), vivo = true, ultimo = '', t0 = Date.now();
 actual = { detener: function () {
-if (!vivo) return; vivo = false; actual = null;
+if (!vivo) return; vivo = false; actual = null; callarMuletillas();
 espera.remove(); yo.fila.remove();
 caja.value = pregunta; crecer(); fotos = yo.fotos || []; pdfs = yo.pdfs || []; pintarAdjuntos();
 avisoEnChat('Detenido. La pregunta quedó en la caja para corregirla o enviarla de nuevo.');
@@ -742,20 +792,20 @@ Q(espera, '[data-detener]').onclick = function () { actual && actual.detener(); 
 pintarNota();
 estadoConv('piensa', 'Pensando', pregunta);
 if (voz || hablar2) { audioListo(); prepararMuletillas(); }
+var callarMuletillas = voz ? muletillasPensando() : function () {};
 var seguir = function () {
 if (!vivo) return;
 api('adminAirtonPaso', id).then(function (p) {
 if (!vivo || !p || !p.t || p.t === ultimo) return;
 ultimo = p.t; Q(espera, '[data-paso]').textContent = p.t;
 estadoConv('piensa', null, p.t);
-if (voz) muletilla(p.t, dichas);
 }).catch(function () {}).then(function () { if (vivo) setTimeout(seguir, 700); });
 };
 setTimeout(seguir, 700);
-api('adminAsesor', { pregunta: pregunta, idOrden: orden ? orden.id : '', historial: previo, fotos: yo.fotos || [], pdfs: yo.pdfs || [], voz: !!voz, hablar: hablar2, profundo: fondo,
+api('adminAsesor', { pregunta: pregunta, idOrden: orden ? orden.id : '', historial: previo, fotos: yo.fotos || [], pdfs: yo.pdfs || [], voz: !!voz, alternativas: voz ? ULTIMAS_ALT.slice(0, 2) : [], hablar: hablar2, profundo: fondo,
 conversacionId: convId, idPeticion: id, medicionAnterior: medicion }).then(function (r) {
 if (!vivo) return;
-vivo = false; actual = null; medicion = null;
+vivo = false; actual = null; medicion = null; callarMuletillas();
 if (cerrado) return;
 var ultimaFila = filaAirton(); espera.replaceWith(ultimaFila);
 pintarRespuesta(ultimaFila, r, pregunta, true);
@@ -770,7 +820,7 @@ hablar(r.hablado || r.respuesta, function () { pararVigia(); if (luego) luego();
 } else if (luego) luego();
 }).catch(function (e) {
 if (!vivo) return;
-vivo = false; actual = null;
+vivo = false; actual = null; callarMuletillas();
 Q(espera, '.as-msg').innerHTML = '<span class="error">' + esc(e.message) + '</span>';
 if (!voz) { caja.value = pregunta; crecer(); fotos = yo.fotos || []; pdfs = yo.pdfs || []; pintarAdjuntos(); }
 pintarNota();
@@ -851,7 +901,7 @@ callar();
 if (gota) { gota.parar(); gota = null; }
 if (capa) { capa.remove(); capa = null; }
 document.removeEventListener('keydown', escTecla);
-if (habia) setTimeout(escucharGlobal, 900);
+if (habia) setTimeout(escucharGlobal, 150);
 };
 var escTecla = function (e) { if (e.key === 'Escape') terminar(); };
 var interrumpir = function () { if (!conversando) return; pararVigia(); callar(); turno(); };
@@ -863,7 +913,7 @@ if (!conversando || cerrado) return;
 if (err) { aviso('Permita el micrófono para hablar con Airton.', 6000, 'error'); return terminar(); }
 if (!texto && !fotos.length && !pdfs.length) { if (++silencios >= 3) { hablar('No le escuché. Toque Conversar cuando me necesite.'); return terminar(); } return turno(); }
 silencios = 0;
-if (/^(gracias|listo|chao|adi[oó]s)[\s,.!]*(airton)?[.!]?$/i.test(texto) || /\b(terminar|fin de la) conversaci[oó]n\b/i.test(texto)) { hablar('Con gusto. Aquí estoy cuando me necesite.'); return terminar(); }
+if (esCierre(texto)) { estadoConv('habla', 'Airton', FRASE_CIERRE); hablar(FRASE_CIERRE, terminar); return; }
 if (/^\s*recuerd[ae] que\b/i.test(texto)) { hablar('Listo, revise el caso y guárdelo.'); terminar(); return guardarCaso(orden, '', texto.replace(/^\s*recuerd[ae] que\s*/i, '')); }
 enviar(texto, true, turno);
 });
