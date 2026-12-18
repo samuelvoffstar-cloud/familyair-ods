@@ -493,7 +493,7 @@ for (var a = 1; a < 3; a++) alt[a - 1].push(ev.results[i][a] ? ev.results[i][a].
 } else prov += ev.results[i][0].transcript;
 }
 oyo = true; enVivo(corregir((final + prov).trim()));
-clearTimeout(t); t = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 1400);
+clearTimeout(t); t = setTimeout(function () { try { rec.stop(); } catch (e) {} }, prov.trim() ? 1400 : 800);
 };
 t = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 8000);
 rec.onerror = function (ev) { error = ev.error; };
@@ -1145,7 +1145,7 @@ var r = x[0], man = x[1].manuales || [], hab = r.habilidades || [];
 box.innerHTML = '<h2>Lo que sabe Airton</h2><p class="gris as-sabe">Manual de Family Air, quién es quién, tarifas, el historial de cada sede, los casos que resolvieron los técnicos' + (hab.length ? ' y ' + hab.length + ' habilidades' : '') + '.</p>' +
 '<div class="as-links"><a class="btn sec" href="' + esc(r.manualUrl) + '" target="_blank" rel="noopener">' + ico('libro') + ' Manual</a>' + hab.map(function (h) { return '<a class="btn sec" href="' + esc(h.url) + '" target="_blank" rel="noopener">' + ico('idea') + ' ' + esc(h.titulo) + '</a>'; }).join('') + '</div>' +
 '<p class="gris as-nota">Lo que escriba en el manual o en una habilidad cuenta desde los siguientes 10 minutos, o de una vez con Actualizar.</p>' +
-'<div class="acciones"><button class="sec" id="asActualizar">' + ico('actualizar') + ' Actualizar lo que sabe</button><button class="sec" id="asPron">Pronunciación</button></div>' +
+'<div class="acciones"><button class="sec" id="asActualizar">' + ico('actualizar') + ' Actualizar lo que sabe</button><button class="sec" id="asPron">Pronunciación</button><button class="sec" id="asOye">Lo que oye mal</button></div>' +
 '<h3>Manuales de fabricantes (' + man.length + ')</h3>' + (man.length ? '<ul class="as-man">' + man.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') +
 '<p class="gris as-nota">Suba los PDF a la carpeta "Manuales Airton" en FAMILY AIR ODS: se leen solos cada 15 minutos.</p>' +
 '<h3>Casos por aprobar (' + r.pendientes.length + ')</h3>' + (r.pendientes.length ? r.pendientes.map(function (c) {
@@ -1157,6 +1157,7 @@ var b = this; b.disabled = true;
 pantallaCarga(api('adminAirtonActualizarSaber'), 'Lo que sabe Airton', 'Actualizando el manual y los casos…', null).then(function (s) { b.disabled = false; aviso('Airton actualizado: ' + s.caracteres.toLocaleString('es-CO') + ' caracteres y ' + s.manuales + ' manuales.', 4000, 'exito'); }).catch(function (e) { b.disabled = false; falla(e); });
 };
 $('asPron').onclick = pronunciacion;
+$('asOye').onclick = oyeMal;
 $$('.as-caso', box).forEach(function (el) {
 var fila = el.getAttribute('data-fila');
 var decidir = function (si) { api('adminAirtonCasoDecidir', fila, si, Q(el, 'textarea').value).then(function () { aviso(si ? 'Caso agregado al manual de Airton.' : 'Caso descartado.', 3500, 'exito'); saber(); }).catch(falla); };
@@ -1173,6 +1174,16 @@ var m = modal('Cómo pronuncia Airton', '<div class="as-pron"><p class="gris" st
 var lista = function () { return Q(m, '#prLista').value.split('\n').map(function (l) { var x = l.split('='); return [String(x[0] || '').trim(), x.slice(1).join('=').trim()]; }).filter(function (x) { return x[0] && x[1]; }); };
 Q(m, '#prProbar').onclick = function () { audioListo(); var l = lista(); hablar(l.length ? l.map(function (x) { return x[1]; }).join('. ') : 'Escriba una palabra primero.'); };
 Q(m, '#prOk').onclick = function () { api('adminAirtonPronuncia', lista()).then(function (r) { m.remove(); aviso(r.propias.length + ' palabras guardadas.', 3000, 'exito'); }).catch(falla); };
+}).catch(falla);
+}
+function oyeMal() {
+api('adminAirtonOyeMal', null).then(function (p) {
+var m = modal('Lo que Airton oye mal', '<div class="as-pron"><p class="gris" style="margin-top:0">Una corrección por línea: <b>lo que oye = lo correcto</b>. Se aplica a lo que usted dice por voz antes de que Airton piense. En el registro (AIRTON_TIEMPO) queda lo que oyó.</p>' +
+'<textarea id="omLista" rows="10" placeholder="el voz = Elvis">' + esc(p.lista.map(function (x) { return x[0] + ' = ' + x[1]; }).join('\n')) + '</textarea>' +
+(p.personal && p.personal.length ? '<p class="gris as-nota">Personal: ' + p.personal.map(esc).join(' · ') + '</p>' : '') +
+'<div class="acciones der"><button id="omOk">Guardar</button></div></div>', 560);
+var lista = function () { return Q(m, '#omLista').value.split('\n').map(function (l) { var x = l.split('='); return [String(x[0] || '').trim(), x.slice(1).join('=').trim()]; }).filter(function (x) { return x[0] && x[1]; }); };
+Q(m, '#omOk').onclick = function () { var b = this; b.disabled = true; api('adminAirtonOyeMal', lista()).then(function (r) { m.remove(); aviso(r.lista.length + ' correcciones guardadas.', 3000, 'exito'); }).catch(function (e) { b.disabled = false; falla(e); }); };
 }).catch(falla);
 }
 function abrir(d) {
