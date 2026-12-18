@@ -46,7 +46,7 @@ st.textContent =
 'button.pd-ib{margin-left:auto;background:none;border:none;box-shadow:none;padding:4px 6px;border-radius:9px;color:#7a8796}button.pd-ib:hover{background:#eef4fc}button.pd-ib svg{width:17px;height:17px}' +
 '.pd-cards{display:flex;flex-direction:column;gap:12px;min-height:24px;flex:1}' +
 '.pd-t{background:#fff;border:1px solid #e6edf5;border-radius:16px;box-shadow:0 8px 18px -16px rgba(7,42,85,.55);cursor:pointer;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
-'.pd-t:hover{border-color:#b9d3f3}.pd-t.arr{opacity:.35}.pd-fant{position:fixed;z-index:9999;pointer-events:none;transform:rotate(2.5deg);box-shadow:0 18px 36px -12px rgba(7,42,85,.45)}' +
+'.pd-t:hover{border-color:#b9d3f3}.pd-t.arr{opacity:.35}body.pd-arrastrando,body.pd-arrastrando *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}body.pd-arrastrando .pd-tab{scroll-snap-type:none!important}.pd-fant{position:fixed;z-index:9999;pointer-events:none;transform:rotate(2.5deg);box-shadow:0 18px 36px -12px rgba(7,42,85,.45)}' +
 '.pd-hueco{border:2px dashed #9cc3f5;border-radius:16px;background:rgba(10,108,255,.05)}' +
 '.pd-por{height:40px;background-size:cover;background-position:center}.pd-por.img{height:110px}.pd-tc{padding:13px 16px 14px}' +
 '.pd-et{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}.pd-pl{font-style:normal;font-size:12px;font-weight:800;border:1px solid;border-radius:999px;padding:2px 10px;line-height:1.35;display:inline-block}' +
@@ -162,7 +162,10 @@ function pillsTarjeta(t) { return (t.urgente && t.col !== 'HECHO' ? pill('Urgent
 function nombreCreador(t) { return (t.participantes.filter(function (p) { return p.usuario === t.creador; })[0] || {}).nombre || t.creador; }
 function fechaHora(s) { var m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/.exec(s || ''); return m ? fechaCorta(m[1]) + ' · ' + hora12(m[2]) : esc(s); }
 
+var ARRASTRE = null, MOVIENDO = 0, COLA_MOVER = Promise.resolve(), REPINTAR = false;
+window.pdOcupado = function () { return !!ARRASTRE || MOVIENDO > 0; };
 function poner(r) {
+if (ARRASTRE || MOVIENDO) { REPINTAR = true; cuenta(r); return r; }
 P.datos = r; cuenta(r);
 if ($('pdZona')) pintar();
 if (P.abierta && document.querySelector('.pd-modal')) refrescarModal();
@@ -173,6 +176,19 @@ var args = Array.prototype.slice.call(arguments);
 return api.apply(null, args).then(poner).catch(function (e) { aviso(e.message, 0, 'error'); recargar(); throw e; });
 }
 function recargar() { return api('adminPendientes').then(poner).catch(function () {}); }
+function moverServidor(id, col, antesDe, listo) {
+MOVIENDO++;
+COLA_MOVER = COLA_MOVER.then(function () { return api('adminTarjetaMover', id, col, antesDe || ''); }).then(function (r) {
+MOVIENDO--;
+if (!MOVIENDO) { REPINTAR = false; if (ARRASTRE) { P.datos = r; cuenta(r); REPINTAR = true; } else poner(r); }
+if (listo) listo(r);
+}, function (e) {
+MOVIENDO--;
+aviso(e.message + ' No quedó guardado.', 0, 'error');
+if (!MOVIENDO && !ARRASTRE) recargar(); else REPINTAR = true;
+});
+}
+function despuesDeSoltar() { if (REPINTAR && !MOVIENDO && !ARRASTRE) { REPINTAR = false; recargar(); } }
 
 function visibles() {
 var q = plano(P.q || ''), fs = finSemana();
@@ -322,6 +338,7 @@ var g = null;
 el.addEventListener('pointerdown', function (e) {
 if (e.button) return;
 var tactil = e.pointerType !== 'mouse';
+if (!tactil) e.preventDefault(); // con el mouse no se selecciona el texto de la página al arrastrar
 g = { x: e.clientX, y: e.clientY, id: e.pointerId, activo: false, tactil: tactil, t: tactil ? setTimeout(function () { if (g) iniciar(e); }, 320) : null };
 });
 el.addEventListener('pointermove', function (e) {
@@ -342,12 +359,14 @@ if (!era.activo) { if (e.type === 'pointerup') abrir(el.getAttribute('data-id'))
 soltar(era);
 };
 el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+el.addEventListener('lostpointercapture', function (e) { if (g && g.activo) fin({ pointerId: g.id, type: 'pointercancel' }); });
 el.addEventListener('contextmenu', function (e) { if (g && g.tactil) e.preventDefault(); });
 el.addEventListener('touchmove', function (e) { if (g && g.activo) e.preventDefault(); }, { passive: false });
 
 function iniciar(e) {
 var r = el.getBoundingClientRect();
-g.activo = true; g.dx = e.clientX - r.left; g.dy = e.clientY - r.top;
+g.activo = true; g.dx = e.clientX - r.left; g.dy = e.clientY - r.top; ARRASTRE = g;
+document.body.classList.add('pd-arrastrando');
 try { el.setPointerCapture(g.id); } catch (x) {}
 g.fant = el.cloneNode(true); g.fant.classList.add('pd-fant'); g.fant.style.width = r.width + 'px'; g.fant.style.left = r.left + 'px'; g.fant.style.top = r.top + 'px';
 document.body.appendChild(g.fant);
@@ -371,24 +390,31 @@ var tab = $('pdTab'), rt = tab.getBoundingClientRect();
 if (e.clientX > rt.right - 40) tab.scrollLeft += 18; else if (e.clientX < rt.left + 40) tab.scrollLeft -= 18;
 }
 function soltar(era) {
+ARRASTRE = null; document.body.classList.remove('pd-arrastrando');
+if (era.fant) era.fant.remove(); $$('.pd-fant').forEach(function (x) { x.remove(); });
+if (!era.hueco || !document.body.contains(era.hueco) || !document.body.contains(el)) {
+$$('.pd-col.sobre').forEach(function (c) { c.classList.remove('sobre'); });
+if (era.hueco) era.hueco.remove();
+if ($('pdZona')) pintar(); despuesDeSoltar(); return;
+}
 var col = era.hueco.closest('.pd-col'), id = el.getAttribute('data-id');
 var sig = era.hueco.nextElementSibling;
 while (sig && !sig.classList.contains('pd-t')) sig = sig.nextElementSibling;
-era.fant.remove(); $$('.pd-col.sobre').forEach(function (c) { c.classList.remove('sobre'); });
+$$('.pd-col.sobre').forEach(function (c) { c.classList.remove('sobre'); });
 era.hueco.parentNode.insertBefore(el, era.hueco); era.hueco.remove(); el.classList.remove('arr'); el.style.display = '';
-if (!col) return;
+if (!col) { despuesDeSoltar(); return; }
 var destino = col.getAttribute('data-col'), t = tarjeta(id);
 if (t && t.col === destino && (!sig || sig.getAttribute('data-id') !== id)) {
 var hermanos = $$('.pd-t', col).map(function (x) { return x.getAttribute('data-id'); });
 var antes = visibles().filter(function (x) { return x.col === destino; }).sort(function (a, b) { return a.orden - b.orden; }).map(function (x) { return x.id; });
-if (hermanos.join() === antes.join()) return;
+if (hermanos.join() === antes.join()) { despuesDeSoltar(); return; }
 }
 if (t) { t.col = destino; if (destino === 'HECHO') vibrar(12); }
 pintarCabeceras();
-api('adminTarjetaMover', id, destino, sig ? sig.getAttribute('data-id') : '').then(function (r) {
-poner(r);
+$$('.pd-t', col).forEach(function (x, k) { var y = tarjeta(x.getAttribute('data-id')); if (y) y.orden = k; });
+moverServidor(id, destino, sig ? sig.getAttribute('data-id') : '', function (r) {
 if (r.repetida) aviso('Se repite: volvió a Por hacer para el ' + fechaTxt(r.repetida).toLowerCase() + '.', 0, 'exito');
-}).catch(function (e) { aviso(e.message + ' No quedó guardado.', 0, 'error'); recargar(); });
+});
 }
 }
 function pintarCabeceras() { $$('.pd-col').forEach(function (c) { c.querySelector('.n').textContent = $$('.pd-t', c).length; }); }
@@ -879,8 +905,8 @@ var m = modal('Mover', '<div class="pd-side">' + COLS.map(function (c) { return 
 var mover = function (col, arriba) {
 m.remove();
 var primera = arriba ? visibles().filter(function (x) { return x.col === col && x.id !== t.id; }).sort(function (a, b) { return a.orden - b.orden; })[0] : null;
-t.col = col; if ($('pdZona')) pintar();
-api('adminTarjetaMover', t.id, col, primera ? primera.id : '').then(function (r) { poner(r); if (r.repetida) aviso('Se repite: volvió a Por hacer para el ' + fechaTxt(r.repetida).toLowerCase() + '.', 0, 'exito'); else aviso('Movida a ' + nomCol(col) + '.', 0, 'exito'); }).catch(function (e) { aviso(e.message, 0, 'error'); recargar(); });
+t.col = col; t.orden = arriba ? -1 : 1e9; if ($('pdZona')) pintar();
+moverServidor(t.id, col, primera ? primera.id : '', function (r) { if (r.repetida) aviso('Se repite: volvió a Por hacer para el ' + fechaTxt(r.repetida).toLowerCase() + '.', 0, 'exito'); else aviso('Movida a ' + nomCol(col) + '.', 0, 'exito'); });
 };
 $$('[data-c]', m).forEach(function (b) { b.onclick = function () { mover(b.getAttribute('data-c'), false); }; });
 $$('[data-p]', m).forEach(function (b) { b.onclick = function () { mover(t.col, b.getAttribute('data-p') === 'arriba'); }; });
