@@ -419,7 +419,9 @@ setTimeout(escucharGlobal, 800);
 var ULTIMAS_ALT = [];
 var CIERRE_FUERTE = ['muchisimas gracias', 'muchas gracias', 'mil gracias', 'gracias', 'chao', 'chau', 'adios', 'hasta luego', 'hasta manana', 'hasta pronto', 'nos vemos',
 'eso es todo', 'eso era todo', 'eso era', 'era todo', 'nada mas', 'ya no mas', 'no mas', 'listo', 'ya esta', 'terminar conversacion', 'terminar', 'termina', 'terminemos', 'fin de la conversacion', 'cerrar', 'apagate'];
-var CIERRE_SUAVE = ['ok', 'okay', 'vale', 'bueno', 'perfecto', 'super', 'excelente', 'genial', 'muy bien', 'bien', 'dale', 'y', 'por ahora', 'por hoy', 'airton', 'ingeniero', 'que estes bien', 'que este bien', 'feliz dia', 'feliz tarde', 'feliz noche', 'con gusto'];
+var CIERRE_SUAVE = ['ok', 'okay', 'vale', 'bueno', 'perfecto', 'super', 'excelente', 'genial', 'muy bien', 'bien', 'dale', 'y', 'por ahora', 'por hoy', 'airton', 'ingeniero', 'que estes bien', 'que este bien', 'feliz dia', 'feliz tarde', 'feliz noche', 'con gusto',
+'que', 'si', 'ya', 'pues', 'entonces', 'hermano', 'hombre', 'parce', 'mucho', 'muchas', 'de verdad', 'en serio', 'a usted', 'a ti', 'tambien', 'igual', 'todo bien',
+'buenas noches', 'buenas tardes', 'buenos dias', 'buen dia', 'eso', 'oye', 'hola', 'ah', 'eh', 'mm', 'aja', 'claro', 'de una', 'okey', 'okei'];
 function esCierre(texto) {
 var t = String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim(), fuerte = false;
 if (!t || t.split(' ').length > 9) return false;
