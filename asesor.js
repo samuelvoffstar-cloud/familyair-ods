@@ -449,12 +449,15 @@ limpiarFrasesViejas(pref);
 var faltan = todasFrases().filter(function (f) { return !MUL[f]; });
 (function siguiente() {
 if (CONV_ACTIVA) return setTimeout(siguiente, 15000);
-var par = faltan.splice(0, 2);
-if (!par.length) { MUL_PIDIENDO = false; MUL_LISTO = true; return; }
-api('adminAsesorVoz', par).then(function (r) {
-if (!r.principal) { MUL_PIDIENDO = false; MUL_REINTENTO = Date.now() + 120000; return; }
-par.forEach(function (f, i) { if (r.audios[i]) { MUL[f] = r.audios[i]; guardarFrase(pref, f, r.audios[i]); } });
-setTimeout(siguiente, 15000);
+if (!faltan.length) { MUL_PIDIENDO = false; MUL_LISTO = true; return; }
+var lote = faltan.slice(0, 6);
+api('adminAirtonFrases', lote, true).then(function (r) {
+Object.keys(r.audios || {}).forEach(function (f) { if (r.principal || !r.grabadas) { MUL[f] = r.audios[f]; guardarFrase(pref, f, r.audios[f]); } });
+faltan = faltan.filter(function (f) { return !MUL[f]; });
+if (r.error || (r.grabadas && !r.principal)) {
+MUL_PIDIENDO = false; MUL_REINTENTO = Date.now() + (/cupo/.test(r.error || '') ? 600000 : 120000); return;
+}
+setTimeout(siguiente, r.grabadas ? 15000 : 300);
 }).catch(function (e) {
 MUL_PIDIENDO = false; MUL_REINTENTO = Date.now() + (/cupo/.test(e && e.message) ? 600000 : 120000);
 });
