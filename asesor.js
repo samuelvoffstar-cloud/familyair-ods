@@ -284,9 +284,11 @@ lista = (Array.isArray(lista) ? lista : [lista]).filter(Boolean);
 if (!CTX || !lista.length) { if (mal) mal(); return; }
 Promise.all(lista.map(decodificar)).then(function (audios) {
 audios = audios.map(apretar);
+var sonar = function (intento) {
 sonidoListo(function () {
 if (turno != null && (turno !== TURNO_VOZ || FUENTES.length || (mul && mul.cortada))) { if (mal) mal(); return; }
-var t = CTX.currentTime + 0.05, ultimo = null;
+if (!CTX) { if (mal) mal(); return; }
+var t = CTX.currentTime + 0.05, ultimo = null, c0 = CTX.currentTime, ctx0 = CTX, terminado = false;
 audios.forEach(function (a, k) {
 var src = CTX.createBufferSource(), g = CTX.createGain(), comp = CTX.createDynamicsCompressor(), b = bordes(a);
 src.buffer = a; g.gain.value = VOLUMEN; src.connect(g); g.connect(comp); comp.connect(analizador()); src._g = g;
@@ -295,9 +297,30 @@ FUENTES.push(src); ultimo = src;
 });
 if (mul) mul.fin = t; // v80: cuándo termina la frase de espera
 if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; }
-if (ultimo) ultimo.onended = function () { FUENTES = []; if (bien) bien(); };
+if (ultimo) ultimo.onended = function () { terminado = true; FUENTES = []; if (bien) bien(); };
+if (ultimo) setTimeout(function () {
+if (terminado || CTX !== ctx0 || FUENTES.indexOf(ultimo) < 0 || CTX.currentTime - c0 > 0.25) return;
+var estado = String(CTX.state);
+FUENTES.forEach(function (f) { try { f.onended = null; f.stop(); } catch (e) {} });
+FUENTES = [];
+if (!intento) { avisarSonido('sonido trabado (' + estado + ') · se rehízo'); rehacerSonido(); return sonar(1); }
+avisarSonido('sonido trabado (' + estado + ') · siguió sin voz');
+if (bien) bien();
+}, 1500);
 });
+};
+sonar(0);
 }).catch(function () { if (mal) mal(); });
+}
+function rehacerSonido() {
+var viejo = CTX; CTX = null; ANALIZA = null; ANA_CTX = null;
+try { if (viejo && viejo.close) viejo.close(); } catch (e) {}
+audioListo();
+}
+var SONIDO_AVISOS = {};
+function avisarSonido(txt) {
+var k = txt.replace(/\(.*?\)/, ''); if (SONIDO_AVISOS[k]) return; SONIDO_AVISOS[k] = true;
+try { api('adminAirtonOido', { error: 'voz', equipo: equipoIng(), como: comoIng(), gesto: true, nota: txt }).catch(function () {}); } catch (e) {}
 }
 var MIC_IOS_MS = 1000; // v87: 1 s, para que el saludo salga después del sonido del iPhone al cerrar el dictado
 function sonidoListo(luego) {
@@ -694,7 +717,18 @@ falla(e); fin('', '');
 });
 };
 OYENDO = { parar: function () { cerrar(true); }, abortar: function () { cerrar(false); } };
+var muestrasVistas = 0;
+setTimeout(function () {
+if (listo || muestrasVistas) return;
+listo = true; OYENDO = null;
+try { proc.disconnect(); src.disconnect(); } catch (e) {}
+flujo.getTracks().forEach(function (x) { x.stop(); }); ULTIMO_CORTE = Date.now();
+if (sinDictado && RECONOCER) { sttFallo('grabación sin audio (' + (CTX && CTX.state) + ')'); return escuchar(enVivo, fin, intento); }
+fin('', 'micro');
+}, 2500);
+setTimeout(function () { if (!listo) cerrar(true); }, 60000);
 proc.onaudioprocess = function (ev) {
+muestrasVistas++;
 var d = ev.inputBuffer.getChannelData(0), seg = d.length / CTX.sampleRate, suma = 0, n = Math.floor(d.length / paso), out = new Int16Array(n);
 for (var i = 0; i < d.length; i++) suma += d[i] * d[i];
 for (var j = 0; j < n; j++) { var v = d[Math.floor(j * paso)]; out[j] = Math.max(-1, Math.min(1, v)) * 0x7fff; }
