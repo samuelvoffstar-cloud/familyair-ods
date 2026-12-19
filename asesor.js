@@ -494,6 +494,19 @@ var DICTADO = [[/\berre\s*cuatro\s*diez\s*a\b|\br\s*-?\s*410\s*a?\b/gi, 'R-410A'
 function corregir(t) { DICTADO.forEach(function (d) { t = t.replace(d[0], d[1]); }); return t; }
 var OYENDO = null;
 var ING = null, ING_NEGADO = false;
+var ING_GESTO = false, ING_NEG_TOQUE = 0, ING_PAUSA = 0, ING_AVISADO = false, ING_TOQUE = 0;
+function equipoIng() {
+var u = navigator.userAgent || '';
+var so = /iPhone|iPad|iPod/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'otro';
+var nav = /CriOS|Chrome/.test(u) ? 'Chrome' : /FxiOS|Firefox/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : 'otro';
+return so + ' · ' + nav;
+}
+function comoIng() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 'app instalada' : 'navegador'; } catch (e) { return ''; } }
+function avisarOido(error, gesto, nota) {
+if (ING_AVISADO) return;
+ING_AVISADO = true;
+try { api('adminAirtonOido', { error: error, equipo: equipoIng(), como: comoIng(), gesto: !!gesto, nota: nota || '' }).catch(function () {}); } catch (e) {}
+}
 var NOMBRE_AIRTON = '(?:airton|ayrton|airtón|aírton|hairton|aitor|air ton|ayr ton|hilton|elton|arton|airto)';
 var SALUDO_ANTES = '(?:oye|oiga|hola|ey|hey|buenas|buenos d[ií]as|buen d[ií]a|buenas tardes|buenas noches|qu[eé] m[aá]s|qu[eé] hubo|quiubo)';
 var PALABRA_RE = new RegExp('^\\s*(?:' + SALUDO_ANTES + '[\\s,.!¡]+)?(?:ingeniero(?:[\\s,.]+' + NOMBRE_AIRTON + ')?|' + NOMBRE_AIRTON + ')(?![a-záéíóúñ])[\\s,.:;!¡¿?]*([\\s\\S]*)$', 'i');
@@ -518,8 +531,8 @@ return ATENCION_RE.test(resto) ? '' : resto;
 function pararIngeniero() { if (ING) { var r = ING; ING = null; ULTIMO_CORTE = Date.now(); r.parar(); } }
 var ING_ESPERA_MS = 600;
 function oirIngeniero(alOir, puede) {
-if (ING || ING_NEGADO || !RECONOCER || OYENDO || document.hidden || !puede()) return;
-var rec = new RECONOCER(), vivo = true, espera = null;
+if (ING || ING_NEGADO || ING_GESTO || Date.now() < ING_PAUSA || !RECONOCER || OYENDO || document.hidden || !puede()) return;
+var rec = new RECONOCER(), vivo = true, espera = null, conToque = Date.now() - ING_TOQUE < 1000;
 rec.lang = 'es-CO'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
 var disparar = function (resto) {
 if (!vivo) return;
@@ -537,10 +550,18 @@ if (!resto) espera = setTimeout(function () { disparar(''); }, ING_ESPERA_MS);
 return;
 }
 };
-rec.onerror = function (ev) { if (/not-allowed|service-not-allowed|audio-capture/.test(ev.error)) { vivo = false; ING_NEGADO = true; } };
+rec.onerror = function (ev) {
+var err = String(ev.error || '');
+if (/not-allowed|service-not-allowed/.test(err)) {
+vivo = false;
+if (conToque) { if (++ING_NEG_TOQUE >= 3) ING_NEGADO = true; } else ING_GESTO = true;
+avisarOido(err, conToque);
+} else if (err === 'audio-capture') { vivo = false; ING_PAUSA = Date.now() + 3000; avisarOido(err, conToque); }
+};
+rec.onstart = function () { ING_NEG_TOQUE = 0; };
 rec.onend = function () { clearTimeout(espera); if (ING && ING.rec === rec) ING = null; if (vivo) setTimeout(function () { oirIngeniero(alOir, puede); }, 100); };
 ING = { rec: rec, parar: function () { vivo = false; clearTimeout(espera); try { rec.abort(); } catch (e) {} } };
-try { rec.start(); } catch (e) { ING = null; }
+try { rec.start(); } catch (e) { ING = null; if (!conToque) ING_GESTO = true; avisarOido('start: ' + (e && e.name || 'error'), conToque, e && e.message); }
 }
 var INST = { seccion: null, fondo: null }, OIDO_INI = false;
 function ingEncendido() { try { return !!SES && localStorage.getItem('fa_airton_ingeniero_' + SES.usuario) === '1'; } catch (e) { return false; } }
@@ -562,7 +583,14 @@ function oido() {
 if (OIDO_INI || !RECONOCER) return;
 OIDO_INI = true;
 document.addEventListener('visibilitychange', function () { if (document.hidden) pararIngeniero(); else setTimeout(escucharGlobal, 300); });
-document.addEventListener('fa-ingeniero', function () { ING_NEGADO = false; if (ingEncendido()) escucharGlobal(); else pararIngeniero(); });
+document.addEventListener('fa-ingeniero', function () { ING_NEGADO = false; ING_GESTO = false; ING_NEG_TOQUE = 0; ING_TOQUE = Date.now(); if (ingEncendido()) escucharGlobal(); else pararIngeniero(); });
+document.addEventListener('pointerdown', function (e) {
+if (!ingEncendido() || ING || ING_NEGADO) return;
+var ctl = e && e.target && e.target.closest ? e.target.closest('button,[role=switch],label') : null;
+if (ctl && ctl.closest('[class^="ai-"],[class*=" ai-"]')) return;
+ING_TOQUE = Date.now(); ING_GESTO = false; ING_PAUSA = 0;
+escucharGlobal();
+}, true);
 document.addEventListener('pointerdown', function () { audioListo(); if (ingEncendido()) setTimeout(prepararMuletillas, 1500); }, { once: true });
 if (!VOZ_CLAVE) api('adminAsesorEstado').then(function (e) { if (e && !VOZ_CLAVE) ponerVozClave(e.vozClave); }).catch(function () {});
 setInterval(function () { if (!ING) escucharGlobal(); }, 1500);
