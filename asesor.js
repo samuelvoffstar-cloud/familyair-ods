@@ -293,11 +293,14 @@ src.buffer = a; g.gain.value = VOLUMEN; src.connect(g); g.connect(comp); comp.co
 src.start(t, b.ini, b.dur); t += b.dur + (k < audios.length - 1 ? 0.18 : 0);
 FUENTES.push(src); ultimo = src;
 });
+if (mul) mul.fin = t; // v80: cuándo termina la frase de espera
 if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; }
 if (ultimo) ultimo.onended = function () { FUENTES = []; if (bien) bien(); };
 }).catch(function () { if (mal) mal(); });
 }
 function apagarMuletilla(luego) {
+var m = MUL_SONANDO, queda = m && m.fin && CTX && FUENTES.length ? m.fin - CTX.currentTime : -1;
+if (queda > 0 && queda < 0.8) { m.cortada = true; MUL_SONANDO = null; setTimeout(function () { FUENTES = []; luego(); }, Math.round(queda * 1000) + 40); return; }
 if (MUL_SONANDO) MUL_SONANDO.cortada = true; // si aún está cargando, ya no suena
 MUL_SONANDO = null;
 var ahora = CTX ? CTX.currentTime : 0;
@@ -471,7 +474,7 @@ var guarda = setTimeout(function () { if (!FUENTES.length) { callar(); seguir();
 hablar(frase, function () { clearTimeout(guarda); seguir(); });
 }
 function muletillasPensando() {
-var timers = [[1500, 'espera1'], [6000, 'espera2']].map(function (x) {
+var timers = [[2000, 'espera1'], [9000, 'espera2']].map(function (x) {
 return setTimeout(function () {
 if (!MUL || FUENTES.length) return;
 var f = (x[1] === 'espera2' && fraseTema()) || elegirFrase(x[1], true), yo = {};
@@ -961,6 +964,7 @@ setTimeout(function () { if (luego) luego(); }, 2500);
 var seguir = function () {
 if (!vivo) return;
 api('adminAirtonPaso', id).then(function (p) {
+if (vivo && p && p.r) callarMuletillas(); // v80: respuesta rápida, sin frase de espera
 if (!vivo || !p || !p.t || p.t === ultimo) return;
 ultimo = p.t; PASO_ACTUAL = p.t; Q(espera, '[data-paso]').textContent = p.t;
 estadoConv('piensa', null, p.t);
