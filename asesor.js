@@ -484,7 +484,7 @@ var listo = function () { if (MUL_SONANDO !== yo) return; MUL_SONANDO = null; if
 tocar(MUL[f], listo, listo, TURNO_VOZ, yo);
 }, x[0]);
 });
-return function () { timers.forEach(clearTimeout); };
+return function (solo) { timers.forEach(function (t, i) { if (!solo || (solo === 'espera2' && i === 1)) clearTimeout(t); }); };
 }
 
 var DICTADO = [[/\berre\s*cuatro\s*diez\s*a\b|\br\s*-?\s*410\s*a?\b/gi, 'R-410A'], [/\berre\s*treinta\s*y\s*dos\b|\br\s*-?\s*32\b/gi, 'R-32'], [/\berre\s*veintid[oó]s\b|\br\s*-?\s*22\b/gi, 'R-22'],
@@ -964,7 +964,7 @@ setTimeout(function () { if (luego) luego(); }, 2500);
 var seguir = function () {
 if (!vivo) return;
 api('adminAirtonPaso', id).then(function (p) {
-if (vivo && p && p.r) callarMuletillas(); // v80: respuesta rápida, sin frase de espera
+if (vivo && p && p.r) callarMuletillas(p.r === 2 ? 'espera2' : undefined); // v80: rápida corta sin frase de espera; v82: rápida larga conserva la corta
 if (!vivo || !p || !p.t || p.t === ultimo) return;
 ultimo = p.t; PASO_ACTUAL = p.t; Q(espera, '[data-paso]').textContent = p.t;
 estadoConv('piensa', null, p.t);
