@@ -255,11 +255,14 @@ if (x >= y) return { ini: 0, dur: a.duration };
 var ini = Math.max(0, x / a.sampleRate - 0.04), fin = Math.min(a.duration, y / a.sampleRate + 0.06);
 return { ini: ini, dur: fin - ini };
 }
-var PAUSA_DESDE = 0.3, PAUSA_MAX = 0.25;
+var PAUSA_DESDE = 0.2, PAUSA_MAX = 0.15;
 function apretar(a) {
 try {
 var sr = a.sampleRate, d = a.getChannelData(0), n = d.length, fr = Math.max(1, Math.round(sr * 0.01)), nf = Math.floor(n / fr), sil = new Uint8Array(nf), f, i;
-for (f = 0; f < nf; f++) { var s2 = 0; for (i = f * fr; i < (f + 1) * fr; i++) s2 += d[i] * d[i]; sil[f] = Math.sqrt(s2 / fr) < 0.01 ? 1 : 0; }
+var rms = new Float32Array(nf);
+for (f = 0; f < nf; f++) { var s2 = 0; for (i = f * fr; i < (f + 1) * fr; i++) s2 += d[i] * d[i]; rms[f] = Math.sqrt(s2 / fr); }
+var ord = Array.prototype.slice.call(rms).sort(function (x, y) { return x - y; }), alto = ord[Math.floor(nf * 0.9)] || 0, umbral = Math.min(0.03, Math.max(0.01, alto * 0.08));
+for (f = 0; f < nf; f++) sil[f] = rms[f] < umbral ? 1 : 0;
 var cortes = [], f0 = -1, deja = Math.round(PAUSA_MAX / 2 * sr);
 for (f = 0; f <= nf; f++) {
 if (f < nf && sil[f]) { if (f0 < 0) f0 = f; continue; }
@@ -346,14 +349,14 @@ resto.then(function (r) { sonar(r.audios); }).catch(function (e) { sinVoz(acabar
 pedir();
 }
 var FRASES = {
-saludo: [['¿Qué más, {nombre}? Cuénteme.'], ['Hágale pues, aquí estoy.'], ['Dígame, {nombre}, lo escucho.'], ['Buenas, ¿qué hacemos?'], ['Aquí estoy, ¿qué necesita?'],
-['¿Qué hubo, {nombre}? ¿En qué le ayudo?'], ['Listo, cuénteme.'], ['Buenos días, {nombre}. ¿Qué revisamos?', 'm'], ['Buenas tardes, {nombre}. Dígame.', 't'], ['Buenas noches, {nombre}. ¿Qué se le ofrece?', 'n']],
-espera1: [['Listo, ya le busco eso.'], ['Deme un segundito.'], ['A ver…'], ['Déjeme mirar.'], ['Ya miro.'], ['De una, ya lo busco.'], ['Hágale, ya reviso.'], ['Un momentico.'],
-['Ya le digo.'], ['Espéreme y miro.'], ['Bueno, déjeme ver.'], ['Ya mismo lo reviso.']],
-espera2: [['Ya casi lo tengo.'], ['Un momentico más.'], ['Ya voy terminando.'], ['Ya casi, ya casi.'], ['Estoy terminando de revisar.'], ['Aguánteme un segundo más.'], ['Ya le tengo eso.'], ['Ya mismo le cuento.']],
-tema: [['Estoy mirando la cartera.', '', 'cartera'], ['Estoy revisando la orden.', '', 'orden'], ['Estoy mirando la agenda.', '', 'agenda'], ['Estoy viendo cómo van los técnicos.', '', 'tecnicos']],
-cierre: [['Listo, {nombre}. Aquí estoy cuando me necesite.'], ['Con gusto, a la orden.'], ['Hágale pues, que le vaya bien.'], ['Bueno, me llama si necesita algo.'], ['Con todo el gusto, {nombre}.'],
-['Listo, cualquier cosa me dice.'], ['De nada, aquí estoy.'], ['Que tenga buen día, {nombre}.', 'm'], ['Que tenga buena tarde, {nombre}.', 't'], ['Que tenga buena noche, {nombre}.', 'n']]
+saludo: [['Buenas, {nombre}. ¿En qué le ayudo?'], ['Aquí estoy, {nombre}. Cuénteme.'], ['Dígame, {nombre}, lo escucho.'], ['Con gusto, ¿qué revisamos?'], ['Hola, {nombre}. ¿Qué necesita?'],
+['Aquí estoy. ¿En qué le puedo colaborar?'], ['Cuénteme, ¿qué tenemos pendiente?'], ['Buenos días, {nombre}. ¿Por dónde empezamos?', 'm'], ['Buenas tardes, {nombre}. ¿En qué le ayudo?', 't'], ['Buenas noches, {nombre}. ¿Qué necesita?', 'n']],
+espera1: [['Claro, ya lo reviso.'], ['Con gusto, déjeme consultarlo.'], ['Un momento, por favor.'], ['Permítame un segundo.'], ['Ya lo consulto.'], ['Listo, lo reviso de inmediato.'], ['Déjeme verificar.'], ['Enseguida le digo.'],
+['Ya mismo lo miro.'], ['Perfecto, lo consulto.'], ['Un segundo, ya lo busco.'], ['Voy a revisarlo.']],
+espera2: [['Ya casi lo tengo.'], ['Un momento más, por favor.'], ['Estoy terminando de revisar.'], ['Ya le confirmo.'], ['Estoy organizando la información.'], ['Ya estoy terminando.'], ['Me falta poco.'], ['Enseguida le cuento.']],
+tema: [['Estoy revisando la cartera.', '', 'cartera'], ['Estoy revisando la orden.', '', 'orden'], ['Estoy consultando la agenda.', '', 'agenda'], ['Estoy revisando cómo van los técnicos.', '', 'tecnicos']],
+cierre: [['Con gusto, {nombre}. Quedo atento.'], ['Listo, cualquier cosa me avisa.'], ['A la orden, {nombre}.'], ['Con mucho gusto.'], ['Perfecto, aquí estoy si necesita algo más.'],
+['Quedo pendiente, {nombre}.'], ['Con gusto. Que le vaya muy bien.'], ['Que tenga buen día, {nombre}.', 'm'], ['Que tenga buena tarde, {nombre}.', 't'], ['Que tenga buena noche, {nombre}.', 'n']]
 };
 var ORDEN_GRABAR = ['saludo', 'cierre', 'espera1', 'espera2', 'tema'];
 function primerNombre() { return String((SES && SES.nombre) || '').trim().split(/\s+/)[0] || ''; }
@@ -437,7 +440,7 @@ var MUL_LISTO = false, MUL_REINTENTO = 0, MUL_SONANDO = null;
 function ponerVozClave(k) { if (!k || k === 'charonestilo' || k === VOZ_CLAVE) return; VOZ_CLAVE = k; MUL = null; MUL_LISTO = false; prepararMuletillas(); }
 function prepararMuletillas() {
 if (MUL_LISTO || MUL_PIDIENDO || !CTX || !VOZ_CLAVE || Date.now() < MUL_REINTENTO) return;
-var pref = 'v7_' + VOZ_CLAVE + '_' + ((SES && SES.usuario) || '') + '|';
+var pref = 'v8_' + VOZ_CLAVE + '_' + ((SES && SES.usuario) || '') + '|';
 MUL_PIDIENDO = true;
 cargarFrases(pref).then(function (m) {
 MUL = MUL || {};
