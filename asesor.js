@@ -191,7 +191,7 @@ var GRABAR = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia &&
 var PUEDE_OIR = !!(RECONOCER || GRABAR);
 var CTX = null, FUENTES = [], TURNO_VOZ = 0, VOLUMEN = 2.4, AL_SONAR = null, ANALIZA = null, ANA_CTX = null;
 function audioListo() {
-try { if (!CTX) { var C = window.AudioContext || window.webkitAudioContext; if (C) CTX = new C(); } if (CTX && CTX.state === 'suspended') CTX.resume(); } catch (e) { CTX = null; }
+try { if (!CTX) { var C = window.AudioContext || window.webkitAudioContext; if (C) CTX = new C(); } if (CTX && CTX.state !== 'running' && CTX.state !== 'closed') CTX.resume(); } catch (e) { CTX = null; }
 }
 function callar() {
 TURNO_VOZ++; MUL_SONANDO = null;
@@ -284,8 +284,8 @@ lista = (Array.isArray(lista) ? lista : [lista]).filter(Boolean);
 if (!CTX || !lista.length) { if (mal) mal(); return; }
 Promise.all(lista.map(decodificar)).then(function (audios) {
 audios = audios.map(apretar);
+sonidoListo(function () {
 if (turno != null && (turno !== TURNO_VOZ || FUENTES.length || (mul && mul.cortada))) { if (mal) mal(); return; }
-if (CTX.state === 'suspended') CTX.resume();
 var t = CTX.currentTime + 0.05, ultimo = null;
 audios.forEach(function (a, k) {
 var src = CTX.createBufferSource(), g = CTX.createGain(), comp = CTX.createDynamicsCompressor(), b = bordes(a);
@@ -296,7 +296,17 @@ FUENTES.push(src); ultimo = src;
 if (mul) mul.fin = t; // v80: cuándo termina la frase de espera
 if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; }
 if (ultimo) ultimo.onended = function () { FUENTES = []; if (bien) bien(); };
+});
 }).catch(function () { if (mal) mal(); });
+}
+var MIC_IOS_MS = 1000; // v87: 1 s, para que el saludo salga después del sonido del iPhone al cerrar el dictado
+function sonidoListo(luego) {
+var hecho = false, ir = function () { if (!hecho) { hecho = true; luego(); } };
+var falta = ES_IOS ? MIC_IOS_MS - (Date.now() - ULTIMO_CORTE) : 0;
+setTimeout(function () {
+if (!CTX || CTX.state === 'running') return ir();
+try { var pr = CTX.resume(); if (pr && pr.then) { pr.then(ir, ir); setTimeout(ir, 600); } else ir(); } catch (e) { ir(); }
+}, Math.max(0, falta));
 }
 function apagarMuletilla(luego) {
 var m = MUL_SONANDO, queda = m && m.fin && CTX && FUENTES.length ? m.fin - CTX.currentTime : -1;
@@ -624,14 +634,21 @@ return fuerte;
 }
 function detenerOido() { if (OYENDO) { try { OYENDO.parar(); } catch (e) {} } }
 var ULTIMO_CORTE = 0; // cuándo se apagó el último reconocedor (Chrome deja uno a la vez)
+var STT_MAL = false, STT_AVISADO = false;
+function sttFallo(msg) {
+STT_MAL = true;
+if (STT_AVISADO) return; STT_AVISADO = true;
+try { api('adminAirtonOido', { error: 'stt: ' + String(msg || 'error').slice(0, 160), equipo: equipoIng(), como: comoIng(), gesto: true, nota: 'conversación en iPhone: vuelve al dictado' }).catch(function () {}); } catch (e) {}
+}
 function escuchar(enVivo, fin, intento) {
 callar(); detenerOido();
 if (ING) { pararIngeniero(); ULTIMO_CORTE = Date.now(); }
 ULTIMAS_ALT = [];
 var falta = 300 - (Date.now() - ULTIMO_CORTE);
-if (RECONOCER && falta > 0) { OYENDO = { parar: function () { if (OYENDO === yo0) { OYENDO = null; fin('', ''); } }, abortar: function () { if (OYENDO === yo0) OYENDO = null; } }; var yo0 = OYENDO;
+var sinDictado = ES_IOS && CONV_ACTIVA && GRABAR && !STT_MAL;
+if ((RECONOCER || GRABAR) && falta > 0) { OYENDO = { parar: function () { if (OYENDO === yo0) { OYENDO = null; fin('', ''); } }, abortar: function () { if (OYENDO === yo0) OYENDO = null; } }; var yo0 = OYENDO;
 return setTimeout(function () { if (OYENDO === yo0) { OYENDO = null; escuchar(enVivo, fin, intento); } }, falta); }
-if (RECONOCER) {
+if (RECONOCER && !sinDictado) {
 var rec = new RECONOCER(), final = '', prov = '', t = null, error = '', alt = [[], []], ini = Date.now(), oyo = false;
 rec.lang = 'es-CO'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 3;
 OYENDO = { parar: function () { try { rec.stop(); } catch (e) {} }, abortar: function () { try { rec.abort(); } catch (e) {} } };
@@ -664,14 +681,17 @@ var src = CTX.createMediaStreamSource(flujo), proc = CTX.createScriptProcessor(4
 var cerrar = function (enviar) {
 if (listo) return; listo = true; OYENDO = null;
 try { proc.disconnect(); src.disconnect(); } catch (e) {}
-flujo.getTracks().forEach(function (x) { x.stop(); });
+flujo.getTracks().forEach(function (x) { x.stop(); }); ULTIMO_CORTE = Date.now();
 if (!enviar || !habla) return fin('', '');
 var n = muestras.reduce(function (a, b) { return a + b.length; }, 0), pcm = new Int16Array(n), k = 0;
 muestras.forEach(function (m) { pcm.set(m, k); k += m.length; });
 var bytes = new Uint8Array(pcm.buffer), bin = '';
 for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
 enVivo('Pasando la voz a texto…');
-api('adminAirtonTranscribir', btoa(bin)).then(function (r) { fin(corregir(String(r.texto || '').trim()), ''); }).catch(function (e) { falla(e); fin('', ''); });
+api('adminAirtonTranscribir', btoa(bin)).then(function (r) { fin(corregir(String(r.texto || '').trim()), ''); }).catch(function (e) {
+if (sinDictado && RECONOCER) { sttFallo(e && e.message); enVivo('Repítamelo, por favor…'); return escuchar(enVivo, fin, intento); }
+falla(e); fin('', '');
+});
 };
 OYENDO = { parar: function () { cerrar(true); }, abortar: function () { cerrar(false); } };
 proc.onaudioprocess = function (ev) {
@@ -684,7 +704,7 @@ if (rms > 0.02) { habla = true; silencio = 0; enVivo('Escuchando…'); } else si
 if ((habla && silencio >= 1.4) || total >= 55 || (!habla && total >= 8)) cerrar(true);
 };
 src.connect(proc); proc.connect(CTX.destination);
-}).catch(function () { fin('', 'micro'); });
+}).catch(function (e) { if (sinDictado && RECONOCER) { sttFallo('micrófono: ' + (e && e.name || 'error')); return escuchar(enVivo, fin, intento); } fin('', 'micro'); });
 }
 function vigilarEspera(alOir) {
 if (!RECONOCER || ES_IOS) return function () {};
