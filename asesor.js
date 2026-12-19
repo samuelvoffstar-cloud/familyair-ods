@@ -359,9 +359,10 @@ espera1: [['Claro, ya lo reviso.'], ['Con gusto, déjeme consultarlo.'], ['Un mo
 espera2: [['Ya casi lo tengo.'], ['Un momento más, por favor.'], ['Estoy terminando de revisar.'], ['Ya le confirmo.'], ['Estoy organizando la información.'], ['Ya estoy terminando.'], ['Me falta poco.'], ['Enseguida le cuento.']],
 tema: [['Estoy revisando la cartera.', '', 'cartera'], ['Estoy revisando la orden.', '', 'orden'], ['Estoy consultando la agenda.', '', 'agenda'], ['Estoy revisando cómo van los técnicos.', '', 'tecnicos']],
 cierre: [['Con gusto, {nombre}. Quedo atento.'], ['Listo, cualquier cosa me avisa.'], ['A la orden, {nombre}.'], ['Con mucho gusto.'], ['Perfecto, aquí estoy si necesita algo más.'],
-['Quedo pendiente, {nombre}.'], ['Con gusto. Que le vaya muy bien.'], ['Que tenga buen día, {nombre}.', 'm'], ['Que tenga buena tarde, {nombre}.', 't'], ['Que tenga buena noche, {nombre}.', 'n']]
+['Quedo pendiente, {nombre}.'], ['Con gusto. Que le vaya muy bien.'], ['Que tenga buen día, {nombre}.', 'm'], ['Que tenga buena tarde, {nombre}.', 't'], ['Que tenga buena noche, {nombre}.', 'n']],
+otra: [['¿Le puedo ayudar con algo más?'], ['Listo. ¿Le ayudo con algo más?'], ['Perfecto. ¿Algo más en lo que le pueda colaborar?'], ['Con gusto. ¿Necesita algo más?']]
 };
-var ORDEN_GRABAR = ['saludo', 'cierre', 'espera1', 'espera2', 'tema'];
+var ORDEN_GRABAR = ['saludo', 'cierre', 'otra', 'espera1', 'espera2', 'tema'];
 function primerNombre() { return String((SES && SES.nombre) || '').trim().split(/\s+/)[0] || ''; }
 function textoFrase(f) {
 var n = primerNombre();
@@ -572,7 +573,15 @@ var CIERRE_FUERTE = ['muchisimas gracias', 'muchas gracias', 'mil gracias', 'gra
 'eso es todo', 'eso era todo', 'eso era', 'era todo', 'nada mas', 'ya no mas', 'no mas', 'listo', 'ya esta', 'terminar conversacion', 'terminar', 'termina', 'terminemos', 'fin de la conversacion', 'cerrar', 'apagate'];
 var CIERRE_SUAVE = ['ok', 'okay', 'vale', 'bueno', 'perfecto', 'super', 'excelente', 'genial', 'muy bien', 'bien', 'dale', 'y', 'por ahora', 'por hoy', 'airton', 'ingeniero', 'que estes bien', 'que este bien', 'feliz dia', 'feliz tarde', 'feliz noche', 'con gusto',
 'que', 'si', 'ya', 'pues', 'entonces', 'hermano', 'hombre', 'parce', 'mucho', 'muchas', 'de verdad', 'en serio', 'a usted', 'a ti', 'tambien', 'igual', 'todo bien',
-'buenas noches', 'buenas tardes', 'buenos dias', 'buen dia', 'eso', 'oye', 'hola', 'ah', 'eh', 'mm', 'aja', 'claro', 'de una', 'okey', 'okei'];
+'buenas noches', 'buenas tardes', 'buenos dias', 'buen dia', 'eso', 'oye', 'hola', 'ah', 'eh', 'mm', 'aja', 'claro', 'de una', 'okey', 'okei', 'no'];
+function planoVoz(texto) { return String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function rapidaCorta(texto) {
+var t = planoVoz(texto).replace(/^(hola|buenas|buenos dias|buenas tardes|buenas noches|oye|ey|hey)( airton)? /, '').replace(/^airton /, '');
+return /^(hola|buenas|buenos dias|buenas tardes|buenas noches|buen dia|que mas|hey|ey)( airton)?( como (estas|esta|vas|va))?$/.test(t) ||
+/^(que hora es|me dices la hora|me dice la hora|que horas son)$/.test(t) || /^(que dia es hoy|que fecha es hoy|en que fecha estamos|a como estamos hoy|que dia es)$/.test(t);
+}
+var SOLO_NO = /^(no|no no|no senor|no senora|no por ahora|no nada|nada|no hermano|no pues|no gracias no|no todavia no|no ya)$/;
+function esSoloNo(texto) { return SOLO_NO.test(planoVoz(texto)); }
 function esCierre(texto) {
 var t = String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim(), fuerte = false;
 if (!t || t.split(' ').length > 9) return false;
@@ -755,7 +764,7 @@ function copiar(t, msj) {
 
 function chat(raiz, orden, alHistorial, opc) {
 var enFondo = !!(opc && opc.fondo);
-var hist = [], fotos = [], pdfs = [], conversando = false, cerrado = false, silencios = 0, convId = '', medicion = null, pararVigia = function () {}, actual = null;
+var hist = [], fotos = [], pdfs = [], conversando = false, cerrado = false, silencios = 0, dijoOtra = false, convId = '', medicion = null, pararVigia = function () {}, actual = null;
 var MAX_FOTOS = 6, MAX_PDFS = 2, habla = guardado('habla') === '1', fondo = false, estado = null, admin = tieneRol('ADMIN'), capa = null;
 raiz.innerHTML = '<div class="ai-card as-chat">' +
 '<div class="ai-cab"><span class="ai-av">' + ICON.asesor + '</span><b><span data-tit>Airton</span><span class="ai-cab-sub">' + (orden ? 'Sobre la ' + esc(orden.id) + ' · sin datos personales del cliente' : 'Ingeniero de climatización de Family Air') + '</span></b>' +
@@ -954,7 +963,7 @@ Q(espera, '[data-detener]').onclick = function () { actual && actual.detener(); 
 pintarNota();
 AL_SIN_VOZ = null; soltarFija(); estadoConv('piensa', 'Pensando', pregunta);
 if (voz || hablar2) { audioListo(); prepararMuletillas(); }
-var callarMuletillas = voz ? muletillasPensando() : function () {};
+var callarMuletillas = voz && !rapidaCorta(pregunta) ? muletillasPensando() : function () {}; // v83: hora, fecha y saludo sin frase de espera
 var tope = voz ? setTimeout(function () {
 if (!vivo) return; vivo = false; actual = null; callarMuletillas();
 Q(espera, '.as-msg').innerHTML = '<span class="error">Airton tardó demasiado en responder. Pregunte de nuevo.</span>'; pintarNota();
@@ -1094,7 +1103,9 @@ if (!conversando || cerrado) return;
 if (err) { aviso('Permita el micrófono para hablar con Airton.', 6000, 'error'); return terminar(); }
 if (!texto && !fotos.length && !pdfs.length) { if (++silencios >= 3) { estadoConv('habla', 'Airton', 'No le escuché. Llámeme cuando me necesite.'); return hablarCorto('No le escuché. Llámeme cuando me necesite.', terminar); } return turno(); }
 silencios = 0;
-if (esCierre(texto)) { var adios = elegirFrase('cierre'); estadoConv('habla', 'Airton', adios); hablarCorto(adios, terminar); return; }
+var otraVez = dijoOtra; dijoOtra = false;
+if (esCierre(texto) || (otraVez && esSoloNo(texto))) { var adios = elegirFrase('cierre'); estadoConv('habla', 'Airton', adios); hablarCorto(adios, terminar); return; }
+if (esSoloNo(texto)) { var otra = elegirFrase('otra'); dijoOtra = true; estadoConv('habla', 'Airton', otra); hablarCorto(otra, turno); return; }
 if (/^\s*recuerd[ae] que\b/i.test(texto)) { hablar('Listo, revise el caso y guárdelo.'); terminar(); return guardarCaso(orden, '', texto.replace(/^\s*recuerd[ae] que\s*/i, '')); }
 enviar(texto, true, turno);
 });
@@ -1104,7 +1115,7 @@ if (!PUEDE_OIR) return aviso('Este navegador no permite usar el micrófono. Use 
 if (conversando) return;
 o = o || {};
 pararIngeniero(); audioListo(); prepararMuletillas();
-conversando = true; CONV_ACTIVA = true; silencios = 0;
+conversando = true; CONV_ACTIVA = true; silencios = 0; dijoOtra = false;
 capa = document.createElement('div'); capa.className = 'ai-conv'; capa.setAttribute('data-e', 'habla'); capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-label', 'Conversación por voz con Airton');
 capa.innerHTML = '<div class="ai-gota" data-orbe title="Toque para interrumpir"><canvas aria-hidden="true"></canvas></div><div class="ai-giro" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<i style="transform:rotate(' + k * 45 + 'deg);opacity:' + (0.3 + k * 0.1) + '"></i>'; }).join('') + '</div>' +
 '<div class="ai-dice" aria-live="polite"><small data-est>Airton</small><span data-txt></span></div><div class="ai-resp"><small>Airton</small><p data-rtxt></p></div>' +
