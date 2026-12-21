@@ -279,9 +279,18 @@ dst.set(src.subarray(pos), k);
 return out;
 } catch (e) { return a; }
 }
-function tocar(lista, bien, mal, turno, mul) {
+function tocar(lista, bien, mal, turno, mul, yaRevisado) {
 lista = (Array.isArray(lista) ? lista : [lista]).filter(Boolean);
 if (!CTX || !lista.length) { if (mal) mal(); return; }
+if (!yaRevisado && ES_IOS && AL_TRABADO && CTX.state === 'suspended') {
+try { CTX.resume(); } catch (e) {}
+return setTimeout(function () {
+if (CTX && CTX.state === 'running') return tocar(lista, bien, mal, turno, mul, true);
+traza('voz.sinToque'); avisarSonido('sonido sin toque (suspended) · pide toque');
+if (AL_TRABADO) AL_TRABADO();
+if (bien) bien();
+}, 400);
+}
 Promise.all(lista.map(decodificar)).then(function (audios) {
 audios = audios.map(apretar);
 var sonar = function (intento) {
@@ -383,13 +392,13 @@ if (MUL_SONANDO) { apagarMuletilla(function () { if (turno === TURNO_VOZ) sonar(
 tocar(l, function () { VOZ_CAIDA_HASTA = 0; acabar(); }, function () { sinVoz(acabar); });
 };
 var pedir = function () {
-if (conMuletilla) calla = muletillasPensando();
+traza('voz.pide'); if (conMuletilla) calla = muletillasPensando();
 pedirVoz([plano(texto)]).then(function (r) { sonar(r.audios); }).catch(function (e) { if (turno === TURNO_VOZ) sinVoz(acabar, e); });
 };
 if (!CTX) audioListo();
 if (!CTX) return sinVoz(acabar);
 if (vozInicio === false) return sinVoz(acabar, new Error('VOZ_NO_DISPONIBLE'));
-if (!vozInicio && MUL && MUL[texto]) return tocar(MUL[texto], acabar, pedir);
+if (!vozInicio && MUL && MUL[texto]) { traza('voz.grabada'); return tocar(MUL[texto], acabar, pedir); }
 if (vozInicio && (vozInicio.audioResto || !vozInicio.resto)) return tocar([vozInicio.audio, vozInicio.audioResto], acabar, function () { pedir(); });
 if (vozInicio) {
 var resto = pedirVoz([plano(vozInicio.resto)]); resto.catch(function () {});
@@ -631,6 +640,8 @@ oirIngeniero(function (resto) { if (!puedeOir()) return; var x = destinoPalabra(
 function oido() {
 if (OIDO_INI || !RECONOCER) return;
 OIDO_INI = true;
+var sonidoAlToque = function () { if (ingEncendido() && (!CTX || CTX.state !== 'running')) desbloquearSonido(); };
+['pointerdown', 'touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, sonidoAlToque, true); });
 document.addEventListener('visibilitychange', function () { if (document.hidden) pararIngeniero(); else setTimeout(escucharGlobal, 300); });
 document.addEventListener('fa-ingeniero', function () { ING_NEGADO = false; ING_GESTO = false; ING_NEG_TOQUE = 0; ING_TOQUE = Date.now(); if (ingEncendido()) escucharGlobal(); else pararIngeniero(); });
 document.addEventListener('pointerdown', function (e) {
@@ -721,10 +732,12 @@ if (RECONOCER && !sinDictado) {
 PASO_OIDO = 'dictado';
 var rec = new RECONOCER(), final = '', prov = '', t = null, error = '', alt = [[], []], ini = Date.now(), oyo = false;
 rec.lang = 'es-CO'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 3;
-var yoDic = OYENDO = { parar: function () { try { rec.stop(); } catch (e) {} }, abortar: function () { try { rec.abort(); } catch (e) {} } };
+var yoDic = OYENDO = { parar: function () { try { rec.stop(); } catch (e) {} }, abortar: function () { descartado = true; clearTimeout(t); clearTimeout(relojDic); if (OYENDO === yoDic) OYENDO = null; ULTIMO_CORTE = Date.now(); try { rec.abort(); } catch (e) {} } };
 var arranco = false, descartado = false;
 rec.onstart = function () { arranco = true; REINTENTO_DIC = 0; traza('dic.ini'); };
 rec.onaudiostart = function () { arranco = true; REINTENTO_DIC = 0; traza('dic.aud'); };
+rec.onsoundstart = function () { traza('dic.son'); };
+rec.onspeechstart = function () { traza('dic.voz'); };
 var relojDic = (ES_IOS && CONV_ACTIVA) ? setTimeout(function () {
 if (arranco || OYENDO !== yoDic) return;
 traza('dic.mudo' + REINTENTO_DIC);
@@ -752,13 +765,13 @@ rec.onerror = function (ev) { error = ev.error; traza('dic.err:' + ev.error); };
 rec.onend = function () {
 clearTimeout(relojDic); traza('dic.fin' + (descartado ? ':desc' : ''));
 if (descartado) return;
-clearTimeout(t); OYENDO = null; ULTIMO_CORTE = Date.now();
-if (!oyo && !intento && (error === 'aborted' || Date.now() - ini < 600) && !/not-allowed|service-not-allowed|audio-capture/.test(error)) return setTimeout(function () { escuchar(enVivo, fin, 1); }, 350);
+clearTimeout(t); if (OYENDO === yoDic) OYENDO = null; ULTIMO_CORTE = Date.now();
+if (!oyo && !intento && ((error === 'aborted' && Date.now() - ini < 1500) || Date.now() - ini < 600) && !/not-allowed|service-not-allowed|audio-capture/.test(error)) return setTimeout(function () { escuchar(enVivo, fin, 1); }, 350);
 ULTIMAS_ALT = alt.map(function (l) { return corregir((l.join(' ') + ' ' + prov).trim()); }).filter(Boolean);
 fin(corregir((final + prov).trim()), /not-allowed|service-not-allowed|audio-capture/.test(error) ? 'micro' : '');
 };
 traza('dic.start');
-try { rec.start(); } catch (e) { traza('dic.startErr:' + (e && e.name)); clearTimeout(t); clearTimeout(relojDic); OYENDO = null; if (!intento) return setTimeout(function () { escuchar(enVivo, fin, 1); }, 350); fin('', ''); }
+try { rec.start(); } catch (e) { traza('dic.startErr:' + (e && e.name)); clearTimeout(t); clearTimeout(relojDic); if (OYENDO === yoDic) OYENDO = null; if (!intento) return setTimeout(function () { escuchar(enVivo, fin, 1); }, 350); fin('', ''); }
 return;
 }
 if (!GRABAR) return fin('', 'micro');
@@ -778,7 +791,7 @@ OYENDO = null; PASO_OIDO = 'grabando'; traza('mic+');
 audioListo();
 var src = CTX.createMediaStreamSource(flujo), proc = CTX.createScriptProcessor(4096, 1, 1), muestras = [], habla = false, silencio = 0, total = 0, paso = CTX.sampleRate / 16000, listo = false;
 var cerrar = function (enviar) {
-if (listo) return; listo = true; OYENDO = null;
+if (listo) return; listo = true; if (OYENDO === yoGrab) OYENDO = null;
 try { proc.disconnect(); src.disconnect(); } catch (e) {}
 flujo.getTracks().forEach(function (x) { x.stop(); }); ULTIMO_CORTE = Date.now();
 if (!enviar || !habla) return fin('', '');
@@ -792,11 +805,11 @@ if (sinDictado && RECONOCER) { sttFallo(e && e.message); enVivo('Repítamelo, po
 falla(e); fin('', '');
 });
 };
-OYENDO = { parar: function () { cerrar(true); }, abortar: function () { cerrar(false); } };
+var yoGrab = OYENDO = { parar: function () { cerrar(true); }, abortar: function () { cerrar(false); } };
 var muestrasVistas = 0;
 setTimeout(function () {
 if (listo || muestrasVistas) return;
-listo = true; OYENDO = null;
+listo = true; if (OYENDO === yoGrab) OYENDO = null;
 try { proc.disconnect(); src.disconnect(); } catch (e) {}
 flujo.getTracks().forEach(function (x) { x.stop(); }); ULTIMO_CORTE = Date.now();
 if (sinDictado && RECONOCER) { sttFallo('grabación sin audio (' + (CTX && CTX.state) + ')'); return escuchar(enVivo, fin, intento); }
