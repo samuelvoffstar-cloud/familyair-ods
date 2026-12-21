@@ -297,10 +297,11 @@ FUENTES.push(src); ultimo = src;
 });
 if (mul) mul.fin = t; // v80: cuándo termina la frase de espera
 if (AL_SONAR) { AL_SONAR(); AL_SONAR = null; }
-if (ultimo) ultimo.onended = function () { terminado = true; FUENTES = []; if (bien) bien(); };
+traza('voz+' + (intento ? 'R' : ''));
+if (ultimo) ultimo.onended = function () { terminado = true; FUENTES = []; traza('voz='); if (bien) bien(); };
 if (ultimo) setTimeout(function () {
 if (terminado || CTX !== ctx0 || FUENTES.indexOf(ultimo) < 0 || CTX.currentTime - c0 > 0.25) return;
-var estado = String(CTX.state);
+var estado = String(CTX.state); traza('voz.trabada');
 FUENTES.forEach(function (f) { try { f.onended = null; f.stop(); } catch (e) {} });
 FUENTES = [];
 if (!intento) return reanudarPaciente(3000, function () { avisarSonido('sonido trabado (' + estado + ') · se reanudó'); sonar(1); }, function () {
@@ -576,7 +577,7 @@ if (resto === null) return null;
 resto = corregir(resto.trim());
 return ATENCION_RE.test(resto) ? '' : resto;
 }
-function pararIngeniero() { if (ING) { var r = ING; ING = null; ULTIMO_CORTE = Date.now(); r.parar(); } }
+function pararIngeniero() { if (ING) { traza('ing.off'); var r = ING; ING = null; ULTIMO_CORTE = Date.now(); r.parar(); } }
 var ING_ESPERA_MS = 600;
 function oirIngeniero(alOir, puede) {
 if (ING || ING_NEGADO || ING_GESTO || Date.now() < ING_PAUSA || !RECONOCER || OYENDO || document.hidden || !puede()) return;
@@ -674,31 +675,68 @@ function detenerOido() { if (OYENDO) { try { OYENDO.parar(); } catch (e) {} } }
 var ULTIMO_CORTE = 0; // cuándo se apagó el último reconocedor (Chrome deja uno a la vez)
 var STT_MAL = false, STT_AVISADO = false;
 function sttFallo(msg) {
+traza('sttFallo:' + String(msg || '').slice(0, 25));
 STT_MAL = true;
 if (STT_AVISADO) return; STT_AVISADO = true;
 try { api('adminAirtonOido', { error: 'stt: ' + String(msg || 'error').slice(0, 160), equipo: equipoIng(), como: comoIng(), gesto: true, nota: 'conversación en iPhone: vuelve al dictado' }).catch(function () {}); } catch (e) {}
 }
 var PASO_OIDO = '', OIDO_AVISOS = {};
-function avisarOido(nota) {
+function avisarEscucha(nota) {
+traza('aviso:' + nota.slice(0, 30));
 var k = nota.replace(/\(.*?\)|: sonido \w+/g, ''); if (OIDO_AVISOS[k]) return; OIDO_AVISOS[k] = true;
 try { api('adminAirtonOido', { error: 'escucha', equipo: equipoIng(), como: comoIng(), gesto: true, nota: nota }).catch(function () {}); } catch (e) {}
 }
+var TRAZA = null, TRAZA_INI = 0, TRAZA_ENVIOS = 0;
+function trazaIniciar(origen) { TRAZA = []; TRAZA_INI = Date.now(); traza('conv:' + origen + ':corte' + (Date.now() - ULTIMO_CORTE) + 'ms'); }
+function traza(ev) {
+if (!TRAZA || TRAZA.length >= 120) return;
+var est = !CTX ? '-' : String(CTX.state || '?').charAt(0);
+TRAZA.push(((Date.now() - TRAZA_INI) / 1000).toFixed(1) + ' ' + ev + '/' + est);
+}
+function trazaEnviar(motivo) {
+if (!TRAZA || !TRAZA.length || TRAZA_ENVIOS >= 3) { TRAZA = null; return; }
+TRAZA_ENVIOS++;
+var txt = motivo + ' · ' + TRAZA.join(' | '), partes = [];
+TRAZA = null;
+for (var i = 0; i < txt.length && partes.length < 12; i += 110) partes.push(txt.slice(i, i + 110));
+partes.forEach(function (p, k) {
+setTimeout(function () {
+try { api('adminAirtonOido', { error: 'traza ' + (k + 1) + '/' + partes.length, equipo: equipoIng(), como: comoIng(), gesto: true, nota: p }).catch(function () {}); } catch (e) {}
+}, k * 250);
+});
+}
+var REINTENTO_DIC = 0;
 function escuchar(enVivo, fin, intento) {
 callar(); detenerOido();
 if (ING) { pararIngeniero(); ULTIMO_CORTE = Date.now(); }
 ULTIMAS_ALT = [];
-var falta = 300 - (Date.now() - ULTIMO_CORTE);
+var falta = (ES_IOS && CONV_ACTIVA ? 1000 : 300) - (Date.now() - ULTIMO_CORTE);
 var sinDictado = ES_IOS && CONV_ACTIVA && GRABAR && !STT_MAL;
-if (sinDictado && RECONOCER && !(CTX && CTX.state === 'running')) { avisarOido('grabación omitida: sonido ' + (CTX ? CTX.state : 'sin crear') + ' · dictado'); sinDictado = false; }
+if (sinDictado && RECONOCER && !(CTX && CTX.state === 'running')) { avisarEscucha('grabación omitida: sonido ' + (CTX ? CTX.state : 'sin crear') + ' · dictado'); sinDictado = false; }
 PASO_OIDO = 'esperando micrófono';
+traza('esc' + (intento ? intento : '') + (falta > 0 ? ':esp' + falta : '') + (sinDictado ? ':grab' : ':dic'));
 if ((RECONOCER || GRABAR) && falta > 0) { OYENDO = { parar: function () { if (OYENDO === yo0) { OYENDO = null; fin('', ''); } }, abortar: function () { if (OYENDO === yo0) OYENDO = null; } }; var yo0 = OYENDO;
 return setTimeout(function () { if (OYENDO === yo0) { OYENDO = null; escuchar(enVivo, fin, intento); } }, falta); }
 if (RECONOCER && !sinDictado) {
 PASO_OIDO = 'dictado';
 var rec = new RECONOCER(), final = '', prov = '', t = null, error = '', alt = [[], []], ini = Date.now(), oyo = false;
 rec.lang = 'es-CO'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 3;
-OYENDO = { parar: function () { try { rec.stop(); } catch (e) {} }, abortar: function () { try { rec.abort(); } catch (e) {} } };
+var yoDic = OYENDO = { parar: function () { try { rec.stop(); } catch (e) {} }, abortar: function () { try { rec.abort(); } catch (e) {} } };
+var arranco = false, descartado = false;
+rec.onstart = function () { arranco = true; REINTENTO_DIC = 0; traza('dic.ini'); };
+rec.onaudiostart = function () { arranco = true; REINTENTO_DIC = 0; traza('dic.aud'); };
+var relojDic = (ES_IOS && CONV_ACTIVA) ? setTimeout(function () {
+if (arranco || OYENDO !== yoDic) return;
+traza('dic.mudo' + REINTENTO_DIC);
+if (REINTENTO_DIC >= 2) return; // la salida de 12 s de la burbuja se encarga
+REINTENTO_DIC++; descartado = true; OYENDO = null; clearTimeout(t);
+try { rec.abort(); } catch (e) {}
+ULTIMO_CORTE = Date.now();
+setTimeout(function () { escuchar(enVivo, fin, intento); }, 1000);
+}, 3000) : null;
 rec.onresult = function (ev) {
+if (descartado) return;
+if (!oyo) traza('dic.txt');
 prov = '';
 for (var i = ev.resultIndex; i < ev.results.length; i++) {
 if (ev.results[i].isFinal) {
@@ -710,18 +748,21 @@ oyo = true; enVivo(corregir((final + prov).trim()));
 clearTimeout(t); t = setTimeout(function () { try { rec.stop(); } catch (e) {} }, prov.trim() ? 1400 : 800);
 };
 t = setTimeout(function () { try { rec.stop(); } catch (e) {} }, 8000);
-rec.onerror = function (ev) { error = ev.error; };
+rec.onerror = function (ev) { error = ev.error; traza('dic.err:' + ev.error); };
 rec.onend = function () {
+clearTimeout(relojDic); traza('dic.fin' + (descartado ? ':desc' : ''));
+if (descartado) return;
 clearTimeout(t); OYENDO = null; ULTIMO_CORTE = Date.now();
 if (!oyo && !intento && (error === 'aborted' || Date.now() - ini < 600) && !/not-allowed|service-not-allowed|audio-capture/.test(error)) return setTimeout(function () { escuchar(enVivo, fin, 1); }, 350);
 ULTIMAS_ALT = alt.map(function (l) { return corregir((l.join(' ') + ' ' + prov).trim()); }).filter(Boolean);
 fin(corregir((final + prov).trim()), /not-allowed|service-not-allowed|audio-capture/.test(error) ? 'micro' : '');
 };
-try { rec.start(); } catch (e) { clearTimeout(t); OYENDO = null; if (!intento) return setTimeout(function () { escuchar(enVivo, fin, 1); }, 350); fin('', ''); }
+traza('dic.start');
+try { rec.start(); } catch (e) { traza('dic.startErr:' + (e && e.name)); clearTimeout(t); clearTimeout(relojDic); OYENDO = null; if (!intento) return setTimeout(function () { escuchar(enVivo, fin, 1); }, 350); fin('', ''); }
 return;
 }
 if (!GRABAR) return fin('', 'micro');
-PASO_OIDO = 'pidiendo micrófono';
+PASO_OIDO = 'pidiendo micrófono'; traza('mic?');
 var micVencido = false, esperaMic = { parar: function () { if (OYENDO === esperaMic) { OYENDO = null; micVencido = true; fin('', ''); } }, abortar: function () { if (OYENDO === esperaMic) { OYENDO = null; micVencido = true; } } };
 OYENDO = esperaMic;
 var relojMic = setTimeout(function () {
@@ -733,7 +774,7 @@ fin('', 'micro');
 navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (flujo) {
 clearTimeout(relojMic);
 if (micVencido || OYENDO !== esperaMic) { flujo.getTracks().forEach(function (x) { x.stop(); }); return; }
-OYENDO = null; PASO_OIDO = 'grabando';
+OYENDO = null; PASO_OIDO = 'grabando'; traza('mic+');
 audioListo();
 var src = CTX.createMediaStreamSource(flujo), proc = CTX.createScriptProcessor(4096, 1, 1), muestras = [], habla = false, silencio = 0, total = 0, paso = CTX.sampleRate / 16000, listo = false;
 var cerrar = function (enviar) {
@@ -745,7 +786,7 @@ var n = muestras.reduce(function (a, b) { return a + b.length; }, 0), pcm = new 
 muestras.forEach(function (m) { pcm.set(m, k); k += m.length; });
 var bytes = new Uint8Array(pcm.buffer), bin = '';
 for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-enVivo('Pasando la voz a texto…'); PASO_OIDO = 'pasando a texto';
+enVivo('Pasando la voz a texto…'); PASO_OIDO = 'pasando a texto'; traza('stt');
 api('adminAirtonTranscribir', btoa(bin)).then(function (r) { fin(corregir(String(r.texto || '').trim()), ''); }).catch(function (e) {
 if (sinDictado && RECONOCER) { sttFallo(e && e.message); enVivo('Repítamelo, por favor…'); return escuchar(enVivo, fin, intento); }
 falla(e); fin('', '');
@@ -1204,7 +1245,7 @@ if (e === 'escucha' && txt && txt !== 'Hable cuando quiera.' && gota) gota.empuj
 var terminar = function () {
 var habia = conversando;
 conversando = false; CONV_ACTIVA = false; pararVigia(); if (OYENDO) OYENDO.abortar();
-callar(); AL_SIN_VOZ = null; AL_TRABADO = null;
+traza('fin'); trazaEnviar('fin'); callar(); AL_SIN_VOZ = null; AL_TRABADO = null;
 if (gota) { gota.parar(); gota = null; }
 if (capa) { capa.remove(); capa = null; }
 document.removeEventListener('keydown', escTecla);
@@ -1222,13 +1263,15 @@ if (hecho || !conversando || cerrado) return;
 hecho = true; var o = OYENDO; OYENDO = null;
 if (o) { try { o.abortar(); } catch (e) {} }
 ULTIMO_CORTE = Date.now(); STT_MAL = true;
-avisarOido('burbuja 12 s sin escuchar · paso: ' + (PASO_OIDO || '?') + ' · sonido ' + (CTX ? CTX.state : 'sin crear'));
+avisarEscucha('burbuja 12 s sin escuchar · paso: ' + (PASO_OIDO || '?') + ' · sonido ' + (CTX ? CTX.state : 'sin crear'));
+trazaEnviar('12 s sin escuchar'); trazaIniciar('sigue');
 turno();
 }, 12000);
 };
 vigilar();
 escuchar(function (t) { if (hecho) return; vigilar(); estadoConv('escucha', 'Escuchando', t || 'Hable cuando quiera.'); }, function (texto, err) {
 if (hecho) return; hecho = true; clearTimeout(perro);
+traza('oyo:' + (err ? 'err' : texto ? texto.split(/\s+/).length + 'p' : 'nada'));
 if (!conversando || cerrado) return;
 if (err) { aviso('Permita el micrófono para hablar con Airton.', 6000, 'error'); return terminar(); }
 if (!texto && !fotos.length && !pdfs.length) { if (++silencios >= 3) { estadoConv('habla', 'Airton', 'No le escuché. Llámeme cuando me necesite.'); return hablarCorto('No le escuché. Llámeme cuando me necesite.', terminar); } return turno(); }
@@ -1244,6 +1287,7 @@ var abrirConv = function (o) {
 if (!PUEDE_OIR) return aviso('Este navegador no permite usar el micrófono. Use Chrome o Safari.', 5000, 'error');
 if (conversando) return;
 o = o || {};
+trazaIniciar(o.pregunta ? 'palabra+pregunta' : o.saludo ? 'palabra' : 'boton');
 pararIngeniero(); audioListo(); prepararMuletillas();
 conversando = true; CONV_ACTIVA = true; silencios = 0; dijoOtra = false;
 capa = document.createElement('div'); capa.className = 'ai-conv'; capa.setAttribute('data-e', 'habla'); capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-label', 'Conversación por voz con Airton');
@@ -1255,7 +1299,7 @@ gota = gotaAirton(Q(capa, 'canvas'));
 Q(capa, '[data-orbe]').onclick = function () { desbloquearSonido(); if (FUENTES.length) interrumpir(); };
 var bToque = Q(capa, '[data-toque]');
 AL_TRABADO = function () { if (capa && bToque) bToque.style.display = ''; };
-bToque.onclick = function () { desbloquearSonido(); bToque.style.display = 'none'; avisarSonido('toque para oír · sonido ' + (CTX ? CTX.state : 'sin crear')); };
+bToque.onclick = function () { traza('toque'); desbloquearSonido(); bToque.style.display = 'none'; avisarSonido('toque para oír · sonido ' + (CTX ? CTX.state : 'sin crear')); };
 Q(capa, '[data-int]').onclick = function () { if (actual) actual.detener(); else interrumpir(); };
 Q(capa, '[data-fin]').onclick = terminar;
 document.addEventListener('keydown', escTecla);
