@@ -532,8 +532,8 @@ if (!(MUL && MUL[frase]) && vozCaida()) { setTimeout(seguir, 1200); return; }
 var guarda = setTimeout(function () { if (!FUENTES.length) { callar(); seguir(); } }, 6000);
 hablar(frase, function () { clearTimeout(guarda); seguir(); });
 }
-function muletillasPensando() {
-var timers = [[2000, 'espera1'], [9000, 'espera2']].map(function (x) {
+function muletillasPensando(retraso) {
+var timers = [[2000 + (retraso || 0), 'espera1'], [9000 + (retraso || 0), 'espera2']].map(function (x) {
 return setTimeout(function () {
 if (!MUL || FUENTES.length) return;
 var f = (x[1] === 'espera2' && fraseTema()) || elegirFrase(x[1], true), yo = {};
@@ -684,7 +684,7 @@ return fuerte;
 }
 function detenerOido() { if (OYENDO) { try { OYENDO.parar(); } catch (e) {} } }
 var ULTIMO_CORTE = 0; // cuándo se apagó el último reconocedor (Chrome deja uno a la vez)
-var STT_MAL = false, STT_AVISADO = false;
+var STT_MAL = false, STT_AVISADO = false, UN_VIAJE_MAL = false; // v92: UN_VIAJE_MAL si el servidor aún no recibe el audio con la pregunta
 function sttFallo(msg) {
 traza('sttFallo:' + String(msg || '').slice(0, 25));
 STT_MAL = true;
@@ -800,6 +800,7 @@ muestras.forEach(function (m) { pcm.set(m, k); k += m.length; });
 var bytes = new Uint8Array(pcm.buffer), bin = '';
 for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
 enVivo('Pasando la voz a texto…'); PASO_OIDO = 'pasando a texto'; traza('stt');
+if (fin.directo && !UN_VIAJE_MAL) return fin('', '', btoa(bin));
 api('adminAirtonTranscribir', btoa(bin)).then(function (r) { fin(corregir(String(r.texto || '').trim()), ''); }).catch(function (e) {
 if (sinDictado && RECONOCER) { sttFallo(e && e.message); enVivo('Repítamelo, por favor…'); return escuchar(enVivo, fin, intento); }
 falla(e); fin('', '');
@@ -824,7 +825,7 @@ for (var j = 0; j < n; j++) { var v = d[Math.floor(j * paso)]; out[j] = Math.max
 muestras.push(out); total += seg;
 var rms = Math.sqrt(suma / d.length);
 if (rms > 0.02) { habla = true; silencio = 0; enVivo('Escuchando…'); } else silencio += seg;
-if ((habla && silencio >= 1.4) || total >= 55 || (!habla && total >= 8)) cerrar(true);
+if ((habla && silencio >= 1.0) || total >= 55 || (!habla && total >= 8)) cerrar(true);
 };
 src.connect(proc); proc.connect(CTX.destination);
 }).catch(function (e) { clearTimeout(relojMic); if (micVencido || OYENDO !== esperaMic) return; OYENDO = null; if (sinDictado && RECONOCER) { sttFallo('micrófono: ' + (e && e.name || 'error')); return escuchar(enVivo, fin, intento); } fin('', 'micro'); });
@@ -1103,17 +1104,17 @@ delete h[i].fotos; delete h[i].pdfs;
 }
 return h;
 };
-var enviar = function (pregunta, voz, luego) {
-pregunta = String(pregunta || '').trim();
+var enviar = function (pregunta, voz, luego, o) {
+pregunta = String(pregunta || '').trim(); o = o || {};
 if (actual) { if (voz) estadoConv('piensa', 'Pensando', 'Todavía respondo la pregunta anterior…'); return; }
-if (!pregunta && !fotos.length && !pdfs.length) { if (!voz) marcarError(caja, 'Escriba la pregunta.'); return; }
+if (!pregunta && !o.audio && !fotos.length && !pdfs.length) { if (!voz) marcarError(caja, 'Escriba la pregunta.'); return; }
 if (/^\s*recuerd[ae] que\b/i.test(pregunta) && !voz) { caja.value = ''; crecer(); return guardarCaso(orden, '', pregunta.replace(/^\s*recuerd[ae] que\s*/i, '')); }
 quitarSiguientes();
-var yo = { rol: 'yo', texto: pregunta || '(adjunto)', fotos: fotos.length ? fotos.slice() : undefined, pdfs: pdfs.length ? pdfs.slice() : undefined };
+var yo = { rol: 'yo', texto: pregunta || (o.audio ? 'Pasando la voz a texto…' : '(adjunto)'), fotos: fotos.length ? fotos.slice() : undefined, pdfs: pdfs.length ? pdfs.slice() : undefined };
 var previo = historialEnvio(), hablar2 = !voz && habla;
 yo.fila = pintarYo(yo, voz);
 caja.value = ''; crecer(); quitarAdjuntos();
-if (!yo.fotos && !yo.pdfs && SALUDO_RE.test(pregunta)) {
+if (!o.audio && !yo.fotos && !yo.pdfs && SALUDO_RE.test(pregunta)) {
 var saludoDicho = elegirFrase('saludo'), rs = { respuesta: saludoDicho, hablado: saludoDicho, rapida: 'saludo', segundos: 0 };
 var fs = filaAirton(); pintarRespuesta(fs, rs, pregunta, false);
 hist.push(yo, { rol: 'asesor', texto: saludoDicho, fila: fs });
@@ -1132,9 +1133,9 @@ pintarNota(); if (voz) terminar();
 } };
 Q(espera, '[data-detener]').onclick = function () { actual && actual.detener(); };
 pintarNota();
-AL_SIN_VOZ = null; soltarFija(); estadoConv('piensa', 'Pensando', pregunta);
+AL_SIN_VOZ = null; soltarFija(); estadoConv('piensa', 'Pensando', o.audio ? 'Pasando la voz a texto…' : pregunta);
 if (voz || hablar2) { audioListo(); prepararMuletillas(); }
-var callarMuletillas = voz && !rapidaCorta(pregunta) ? muletillasPensando() : function () {}; // v83: hora, fecha y saludo sin frase de espera
+var callarMuletillas = voz && (o.audio || !rapidaCorta(pregunta)) ? muletillasPensando(o.audio ? 2500 : 0) : function () {}; // v83: hora, fecha y saludo sin frase de espera
 var tope = voz ? setTimeout(function () {
 if (!vivo) return; vivo = false; actual = null; callarMuletillas();
 Q(espera, '.as-msg').innerHTML = '<span class="error">Airton tardó demasiado en responder. Pregunte de nuevo.</span>'; pintarNota();
@@ -1151,11 +1152,25 @@ estadoConv('piensa', null, p.t);
 }).catch(function () {}).then(function () { if (vivo) setTimeout(seguir, 700); });
 };
 setTimeout(seguir, 700);
-api('adminAsesor', { pregunta: pregunta, idOrden: orden ? orden.id : '', historial: previo, fotos: yo.fotos || [], pdfs: yo.pdfs || [], voz: !!voz, alternativas: voz ? ULTIMAS_ALT.slice(0, 2) : [], hablar: hablar2, profundo: fondo,
+var deshacer = function () { espera.remove(); yo.fila.remove(); fotos = yo.fotos || []; pdfs = yo.pdfs || []; pintarAdjuntos(); pintarNota(); };
+var aparte = function () {
+UN_VIAJE_MAL = true; deshacer(); traza('unViaje:no');
+api('adminAirtonTranscribir', o.audio).then(function (t) { o.atender(corregir(String(t.texto || '').trim())); }, function (e2) { sttFallo(e2 && e2.message); if (luego) luego(); });
+};
+api('adminAsesor', { audio: o.audio || undefined, pregunta: pregunta, idOrden: orden ? orden.id : '', historial: previo, fotos: yo.fotos || [], pdfs: yo.pdfs || [], voz: !!voz, alternativas: voz ? ULTIMAS_ALT.slice(0, 2) : [], hablar: hablar2, profundo: fondo,
 conversacionId: convId, idPeticion: id, medicionAnterior: medicion }).then(function (r) {
 if (!vivo) return;
 vivo = false; actual = null; medicion = null; callarMuletillas(); clearTimeout(tope);
 if (cerrado) return;
+if (o.audio) {
+var st = r && r.stt;
+traza('srv' + (st && st.seg != null ? ':stt' + st.seg : '') + (r && r.segundos != null ? ':resp' + r.segundos : ''));
+if (!st) return aparte();
+if (st.error) { deshacer(); sttFallo(st.error); estadoConv('escucha', 'Escuchando', 'Repítamelo, por favor…'); return luego && luego(); }
+if (st.local || !st.texto) { deshacer(); return o.atender(st.texto || ''); }
+pregunta = st.texto; yo.texto = pregunta;
+var filaNueva = pintarYo(yo, true); yo.fila.replaceWith(filaNueva); yo.fila = filaNueva;
+}
 try {
 var ultimaFila = filaAirton(); espera.replaceWith(ultimaFila);
 pintarRespuesta(ultimaFila, r, pregunta, true);
@@ -1175,6 +1190,7 @@ hablar(r.hablado || r.respuesta, function () { AL_SIN_VOZ = null; pararVigia(); 
 }).catch(function (e) {
 if (!vivo) return;
 vivo = false; actual = null; callarMuletillas(); clearTimeout(tope);
+if (o.audio && /Escriba la pregunta/.test(e && e.message)) return aparte();
 Q(espera, '.as-msg').innerHTML = '<span class="error">' + esc(e.message) + '</span>';
 if (!voz) { caja.value = pregunta; crecer(); fotos = yo.fotos || []; pdfs = yo.pdfs || []; pintarAdjuntos(); }
 pintarNota();
@@ -1282,11 +1298,19 @@ turno();
 }, 12000);
 };
 vigilar();
-escuchar(function (t) { if (hecho) return; vigilar(); estadoConv('escucha', 'Escuchando', t || 'Hable cuando quiera.'); }, function (texto, err) {
+var alOir = function (texto, err, audio) {
 if (hecho) return; hecho = true; clearTimeout(perro);
-traza('oyo:' + (err ? 'err' : texto ? texto.split(/\s+/).length + 'p' : 'nada'));
+traza('oyo:' + (err ? 'err' : audio ? 'audio' : texto ? texto.split(/\s+/).length + 'p' : 'nada'));
 if (!conversando || cerrado) return;
 if (err) { aviso('Permita el micrófono para hablar con Airton.', 6000, 'error'); return terminar(); }
+if (audio) return enviar('', true, turno, { audio: audio, atender: atender });
+atender(texto);
+};
+alOir.directo = true;
+escuchar(function (t) { if (hecho) return; vigilar(); estadoConv('escucha', 'Escuchando', t || 'Hable cuando quiera.'); }, alOir);
+};
+var atender = function (texto) {
+if (!conversando || cerrado) return;
 if (!texto && !fotos.length && !pdfs.length) { if (++silencios >= 3) { estadoConv('habla', 'Airton', 'No le escuché. Llámeme cuando me necesite.'); return hablarCorto('No le escuché. Llámeme cuando me necesite.', terminar); } return turno(); }
 silencios = 0;
 var otraVez = dijoOtra; dijoOtra = false;
@@ -1294,7 +1318,6 @@ if (esCierre(texto) || (otraVez && esSoloNo(texto))) { var adios = elegirFrase('
 if (esSoloNo(texto)) { var otra = elegirFrase('otra'); dijoOtra = true; estadoConv('habla', 'Airton', otra); hablarCorto(otra, turno); return; }
 if (/^\s*recuerd[ae] que\b/i.test(texto)) { hablar('Listo, revise el caso y guárdelo.'); terminar(); return guardarCaso(orden, '', texto.replace(/^\s*recuerd[ae] que\s*/i, '')); }
 enviar(texto, true, turno);
-});
 };
 var abrirConv = function (o) {
 if (!PUEDE_OIR) return aviso('Este navegador no permite usar el micrófono. Use Chrome o Safari.', 5000, 'error');
