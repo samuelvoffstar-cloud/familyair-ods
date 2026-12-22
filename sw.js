@@ -38,4 +38,3 @@ self.addEventListener('notificationclick', e => {
     return self.clients.openWindow(d.panel ? './#aviso/' + d.panel + '/' + encodeURIComponent(d.ruta || '') : './');
   }));
 });
-s
