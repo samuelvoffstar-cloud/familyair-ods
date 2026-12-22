@@ -193,6 +193,14 @@ var CTX = null, FUENTES = [], TURNO_VOZ = 0, VOLUMEN = 2.4, AL_SONAR = null, ANA
 function audioListo() {
 try { if (!CTX) { var C = window.AudioContext || window.webkitAudioContext; if (C) CTX = new C(); } if (CTX && CTX.state !== 'running' && CTX.state !== 'closed') CTX.resume(); } catch (e) { CTX = null; }
 }
+var CTX_MALO = false;
+function sonidoNuevo(motivo) {
+traza('ctx.nuevo:' + motivo);
+var viejo = CTX; CTX = null; ANALIZA = null; ANA_CTX = null; CTX_MALO = false;
+try { if (viejo && viejo.state !== 'closed') viejo.close(); } catch (e) {}
+audioListo();
+return CTX;
+}
 function callar() {
 TURNO_VOZ++; MUL_SONANDO = null;
 FUENTES.forEach(function (f) { try { f.onended = null; f.stop(); } catch (e) {} });
@@ -279,13 +287,13 @@ dst.set(src.subarray(pos), k);
 return out;
 } catch (e) { return a; }
 }
-function tocar(lista, bien, mal, turno, mul, yaRevisado) {
+function tocar(lista, bien, mal, turno, mul, yaRevisado, nuevo) {
 lista = (Array.isArray(lista) ? lista : [lista]).filter(Boolean);
 if (!CTX || !lista.length) { if (mal) mal(); return; }
 if (!yaRevisado && ES_IOS && AL_TRABADO && CTX.state === 'suspended') {
 try { CTX.resume(); } catch (e) {}
 return setTimeout(function () {
-if (CTX && CTX.state === 'running') return tocar(lista, bien, mal, turno, mul, true);
+if (CTX && CTX.state === 'running') return tocar(lista, bien, mal, turno, mul, true, nuevo);
 traza('voz.sinToque'); avisarSonido('sonido sin toque (suspended) · pide toque');
 if (AL_TRABADO) AL_TRABADO();
 if (bien) bien();
@@ -313,6 +321,8 @@ if (terminado || CTX !== ctx0 || FUENTES.indexOf(ultimo) < 0 || CTX.currentTime 
 var estado = String(CTX.state); traza('voz.trabada');
 FUENTES.forEach(function (f) { try { f.onended = null; f.stop(); } catch (e) {} });
 FUENTES = [];
+if (estado === 'running') CTX_MALO = true;
+if (!intento && !nuevo && estado === 'running' && sonidoNuevo('voz')) { avisarSonido('sonido trabado (running) · sonido nuevo'); return tocar(lista, bien, mal, turno, mul, false, true); }
 if (!intento) return reanudarPaciente(3000, function () { avisarSonido('sonido trabado (' + estado + ') · se reanudó'); sonar(1); }, function () {
 avisarSonido('sonido trabado (' + estado + ') · pide toque');
 if (AL_TRABADO) AL_TRABADO();
@@ -339,6 +349,7 @@ setTimeout(otra, 500);
 })();
 }
 function desbloquearSonido() {
+if (CTX_MALO && CTX) sonidoNuevo('toque'); // v93: dentro del toque, el sonido nuevo sí arranca
 audioListo();
 try { var b = CTX.createBuffer(1, 1, 22050), s = CTX.createBufferSource(); s.buffer = b; s.connect(CTX.destination); s.start(0); } catch (e) {}
 }
@@ -640,7 +651,7 @@ oirIngeniero(function (resto) { if (!puedeOir()) return; var x = destinoPalabra(
 function oido() {
 if (OIDO_INI || !RECONOCER) return;
 OIDO_INI = true;
-var sonidoAlToque = function () { if (ingEncendido() && (!CTX || CTX.state !== 'running')) desbloquearSonido(); };
+var sonidoAlToque = function () { if (ingEncendido() && (!CTX || CTX.state !== 'running' || CTX_MALO)) desbloquearSonido(); };
 ['pointerdown', 'touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, sonidoAlToque, true); });
 document.addEventListener('visibilitychange', function () { if (document.hidden) pararIngeniero(); else setTimeout(escucharGlobal, 300); });
 document.addEventListener('fa-ingeniero', function () { ING_NEGADO = false; ING_GESTO = false; ING_NEG_TOQUE = 0; ING_TOQUE = Date.now(); if (ingEncendido()) escucharGlobal(); else pararIngeniero(); });
@@ -813,7 +824,18 @@ if (listo || muestrasVistas) return;
 listo = true; if (OYENDO === yoGrab) OYENDO = null;
 try { proc.disconnect(); src.disconnect(); } catch (e) {}
 flujo.getTracks().forEach(function (x) { x.stop(); }); ULTIMO_CORTE = Date.now();
-if (sinDictado && RECONOCER) { sttFallo('grabación sin audio (' + (CTX && CTX.state) + ')'); return escuchar(enVivo, fin, intento); }
+var estG = CTX && CTX.state;
+if (estG === 'running') {
+CTX_MALO = true;
+if (!fin.rehecho) {
+fin.rehecho = true; sonidoNuevo('grab');
+return reanudarPaciente(600, function () { escuchar(enVivo, fin, intento); }, function () {
+if (sinDictado && RECONOCER) { sttFallo('grabación sin audio (running) · sonido nuevo ' + (CTX ? CTX.state : 'sin crear')); return escuchar(enVivo, fin, intento); }
+fin('', 'micro');
+});
+}
+}
+if (sinDictado && RECONOCER) { sttFallo('grabación sin audio (' + estG + ')'); return escuchar(enVivo, fin, intento); }
 fin('', 'micro');
 }, 2500);
 setTimeout(function () { if (!listo) cerrar(true); }, 60000);
