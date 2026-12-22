@@ -225,8 +225,9 @@ marcaVencida(o) +
 
 function marcaVencida(o) {
 var f = String(o.fechaProgramada || '').slice(0, 10), hoy = hoyISO(0);
-if (!o.pendDisponibilidad || o.estado !== 'PROGRAMADA' || !f || f >= hoy) return '';
+if (o.estado !== 'PROGRAMADA' || !f || f >= hoy) return '';
 var d = Math.round((Date.parse(hoy) - Date.parse(f)) / 864e5);
+if (!o.pendDisponibilidad) return '<span class="marca venc" title="Le pasó la fecha y nadie la inició: reprográmela o anúlela">Sin prestar · hace ' + d + (d === 1 ? ' día' : ' días') + '</span>';
 return '<span class="marca venc" title="La fecha que le tocaba ya pasó y no se ha confirmado">Vencida · hace ' + d + (d === 1 ? ' día' : ' días') + '</span>';
 }
 
@@ -1230,7 +1231,7 @@ if (g) { guardarLocal(claveNotifVistas(), g.items.map(function (x) { return x.id
 var NOTIF_ESTILO = {
 revision: ['#0bb5d8', 'revision'], liquidacion: ['#ff3d8b', 'liquidacion'], nuevas: ['#0a6cff', 'ordenes'],
 pausasVencidas: ['#8b5cf6', 'retorno'], jornadaAbierta: ['#e5484d', 'alerta'], confirmarVencidas: ['#e5484d', 'alerta'], segundoRec: ['#f59e0b', 'calendario'], llamarCliente: ['#0a6cff', 'clientes'], proponerAnular: ['#e5484d', 'alerta'], recordarMant: ['#12b886', 'calendario'], porConfirmar: ['#a855f7', 'calendario'],
-visitas: ['#12b886', 'calendario'], permisos: ['#0a6cff', 'alerta'], sinTecnico: ['#f59e0b', 'clientes'],
+visitas: ['#12b886', 'calendario'], permisos: ['#0a6cff', 'alerta'], sinTecnico: ['#f59e0b', 'clientes'], sinPrestar: ['#e5484d', 'alerta'],
 anuladas: ['#e5484d', 'alerta'], esperandoOC: ['#f59e0b', 'cobro'], porFacturar: ['#6366f1', 'cobro'], catalogo: ['#5f6b79', 'herramienta'], prospectos: ['#ff7a1a', 'prospectos'], prospIA: ['#ff7a1a', 'prospectos']
 };
 function pintarPanelNotif(cargandoPanel) {
@@ -1467,6 +1468,8 @@ var nomBor = bor && bor.datos && bor.datos.idCliente ? (AD.clientes.filter(funct
 var conValor = r.pendientesCobro.valor !== null && r.pendientesCobro.valor !== undefined;
 var primero = function (l) { return l[0] ? l[0].id + ' · ' + l[0].cliente : ''; };
 var toca = [];
+var sinPrestar = puede('asignar') ? (r.sinPrestar || []) : [];
+if (sinPrestar.length) toca.push(['#e5484d', sinPrestar.length, sinPrestar.length === 1 ? 'Quedó sin prestar' : 'Quedaron sin prestar', 'Les pasó la fecha y siguen programadas. Reprográmelas o anúlelas. ' + primero(sinPrestar) + '.', 'Ver →', '#tSinPrestar']);
 if (puede('revisar') && nRev) toca.push(['#06b6d4', nRev, nRev === 1 ? 'Orden por revisar' : 'Órdenes por revisar', 'Cerradas por los técnicos. Revise fotos, firma y trabajo.', 'Revisar ahora →', 'revision']);
 if (puede('liquidar') && nLiq) toca.push(['#ec4899', nLiq, nLiq === 1 ? 'Orden por liquidar' : 'Órdenes por liquidar', 'Revisadas, esperan sus valores.', 'Liquidar →', 'liquidacion']);
 if (puede('cobrar') && c.LIQUIDADA) toca.push(['#ff3b5c', c.LIQUIDADA, 'Por cobrar', conValor && r.pendientesCobro.cantidad ? pesos(r.pendientesCobro.valor) + ' pendientes en ' + nOrd(r.pendientesCobro.cantidad) + ' sin pagar.' : 'Registre el pago o pase a facturar.', 'Ir a cobrar →', 'cobro']);
@@ -1498,6 +1501,7 @@ return '<button type="button" class="et' + (mia ? ' yo2' : '') + '" style="--c:'
 '<div class="rk" style="--c:#ff3b5c" data-tab="PENDIENTE"><span>Pendiente por cobrar</span><b>' + pesos(r.pendientesCobro.valor || 0) + '</b><small>' + nOrd(r.pendientesCobro.cantidad) + ' sin pagar</small></div>' +
 '<div class="rk" style="--c:#6366f1" data-tab="POR_FACTURAR"><span>Por facturar en Siigo</span><b>' + pesos(r.dinero.porFacturar) + '</b><small>' + nOrd(r.dinero.nPorFacturar) + '</small></div></div>' : '') +
 '<div class="seccion">3 · La agenda <em>quién va a dónde hoy y mañana</em></div>' +
+(sinPrestar.length ? '<div id="tSinPrestar"></div>' : '') +
 ((r.enCurso || []).length ? '<div id="tCurso"></div>' : '') +
 '<div class="rejilla"><div id="tHoy"></div><div id="tManana"></div></div>' +
 (puede('cerrarOficina') && r.enPausa.length ? '<div id="tPausa"></div>' : '') +
@@ -1531,6 +1535,11 @@ columnas: [COL.numero, { t: 'Hora', k: 'fechaProgramada', fmt: function (o) { re
 var diaCorto = function (d) { return fechaAmable(d).replace(/^(Hoy|Mañana)$/, function () { return Number(String(d).slice(8, 10)) + ' ' + MESES_CAL[Number(String(d).slice(5, 7)) - 1].slice(0, 3); }); };
 mini('tHoy', '<i class="pto" style="--c:#0f1d2e"></i>Servicios de hoy <em>· ' + esc(diaCorto(r.fechaHoy)) + '</em>', r.hoy, 'No hay servicios programados para hoy.');
 mini('tManana', '<i class="pto"></i>Servicios de mañana <em>· ' + esc(diaCorto(r.fechaManana)) + '</em>', r.manana, 'No hay servicios programados para mañana.');
+if ($('tSinPrestar')) {
+tablaSiigo($('tSinPrestar'), { filas: sinPrestar, buscar: false, porPagina: 25, sinPie: true, alClic: function (o) { ir('orden/' + o.id); },
+herramientas: '<h2><i class="pto" style="--c:#e5484d"></i>Quedaron sin prestar <em>· ' + sinPrestar.length + '</em></h2><p class="gris" style="margin:0">Se programaron, les pasó la fecha y nadie las inició. Ábrala y póngale fecha nueva con Editar, o anúlela si el cliente ya no quiere el servicio.</p>',
+columnas: [COL.numero, { t: 'Le tocaba', k: 'fechaProgramada', fmt: function (o) { return '<span style="white-space:nowrap">' + esc(fechaAmable(String(o.fechaProgramada).slice(0, 10))) + '</span><div>' + marcaVencida(o) + '</div>'; } }, COL.cliente, COL.tecnico] });
+}
 if ($('tCurso')) {
 var nViejas = r.enCurso.filter(function (o) { return o.inicioJornada && o.inicioJornada.slice(0, 10) < hoyISO(0); }).length;
 tablaSiigo($('tCurso'), { filas: r.enCurso, buscar: false, porPagina: 25, sinPie: true, alClic: function (o) { ir('orden/' + o.id); },
@@ -4773,7 +4782,7 @@ var color = { EN_CURSO: '#f59e0b', EN_PAUSA: '#a855f7', CERRADA_TECNICO: '#20d38
 var hora = horaTexto(o.fechaProgramada);
 var chip = o.estado === 'EN_CURSO' ? '<span class="tchip curso">En curso' + (paso >= 0 ? ' · paso ' + (paso + 1) + ' de ' + pasos.length : '') + '</span>'
 : o.estado === 'PROGRAMADA' ? '<span class="tchip">' + esc(o.dia && o.dia !== hoyISO(0) ? fechaAmable(o.fechaProgramada) : hora || 'Sin hora') + '</span>' : chipEstado(o.estado);
-var marcas = marcasOrden(o) + (atrasada ? '<span class="marca perm">Atrasada</span>' : '') + (o.porEnviar ? '<span class="marca conf">' + o.porEnviar + ' por enviar</span>' : '');
+var marcas = marcasOrden(o).replace(/<span class="marca venc"[^>]*>Sin prestar[^<]*<\/span>/, '') + (atrasada ? '<span class="marca perm">Atrasada</span>' : '') + (o.porEnviar ? '<span class="marca conf">' + o.porEnviar + ' por enviar</span>' : '');
 return '<div class="tarjeta orden-card tcard" style="--c:' + color + '" data-ods="' + esc(o.id) + '">' +
 '<div class="linea"><b class="tid">' + esc(o.id) + '</b>' + chip + '</div>' +
 (marcas ? '<div class="tmarcas">' + marcas + '</div>' : '') +
@@ -4849,7 +4858,7 @@ return '<p class="gris">' + esc(h.fecha) + ' · ' + esc(h.numero) + ' · ' + esc
 var antesDeIr = antesBox + infoServ;
 var cabeza =
 '<div class="tarjeta tcliente tcard" style="--c:#0a6cff"><div class="linea" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">' + esc(d.id) + '</h2>' + chipEstado(d.estado) + '</div>' +
-(marcasOrden(d) ? '<div style="margin:6px 0">' + marcasOrden(d) + '</div>' : '') +
+(marcasOrden(d).replace(/<span class="marca venc"[^>]*>Sin prestar[^<]*<\/span>/, '') ? '<div style="margin:6px 0">' + marcasOrden(d).replace(/<span class="marca venc"[^>]*>Sin prestar[^<]*<\/span>/, '') + '</div>' : '') +
 '<div class="tcli">' + esc(d.cliente) + '</div><div class="tdir"><b>' + esc(d.sede) + '</b>' + (d.direccion ? ' · ' + esc([d.direccion, d.barrio, d.ciudad].filter(Boolean).join(', ')) : '') + '</div>' +
 (d.contacto || d.telefono ? '<div class="gris">Contacto: ' + esc(d.contacto) + ' ' + esc(d.telefono) + '</div>' : '') +
 rapidos(d.telefono, d.direccion, d.ciudad, true) +
