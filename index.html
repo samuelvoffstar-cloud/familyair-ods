@@ -1233,7 +1233,7 @@ if (g) { guardarLocal(claveNotifVistas(), g.items.map(function (x) { return x.id
 var NOTIF_ESTILO = {
 revision: ['#0bb5d8', 'revision'], liquidacion: ['#ff3d8b', 'liquidacion'], nuevas: ['#0a6cff', 'ordenes'],
 pausasVencidas: ['#8b5cf6', 'retorno'], jornadaAbierta: ['#e5484d', 'alerta'], confirmarVencidas: ['#e5484d', 'alerta'], segundoRec: ['#f59e0b', 'calendario'], llamarCliente: ['#0a6cff', 'clientes'], proponerAnular: ['#e5484d', 'alerta'], recordarMant: ['#12b886', 'calendario'], porConfirmar: ['#a855f7', 'calendario'],
-visitas: ['#12b886', 'calendario'], permisos: ['#0a6cff', 'alerta'], sinTecnico: ['#f59e0b', 'clientes'], sinPrestar: ['#e5484d', 'alerta'], sinFecha: ['#f97316', 'calendario'], cobroViejo: ['#e5484d', 'alerta'],
+visitas: ['#12b886', 'calendario'], permisos: ['#0a6cff', 'alerta'], sinTecnico: ['#f59e0b', 'clientes'], sinPrestar: ['#e5484d', 'alerta'], sinFecha: ['#f97316', 'calendario'], cobroViejo: ['#e5484d', 'alerta'], pasarFactura: ['#6366f1', 'cobro'],
 anuladas: ['#e5484d', 'alerta'], esperandoOC: ['#f59e0b', 'cobro'], porFacturar: ['#6366f1', 'cobro'], catalogo: ['#5f6b79', 'herramienta'], prospectos: ['#ff7a1a', 'prospectos'], prospIA: ['#ff7a1a', 'prospectos']
 };
 function pintarPanelNotif(cargandoPanel) {
@@ -1469,18 +1469,27 @@ var bor = leerLocal('fa_borrador_orden_' + SES.usuario);
 var nomBor = bor && bor.datos && bor.datos.idCliente ? (AD.clientes.filter(function (x) { return x.id === bor.datos.idCliente; })[0] || {}).nombre : '';
 var conValor = r.pendientesCobro.valor !== null && r.pendientesCobro.valor !== undefined;
 var primero = function (l) { return l[0] ? l[0].id + ' · ' + l[0].cliente : ''; };
+var textoPorCobrar = function (p, conV) {
+if (!conV || !p.cantidad) return 'Registre el pago o pase a facturar.';
+var d = p.directo || { cantidad: 0, valor: 0 }, f = p.factura || { cantidad: 0, valor: 0, esperandoOC: 0 };
+var partes = [];
+if (d.cantidad) partes.push(pesos(d.valor) + ' por cobrar directo (' + d.cantidad + ')');
+if (f.cantidad) partes.push(pesos(f.valor) + ' con factura electrónica (' + f.cantidad + (f.esperandoOC ? '; ' + f.esperandoOC + ' esperando OC' : '') + ')');
+if (partes.length < 2) return pesos(p.valor) + ' en ' + nOrd(p.cantidad) + ' sin cobrar' + (f.cantidad ? ', con factura electrónica' + (f.esperandoOC ? ' (' + f.esperandoOC + ' esperando OC)' : '') : '') + '.';
+return pesos(p.valor) + ' en ' + nOrd(p.cantidad) + ' sin cobrar: ' + partes.join(' y ') + '.';
+};
 var toca = [];
 var sinPrestar = puede('asignar') ? (r.sinPrestar || []) : [];
 var jorViejas = (r.enCurso || []).filter(function (o) { return o.inicioJornada && o.inicioJornada.slice(0, 10) < hoyISO(0); });
 if (jorViejas.length) toca.push(['#e5484d', jorViejas.length, jorViejas.length === 1 ? 'Jornada abierta desde otro día' : 'Jornadas abiertas desde otro día', 'El técnico no pausó ni cerró y las horas siguen corriendo. ' + primero(jorViejas) + '.', 'Ver →', '#tCurso']);
 var sinFecha = puede('asignar') ? (r.sinFecha || []) : [];
-if (sinFecha.length) toca.push(['#f97316', sinFecha.length, sinFecha.length === 1 ? 'Programada sin fecha' : 'Programadas sin fecha', 'Están confirmadas pero no tienen día. Póngales fecha en Editar. ' + primero(sinFecha) + '.', 'Ver →', '#tSinFecha']);
+if (sinFecha.length) toca.push(['#f97316', sinFecha.length, sinFecha.length === 1 ? 'Programada sin fecha' : 'Programadas sin fecha', 'Están confirmadas pero no tienen día. Póngales fecha en Editar. ' + primero(sinFecha) + (sinFecha[0].enRetorno ? ' (retorno' + (sinFecha[0].retornos ? ' ' + sinFecha[0].retornos : '') + ')' : '') + '.', 'Ver →', '#tSinFecha']);
 var pVenc = puede('cerrarOficina') ? (r.pausasVencidas || []) : [], idsPV = pVenc.map(function (o) { return o.id; });
 if (pVenc.length) toca.push(['#e5484d', pVenc.length, pVenc.length === 1 ? 'Pausa por reprogramar' : 'Pausas por reprogramar', 'La fecha para retomar ya pasó o no tiene. El técnico no la ve: póngale fecha nueva en Editar. ' + primero(pVenc) + '.', 'Ver →', '#tPausa']);
 if (sinPrestar.length) toca.push(['#e5484d', sinPrestar.length, sinPrestar.length === 1 ? 'Quedó sin prestar' : 'Quedaron sin prestar', 'Les pasó la fecha y siguen programadas. Reprográmelas o anúlelas. ' + primero(sinPrestar) + '.', 'Ver →', '#tSinPrestar']);
 if (puede('revisar') && nRev) toca.push(['#06b6d4', nRev, nRev === 1 ? 'Orden por revisar' : 'Órdenes por revisar', 'Cerradas por los técnicos. Revise fotos, firma y trabajo.', 'Revisar ahora →', 'revision']);
 if (puede('liquidar') && nLiq) toca.push(['#ec4899', nLiq, nLiq === 1 ? 'Orden por liquidar' : 'Órdenes por liquidar', 'Revisadas, esperan sus valores.', 'Liquidar →', 'liquidacion']);
-if (puede('cobrar') && c.LIQUIDADA) toca.push(['#ff3b5c', c.LIQUIDADA, 'Por cobrar', (conValor && r.pendientesCobro.cantidad ? pesos(r.pendientesCobro.valor) + ' pendientes en ' + nOrd(r.pendientesCobro.cantidad) + ' sin pagar.' : 'Registre el pago o pase a facturar.') + ((r.cobroViejo || []).length ? ' ' + r.cobroViejo.length + ' con más de 30 días: ' + primero(r.cobroViejo) + '.' : ''), 'Ir a cobrar →', 'cobro']);
+if (puede('cobrar') && c.LIQUIDADA) toca.push(['#ff3b5c', c.LIQUIDADA, 'Por cobrar', textoPorCobrar(r.pendientesCobro, conValor) + ((r.cobroViejo || []).length ? ' ' + r.cobroViejo.length + ' con más de 30 días: ' + primero(r.cobroViejo) + '.' : ''), 'Ir a cobrar →', 'cobro']);
 if (puede('cobrar') && c.POR_FACTURAR) toca.push(['#6366f1', c.POR_FACTURAR, 'Por facturar en Siigo', 'Envíelas a Siigo o vincule la factura.', 'Facturar →', 'cobro']);
 if (puede('asignar') && r.sinTecnico.length) toca.push(['#f59e0b', r.sinTecnico.length, r.sinTecnico.length === 1 ? 'Orden sin técnico' : 'Órdenes sin técnico', primero(r.sinTecnico) + '.', 'Asignar →', '#aSinTec']);
 if (puede('recordar') && r.porConfirmar.length) toca.push(['#8b5cf6', r.porConfirmar.length, 'Por confirmar con el cliente', 'Pregúntele al cliente si le sirve la fecha. ' + primero(r.porConfirmar) + '.', 'Ver →', '#aConf']);
@@ -1507,7 +1516,7 @@ return '<button type="button" class="et' + (mia ? ' yo2' : '') + '" style="--c:'
 }).join('') + '</div>' +
 (r.dinero ? '<div class="res tres" style="margin-top:16px">' +
 '<div class="rk az" data-tab="COMPLETADAS"><span>Cobrado en ' + esc(MESES_CAL[Number(hoyISO(0).slice(5, 7)) - 1]) + '</span><b>' + pesos(r.dinero.cobradoMes) + '</b><small>' + nOrd(r.dinero.nCobradoMes) + ' completadas</small></div>' +
-'<div class="rk" style="--c:#ff3b5c" data-tab="PENDIENTE"><span>Pendiente por cobrar</span><b>' + pesos(r.pendientesCobro.valor || 0) + '</b><small>' + nOrd(r.pendientesCobro.cantidad) + ' sin pagar</small></div>' +
+'<div class="rk" style="--c:#ff3b5c" data-tab="PENDIENTE"><span>Pendiente por cobrar</span><b>' + pesos(r.pendientesCobro.valor || 0) + '</b><small>' + nOrd(r.pendientesCobro.cantidad) + ' sin pagar' + (r.pendientesCobro.factura && r.pendientesCobro.factura.cantidad ? ' · ' + pesos(r.pendientesCobro.directo.valor) + ' directo, ' + pesos(r.pendientesCobro.factura.valor) + ' con factura' : '') + '</small></div>' +
 '<div class="rk" style="--c:#6366f1" data-tab="POR_FACTURAR"><span>Por facturar en Siigo</span><b>' + pesos(r.dinero.porFacturar) + '</b><small>' + nOrd(r.dinero.nPorFacturar) + '</small></div></div>' : '') +
 '<div class="seccion">3 · La agenda <em>quién va a dónde hoy y mañana</em></div>' +
 (sinPrestar.length ? '<div id="tSinPrestar"></div>' : '') +
