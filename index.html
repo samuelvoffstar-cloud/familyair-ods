@@ -1787,7 +1787,8 @@ cont.innerHTML = franja +
 '<div class="tarjeta"><h2>' + ic('mapa') + '1 · Cliente y lugar</h2><dl class="datos">' +
 dato('Cliente', '<a href="#cliente/' + encodeURIComponent(d.idCliente) + '"><b>' + esc(d.cliente) + '</b></a>') + dato('NIT / CC', esc(d.nit)) +
 dato('Sede', esc(d.sede)) + dato('Dirección', '<a href="' + urlMaps(d.direccion, d.ciudad) + '" target="_blank">' + esc([d.direccion, d.barrio, d.ciudad].filter(Boolean).join(', ')) + '</a>') +
-(d.sedesExtra || []).map(function (s, i) { return dato('Sede ' + (i + 2), esc(s.nombre) + '<br><a href="' + urlMaps(s.direccion, s.ciudad) + '" target="_blank">' + esc([s.direccion, s.barrio, s.ciudad].filter(Boolean).join(', ')) + '</a>'); }).join('') +
+(d.indicaciones ? dato('Indicaciones', esc(d.indicaciones)) : '') +
+(d.sedesExtra || []).map(function (s, i) { return dato('Sede ' + (i + 2), esc(s.nombre) + '<br><a href="' + urlMaps(s.direccion, s.ciudad) + '" target="_blank">' + esc([s.direccion, s.barrio, s.ciudad].filter(Boolean).join(', ')) + '</a>' + (s.indicaciones ? '<br><span class="gris">' + esc(s.indicaciones) + '</span>' : '')); }).join('') +
 dato('Contacto', esc(d.contacto) + (d.telefono ? ' · <a href="tel:' + esc(telLimpio(d.telefono)) + '">' + esc(d.telefono) + '</a> · ' + enlaceWhatsapp(d.telefono) : '')) +
 (d.recordatorio && d.recordatorio.hecho ? dato(d.recordatorio.tipo === 'MANT' ? 'Mantenimiento recordado' : 'Visita recordada', esc(d.recordatorio.hecho)) : '') +
 dato('Equipos', d.equipos.map(esc).join('<br>') || '<span class="gris">Sin equipos</span>') + '</dl></div>' +
@@ -2664,7 +2665,7 @@ fichasPrevias = [];
 function pintarSede(equiposSel) {
 var s = F.sedes[Number($('oSede').value)]; F.sede = s || null;
 if (!s) { $('oSedeInfo').textContent = ''; $('oEquipos').innerHTML = '<p class="gris">El cliente no tiene sedes. Agregue una con el botón +.</p>'; return; }
-$('oSedeInfo').innerHTML = esc([s.direccion, s.barrio, s.ciudad].filter(Boolean).join(', ')) + (s.contacto ? '<br>Contacto: ' + esc(s.contacto) + ' ' + esc(s.telefono) : '') +
+$('oSedeInfo').innerHTML = esc([s.direccion, s.barrio, s.ciudad].filter(Boolean).join(', ')) + (s.indicaciones ? '<br>' + esc(s.indicaciones) : '') + (s.contacto ? '<br>Contacto: ' + esc(s.contacto) + ' ' + esc(s.telefono) : '') +
 (puede('clientes') ? ' <button class="link" type="button" id="oEditContacto">' + (s.contacto ? 'Editar dirección y contacto' : 'Agregar contacto') + '</button>' : '');
 if ($('oEditContacto')) $('oEditContacto').onclick = function () { modalSede(F.cliente.id, function () { recargarCliente(); }, s); };
 var otraSede = F.sedeId !== s.id; F.sedeId = s.id;
@@ -2873,7 +2874,9 @@ function camposSede(s) {
 s = s || {};
 return '<div class="fila"><div><label>Nombre de la sede</label><input data-sd="nombre" value="' + esc(s.nombre || 'Principal') + '"></div><div><label>Dirección *</label><input data-sd="direccion" value="' + esc(s.direccion || '') + '"></div>' +
 '<div><label>Barrio</label><input data-sd="barrio" value="' + esc(s.barrio || '') + '"></div><div><label>Ciudad</label><input data-sd="ciudad" value="' + esc(s.ciudad || 'Medellín') + '"></div>' +
-'<div><label>Contacto</label><input data-sd="contacto" value="' + esc(s.contacto || '') + '"></div><div><label>Teléfono</label><input data-sd="telefono" value="' + esc(s.telefono || '') + '"></div></div>';
+'<div><label>Contacto</label><input data-sd="contacto" value="' + esc(s.contacto || '') + '"></div><div><label>Teléfono</label><input data-sd="telefono" value="' + esc(s.telefono || '') + '"></div>' +
+'<div style="grid-column:1/-1"><label>Indicaciones de la dirección</label><textarea data-sd="indicaciones" rows="2" maxlength="500" placeholder="Ej: Urbanización Los Pinos, torre 3, apto 502. Entrar por la portería de la calle 10.">' + esc(s.indicaciones || '') + '</textarea>' +
+'<p class="gris" style="margin:4px 0 0;font-size:12.5px">Las ve el técnico y salen en la orden de servicio.</p></div></div>';
 }
 function leerSede(raiz) { var s = {}; $$('[data-sd]', raiz).forEach(function (i) { s[i.getAttribute('data-sd')] = i.value.trim(); }); return s; }
 
@@ -2941,7 +2944,7 @@ listo(r);
 }
 
 function modalSede(idCliente, listo, sede) {
-var m = modal(sede ? 'Editar sede ' + sede.id : 'Sede nueva', '<div id="sdCampos">' + camposSede(sede) + '</div>' + (sede ? '<label>Observaciones</label><textarea data-sd="observaciones">' + esc(sede.observaciones || '') + '</textarea>' : '') + '<div class="acciones der"><button id="sdGuardar">Guardar sede</button></div><p id="sdMsg"></p>', 760);
+var m = modal(sede ? 'Editar sede ' + sede.id : 'Sede nueva', '<div id="sdCampos">' + camposSede(sede) + '</div>' + (sede ? '<label>Notas internas de la sede (solo oficina)</label><textarea data-sd="observaciones">' + esc(sede.observaciones || '') + '</textarea>' : '') + '<div class="acciones der"><button id="sdGuardar">Guardar sede</button></div><p id="sdMsg"></p>', 760);
 m.querySelector('#sdGuardar').onclick = function () {
 var bt = this; bt.disabled = true;
 var s = leerSede(m);
@@ -4510,7 +4513,7 @@ c.sedes.map(function (s, i) {
 return '<div class="tarjeta"><h2 style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' + esc(s.nombre) + ' <span class="gris">' + esc(s.id) + '</span>' +
 (puede('clientes') ? '<button class="link" data-esede="' + i + '">Editar sede</button>' + (c.sedes.length > 1 ? '<button class="link link-peligro" data-dsede="' + i + '">Eliminar sede</button>' : '') + '<button class="link" data-neq="' + i + '">+ Equipo</button>' : '') +
 (puede('crear') ? '<button class="link" data-csede="' + i + '">Crear ODS en esta sede</button>' : '') + '</h2>' +
-'<p style="margin-top:0">' + esc([s.direccion, s.barrio, s.ciudad].filter(Boolean).join(', ')) + (s.contacto ? '<br>Contacto: ' + esc(s.contacto) + ' ' + esc(s.telefono) : '') +
+'<p style="margin-top:0">' + esc([s.direccion, s.barrio, s.ciudad].filter(Boolean).join(', ')) + (s.indicaciones ? '<br><span class="gris">' + esc(s.indicaciones) + '</span>' : '') + (s.contacto ? '<br>Contacto: ' + esc(s.contacto) + ' ' + esc(s.telefono) : '') +
 (puede('clientes') ? ' <button class="link" data-esede="' + i + '">' + (s.contacto ? 'Editar dirección y contacto' : 'Agregar contacto') + '</button>' : '') + '</p>' +
 (s.equipos.length ? '<table><thead><tr><th>Equipo</th><th class="ocultar-movil">Seriales</th><th class="ocultar-movil">Frecuencia</th><th>Último servicio</th><th></th></tr></thead><tbody>' + s.equipos.map(function (e, j) {
 return '<tr><td>' + esc(e.texto) + '</td><td class="ocultar-movil">' + [e.serial ? 'Evap. ' + esc(e.serial) : '', e.serialCond ? 'Cond. ' + esc(e.serialCond) : ''].filter(Boolean).join('<br>') + '</td><td class="ocultar-movil">' + (e.frecuencia ? 'Cada ' + esc(e.frecuencia) + ' meses' : '') + '</td><td>' + esc(e.ultimo) + '</td><td>' + (puede('clientes') ? '<span class="eq-acc"><button class="link" data-eeq="' + i + '|' + j + '">Editar</button><button class="link link-peligro" data-deq="' + i + '|' + j + '">Eliminar</button></span>' : '') + '</td></tr>';
@@ -4893,10 +4896,11 @@ var cabeza =
 '<div class="tarjeta tcliente tcard" style="--c:#0a6cff"><div class="linea" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">' + esc(d.id) + '</h2>' + chipEstado(d.estado) + '</div>' +
 (marcasOrden(d).replace(/<span class="marca venc"[^>]*>Sin prestar[^<]*<\/span>/, '') ? '<div style="margin:6px 0">' + marcasOrden(d).replace(/<span class="marca venc"[^>]*>Sin prestar[^<]*<\/span>/, '') + '</div>' : '') +
 '<div class="tcli">' + esc(d.cliente) + '</div><div class="tdir"><b>' + esc(d.sede) + '</b>' + (d.direccion ? ' · ' + esc([d.direccion, d.barrio, d.ciudad].filter(Boolean).join(', ')) : '') + '</div>' +
+(d.indicaciones ? '<div class="tdir" style="font-weight:800">' + esc(d.indicaciones) + '</div>' : '') +
 (d.contacto || d.telefono ? '<div class="gris">Contacto: ' + esc(d.contacto) + ' ' + esc(d.telefono) + '</div>' : '') +
 rapidos(d.telefono, d.direccion, d.ciudad, true) +
 (d.sedesExtra || []).map(function (s, i) {
-return '<div class="sede-extra"><b>Sede ' + (i + 2) + ': ' + esc(s.nombre) + '</b><div>' + esc([s.direccion, s.barrio, s.ciudad].filter(Boolean).join(', ')) + '</div>' +
+return '<div class="sede-extra"><b>Sede ' + (i + 2) + ': ' + esc(s.nombre) + '</b><div>' + esc([s.direccion, s.barrio, s.ciudad].filter(Boolean).join(', ')) + '</div>' + (s.indicaciones ? '<div style="font-weight:800">' + esc(s.indicaciones) + '</div>' : '') +
 (s.contacto || s.telefono ? '<div class="gris">Contacto: ' + esc(s.contacto) + ' ' + esc(s.telefono) + '</div>' : '') + rapidos(s.telefono, s.direccion, s.ciudad, false) + '</div>';
 }).join('') +
 (activa ? infoServ : antesDeIr) + '</div>' +
