@@ -4399,6 +4399,7 @@ return api('informePrellenar', d.idCliente, d.odsIds || []).then(function (p) { 
 }).catch(function (e) { errorEn(cont, e); });
 }
 
+var MAX_FOTOS_INF = 40; // igual a MAX_FOTOS_INFORME_ de Informes.gs
 function formInforme(d) {
 var cont = pagina(d.nuevo ? 'Nuevo informe técnico' : d.numero, '', '<a href="#informes">Informes técnicos</a> / ' + esc(d.numero));
 var ta = function (id, t, v, alto) { return '<label>' + esc(t) + '</label><textarea id="' + id + '" style="min-height:' + (alto || 90) + 'px">' + esc(v || '') + '</textarea>'; };
@@ -4415,7 +4416,7 @@ ta('ifAnte', 'Antecedentes (qué reportó el cliente y quién hizo la visita)', 
 '<div class="tarjeta"><h2>Pruebas, análisis y conclusión</h2>' + ta('ifPruebas', 'Pruebas de funcionamiento y entrega (una por línea)', d.pruebas) +
 '<label>Estado final</label><input id="ifEstado" value="' + esc(d.estadoFinal) + '">' +
 ta('ifAnalisis', 'Análisis técnico (un punto por línea)', d.analisis, 110) + ta('ifConcl', 'Conclusión (un punto por línea)', d.conclusion, 110) + ta('ifRecom', 'Recomendaciones preventivas (una por línea)', d.recomendaciones) + '</div>' +
-'<div class="tarjeta"><h2>Evidencias</h2><p class="gris">Escoja las fotos que van en el informe (hasta 16).</p><div class="fotos" id="ifFotos"></div></div>' +
+'<div class="tarjeta"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><h2 style="margin:0">Evidencias <span class="estado" id="ifCuenta" style="--c:#0a6cff;vertical-align:3px;margin-left:6px"></span></h2><button class="sec" id="ifTodas" type="button" hidden></button></div><p class="gris">Escoja las fotos que van en el informe (hasta ' + MAX_FOTOS_INF + ').</p><p class="gris" id="ifAvisoFotos" hidden></p><div class="fotos" id="ifFotos"></div></div>' +
 '<div class="tarjeta"><h2>Elaborado por</h2><div class="fila"><div><label>Nombre</label><input id="ifElab" value="' + esc(d.elaboradoNombre) + '"></div><div><label>Cargo</label><input id="ifCargo" value="' + esc(d.elaboradoCargo) + '"></div></div></div>' +
 '<div class="acciones der"><span id="ifLinks"></span><button id="ifGenerar">' + (d.nuevo ? 'Generar informe' : 'Guardar y regenerar') + '</button></div><p id="ifMsg" style="text-align:right"></p>';
 if (d.pdfId) $('ifLinks').innerHTML = '<a href="' + urlDrive(d.pdfId) + '" target="_blank">Abrir PDF</a> · <a href="' + urlDoc(d.docId) + '" target="_blank">Editar en Google Docs</a> ';
@@ -4438,6 +4439,33 @@ var disp = d.fotosDisponibles || [];
 $('ifFotos').innerHTML = disp.length ? disp.map(function (x) {
 return '<label class="sel" title="' + esc(x.ods + ' ' + x.tipo) + '"><input type="checkbox" value="' + esc(x.id) + '"' + ((d.fotos || []).indexOf(x.id) >= 0 ? ' checked' : '') + '><img src="' + miniDrive(x.id) + '" alt="' + esc(('Foto ' + (x.tipo || '') + ' ' + (x.ods || '')).trim()) + '" loading="lazy"></label>';
 }).join('') : '<span class="gris">Las órdenes escogidas no tienen fotos.</span>';
+var casillas = $$('#ifFotos input[type=checkbox]');
+function marcadas() { return casillas.filter(function (x) { return x.checked; }).length; }
+function pintarFotosSel() {
+var n = marcadas(), lleno = n >= MAX_FOTOS_INF;
+casillas.forEach(function (x) { x.disabled = lleno && !x.checked; x.closest('label').style.opacity = x.disabled ? '.45' : ''; });
+$('ifCuenta').textContent = n + ' de ' + Math.min(MAX_FOTOS_INF, casillas.length) + ' fotos';
+$('ifCuenta').style.display = casillas.length ? '' : 'none';
+var todas = casillas.length && n >= Math.min(MAX_FOTOS_INF, casillas.length);
+$('ifTodas').hidden = !casillas.length;
+$('ifTodas').textContent = todas ? 'Quitar todas' : 'Seleccionar todas';
+if (!lleno || casillas.length <= MAX_FOTOS_INF) $('ifAvisoFotos').hidden = true;
+}
+casillas.forEach(function (x) { x.onchange = pintarFotosSel; });
+$('ifTodas').onclick = function () {
+var todas = marcadas() >= Math.min(MAX_FOTOS_INF, casillas.length);
+if (todas) casillas.forEach(function (x) { x.checked = false; });
+else {
+var n = marcadas();
+casillas.forEach(function (x) { if (!x.checked && n < MAX_FOTOS_INF) { x.checked = true; n++; } });
+}
+pintarFotosSel();
+if (!todas && casillas.length > MAX_FOTOS_INF) {
+$('ifAvisoFotos').textContent = 'Se marcaron ' + MAX_FOTOS_INF + ' de ' + casillas.length + ' fotos; quite las que no necesite y marque otras.';
+$('ifAvisoFotos').hidden = false;
+}
+};
+pintarFotosSel();
 $('ifGenerar').onclick = function () {
 var bt = this; bt.disabled = true; $('ifMsg').textContent = 'Generando documento y PDF…';
 var datos = {
@@ -4446,7 +4474,7 @@ titulo: $('ifTitulo').value.trim(), dirigidoNombre: $('ifDirNom').value.trim(), 
 objetivo: $('ifObjetivo').value, ficha: { cliente: $('ifCli').value, ubicacion: $('ifUbi').value, equipo: $('ifEq').value, modelo: $('ifMod').value },
 antecedentes: $('ifAnte').value, intervenciones: inter, pruebas: $('ifPruebas').value, estadoFinal: $('ifEstado').value,
 analisis: $('ifAnalisis').value, conclusion: $('ifConcl').value, recomendaciones: $('ifRecom').value,
-fotos: $$('#ifFotos input:checked').map(function (x) { return x.value; }).slice(0, 16),
+fotos: $$('#ifFotos input:checked').map(function (x) { return x.value; }).slice(0, MAX_FOTOS_INF),
 elaboradoNombre: $('ifElab').value.trim(), elaboradoCargo: $('ifCargo').value.trim()
 };
 api('informeGenerar', datos).then(function (r) {
