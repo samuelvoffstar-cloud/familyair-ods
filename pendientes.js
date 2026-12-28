@@ -26,7 +26,9 @@ alerta: I('<path d="M12 4l9 15.5H3z"/><path d="M12 10v4M12 17v.2"/>'), cerrarX: 
 flecha: I('<path d="M15 6l-6 6 6 6"/>'), flechaD: I('<path d="M9 6l6 6-6 6"/>'),
 candado: I('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>'),
 historia: I('<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4l3 2"/>'),
-portada: I('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17"/>')
+portada: I('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17"/>'),
+ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4L18 8"/></svg>',
+arriba: I('<path d="M12 19V5M6 11l6-6 6 6"/>'), abajo: I('<path d="M12 5v14M6 13l6 6 6-6"/>')
 };
 var COLOR_COL = { POR_HACER: '#0a6cff', EN_PROCESO: '#f08c00', ESPERANDO: '#8b5cf6', HECHO: '#12b886' };
 
@@ -39,7 +41,7 @@ st.textContent =
 'button.pd-lnk{background:none;border:none;box-shadow:none;padding:2px 4px;color:#5f6b79;font-weight:800;font-size:13px;display:inline-flex;gap:6px;align-items:center}button.pd-lnk:hover{color:#0a5bd6}button.pd-lnk svg{width:15px;height:15px}' +
 'button.pd-chip{border:1px solid var(--borde-v);background:var(--vidrio);color:#2b3a4b;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:800;box-shadow:none;display:inline-flex;gap:6px;align-items:center}button.pd-chip:hover{background:#eef4fc}' +
 'button.pd-chip.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#1fb6ff,#0a6cff 55%,#0047e0)}button.pd-chip svg{width:15px;height:15px}' +
-'.pd-tab{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:20px;align-items:start;overflow-x:auto;padding:2px 2px 14px}' +
+'.pd-tab{display:grid;grid-template-columns:repeat(var(--n,4),minmax(250px,1fr));gap:20px;align-items:start;overflow-x:auto;padding:2px 2px 14px}' +
 '.pd-col{--c:#0a6cff;background:var(--vidrio);border:1px solid var(--borde-v);border-top:4px solid var(--c);border-radius:20px;padding:12px 14px 10px;min-height:120px;display:flex;flex-direction:column;box-shadow:var(--sombra-v)}' +
 '.pd-col.sobre{background:#eaf2fd;border-color:#9cc3f5;border-top-color:var(--c)}.pd-ch{display:flex;align-items:center;gap:9px;padding:4px 4px 12px}.pd-ch:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}' +
 '.pd-ch b{font-size:17px;font-weight:900}.pd-ch .n{font-size:12.5px;font-weight:800;color:#2b3a4b;background:#eef2f7;border-radius:999px;min-width:24px;text-align:center;padding:2px 7px}' +
@@ -50,6 +52,12 @@ st.textContent =
 '.pd-hueco{border:2px dashed #9cc3f5;border-radius:16px;background:rgba(10,108,255,.05)}' +
 '.pd-por{height:40px;background-size:cover;background-position:center}.pd-por.img{height:110px}.pd-tc{padding:13px 16px 14px}' +
 '.pd-et{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}.pd-pl{font-style:normal;font-size:12px;font-weight:800;border:1px solid;border-radius:999px;padding:2px 10px;line-height:1.35;display:inline-block}' +
+'.pd-tr{display:flex;gap:9px;align-items:flex-start}.pd-tr .pd-tt{flex:1;min-width:0}' +
+'button.pd-ok{flex:none;width:21px;height:21px;border-radius:50%;border:2px solid #9aa4b1;background:#fff;padding:0;margin-top:1px;box-shadow:none;display:grid;place-items:center;color:transparent;cursor:pointer;transition:background .15s,border-color .15s}' +
+'button.pd-ok svg{width:13px;height:13px}button.pd-ok:hover{border-color:#12b886;color:#12b886}button.pd-ok.si{background:#12b886;border-color:#12b886;color:#fff}' +
+'.pd-t.marcada .pd-tt{color:#5f6b79}.pd-sub button.pd-ok{display:inline-grid;vertical-align:-5px;margin:0 6px 0 0}' +
+'.pd-ce{display:flex;gap:8px;align-items:center;margin-bottom:9px;flex-wrap:wrap}.pd-ce input{flex:1;min-width:150px}.pd-ce .fl{display:flex;gap:2px}' +
+'.pd-colmas{border:2px dashed #cfe0f5;border-radius:20px;min-height:120px;display:flex;align-items:flex-start;justify-content:center;padding-top:18px}.pd-colmas button{background:none;border:none;box-shadow:none;color:#5f6b79;font-weight:800;font-size:15px;display:inline-flex;gap:6px;align-items:center}.pd-colmas button:hover{color:#0a5bd6}' +
 '.pd-tt{font-weight:800;font-size:15px;line-height:1.35;word-wrap:break-word;color:#14283d}.pd-t.hecha .pd-tt{color:#9aa4b1;text-decoration:line-through}' +
 '.pd-me{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;font-size:13px;color:#7a8796;font-weight:700}.pd-me span{display:inline-flex;gap:4px;align-items:center}.pd-me svg{width:14px;height:14px}' +
 '.pd-me .f{border-radius:8px;padding:3px 8px;font-weight:800}.pd-me .f.venc{background:#fde8e8;color:#d92d20}.pd-me .f.hoy{background:#fff1db;color:#e8890c}.pd-me .f.prox{background:#eef2f7;color:#4a5a6c}.pd-me .f.ok{color:#0e9f6e;padding:0}' +
@@ -104,7 +112,7 @@ st.textContent =
 '.pd-ini.contenido{padding-bottom:0;margin-bottom:-6px}.pd-ini .tarjeta{padding:14px 16px}.pd-ini h3{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center}.pd-ini li{list-style:none;padding:4px 0;font-size:14px}.pd-ini ul{margin:0;padding:0}.pd-ini .urg{color:#e5484d;font-weight:700}' +
 '@media(max-width:820px){.pd-m{grid-template-columns:minmax(0,1fr)}.pd-side{flex-direction:row;flex-wrap:wrap}.pd-side .t{width:100%}.pd-side button{flex:1 1 45%}}' +
 '@media(max-width:640px){.pd-bar{gap:8px}.pd-priv{font-size:12px}.pd-bar .tabs2{flex-wrap:nowrap;overflow-x:auto;max-width:100%}.pd-bar .tabs2 button{white-space:nowrap;padding:8px 12px}.pd-busca{max-width:none;min-width:100%}' +
-'.pd-busca{display:none}.pd-priv{flex-direction:column-reverse;align-items:flex-start;gap:4px;margin:6px 0 14px}.pd-priv .der{margin-left:0}.pd-tab{grid-template-columns:repeat(4,86vw);scroll-snap-type:x mandatory;gap:12px;margin:0 -4px;padding:0 4px 80px}.pd-col{scroll-snap-align:center}.pd-d{min-height:58px}.pd-d .ev{font-size:0;height:6px;padding:0}' +
+'.pd-busca{display:none}.pd-priv{flex-direction:column-reverse;align-items:flex-start;gap:4px;margin:6px 0 14px}.pd-priv .der{margin-left:0}.pd-tab{grid-template-columns:repeat(var(--n,4),86vw);scroll-snap-type:x mandatory;gap:12px;margin:0 -4px;padding:0 4px 80px}.pd-col{scroll-snap-align:center}.pd-d{min-height:58px}.pd-d .ev{font-size:0;height:6px;padding:0}' +
 'button.pd-fab{display:inline-flex;position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:50;border-radius:16px;padding:13px 18px;font-weight:900;gap:6px;align-items:center;box-shadow:0 10px 22px -8px rgba(10,108,255,.8)}button.pd-fab svg{width:17px;height:17px}}';
 document.head.appendChild(st);
 
@@ -132,7 +140,7 @@ if (el) { el.style.display = n ? '' : 'none'; el.textContent = n; }
 function progreso(t) { var a = 0, b = 0; t.listas.forEach(function (l) { l.items.forEach(function (i) { b++; if (i.hecho) a++; }); }); return { hechos: a, total: b }; }
 function estadoFecha(t) {
 if (!t.vence) return '';
-if (t.col === 'HECHO') return 'ok';
+if (t.col === 'HECHO' || t.hecha) return 'ok';
 if (t.vence < hoy()) return 'venc';
 if (t.vence === hoy()) return 'hoy';
 return '';
@@ -158,37 +166,151 @@ var n = parseInt(h, 16) || 0, f = function (x) { return Math.round(x * 0.78); };
 return 'rgb(' + f(n >> 16 & 255) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')';
 }
 function pill(nombre, color) { return '<i class="pd-pl" style="color:' + oscuro(color) + ';background:' + rgba(color, 0.1) + ';border-color:' + rgba(color, 0.35) + '">' + esc(nombre) + '</i>'; }
-function pillsTarjeta(t) { return (t.urgente && t.col !== 'HECHO' ? pill('Urgente', '#e5484d') : '') + t.etiquetas.map(function (e) { return pill(e.nombre, e.color); }).join(''); }
+function pillsTarjeta(t) { return (t.urgente && t.col !== 'HECHO' && !t.hecha ? pill('Urgente', '#e5484d') : '') + t.etiquetas.map(function (e) { return pill(e.nombre, e.color); }).join(''); }
 function nombreCreador(t) { return (t.participantes.filter(function (p) { return p.usuario === t.creador; })[0] || {}).nombre || t.creador; }
 function fechaHora(s) { var m = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/.exec(s || ''); return m ? fechaCorta(m[1]) + ' · ' + hora12(m[2]) : esc(s); }
 
 var ARRASTRE = null, MOVIENDO = 0, COLA_MOVER = Promise.resolve(), REPINTAR = false;
-window.pdOcupado = function () { return !!ARRASTRE || MOVIENDO > 0; };
-function poner(r) {
-if (ARRASTRE || MOVIENDO) { REPINTAR = true; cuenta(r); return r; }
-P.datos = r; cuenta(r);
-if ($('pdZona')) pintar();
-if (P.abierta && document.querySelector('.pd-modal')) refrescarModal();
+var SEQ = 0, ULT = {}, PEND = {}, COLA = {}, FALLO = false, SONDEO = null, SONDEANDO = false, PEDIR = [];
+function ocupadas() { for (var k in PEND) if (PEND[k] > 0) return true; return false; }
+window.pdOcupado = function () { return !!ARRASTRE || MOVIENDO > 0 || ocupadas(); };
+var COLS_BASE = COLS.slice();
+function ponerColumnas(cs) {
+if (!cs || !cs.length) return;
+COLS = cs.map(function (c) { return [c.id, c.nombre, c.color]; });
+COLOR_COL = {}; cs.forEach(function (c) { COLOR_COL[c.id] = c.color; });
+}
+function primeraCol() { var c = COLS.filter(function (x) { return x[0] !== 'HECHO'; })[0]; return c ? c[0] : 'HECHO'; }
+function recontar() {
+if (!P.datos) return;
+var h = hoy(), v = 0, d = 0;
+P.datos.tarjetas.forEach(function (t) { if (t.arch || t.col === 'HECHO' || t.hecha || !t.vence) return; if (t.vence < h) v++; else if (t.vence === h) d++; });
+P.datos.vencidas = v; P.datos.deHoy = d; cuenta(P.datos);
+}
+function escribiendoRapida() { var a = document.activeElement; return !!(a && a.closest && a.closest('.pd-rap')); }
+function poner(r, seq) {
+if (!r) return r;
+if (r.columnas) ponerColumnas(r.columnas);
+if (r.parcial && P.datos) {
+var s = seq == null ? SEQ : seq, nueva = function (id) { return (ULT[id] || 0) > s; };
+var porId = {}; P.datos.tarjetas.forEach(function (t, i) { porId[t.id] = i; });
+r.tarjetas.forEach(function (t) {
+if (nueva(t.id)) return;
+var i = porId[t.id];
+if (i != null) {
+var vieja = P.datos.tarjetas[i];
+if (MOVIENDO || ARRASTRE) { t.col = vieja.col; t.orden = vieja.orden; t.arch = vieja.arch; }
+Object.keys(t).forEach(function (k) { vieja[k] = t[k]; }); // el mismo objeto: la ventana abierta sigue apuntando a él
+} else { porId[t.id] = P.datos.tarjetas.length; P.datos.tarjetas.push(t); }
+});
+var quitar = (r.quitar || []).filter(function (id) { return !nueva(id); });
+if (!MOVIENDO && !ARRASTRE) {
+P.datos.tarjetas = P.datos.tarjetas.filter(function (t) { return quitar.indexOf(t.id) < 0 && (r.pos[t.id] || nueva(t.id)); });
+P.datos.tarjetas.forEach(function (t) { var x = r.pos[t.id]; if (x && !nueva(t.id)) { t.col = x[0]; t.orden = x[1]; t.arch = !!x[2]; } });
+} else P.datos.tarjetas = P.datos.tarjetas.filter(function (t) { return quitar.indexOf(t.id) < 0; });
+P.datos.plantillas = r.plantillas; P.datos.hoy = r.hoy;
+} else {
+if (r.parcial) return r; // sin tablero todavía: llega con el siguiente adminPendientes
+P.datos = r;
+}
+if (r.ver) { P.ver = r.ver; P.desde = r.desde; }
+recontar();
+if (ARRASTRE || MOVIENDO) { REPINTAR = true; return r; }
+repintar();
 return r;
 }
+function repintar() {
+if ($('pdZona')) { if (escribiendoRapida()) REPINTAR = true; else pintar(); }
+if (P.abierta && document.querySelector('.pd-modal')) refrescarModal();
+}
+function opTarjeta(id, fn, args, otras) {
+var seq = ++SEQ;
+[id].concat(otras || []).forEach(function (x) { ULT[x] = seq; });
+PEND[id] = (PEND[id] || 0) + 1;
+var p = (COLA[id] || Promise.resolve()).then(function () { return api.apply(null, [fn].concat(args)); });
+COLA[id] = p.then(function () {}, function () {});
+return p.then(function (r) { PEND[id]--; poner(r, seq); terminar(); return r; }, function (e) {
+PEND[id]--; FALLO = true;
+aviso(e.message + ' No quedó guardado.', 0, 'error');
+terminar(); return null;
+});
+}
+function terminar() { if (FALLO && !ocupadas() && !MOVIENDO && !ARRASTRE) { FALLO = false; recargar(); } }
 function llamarYPoner(fn) {
 var args = Array.prototype.slice.call(arguments);
 return api.apply(null, args).then(poner).catch(function (e) { aviso(e.message, 0, 'error'); recargar(); throw e; });
 }
-function recargar() { return api('adminPendientes').then(poner).catch(function () {}); }
+function recargar() { var s = ++SEQ; return api('adminPendientes').then(function (r) { if (SEQ === s || !ocupadas()) poner(r); }).catch(function () {}); }
 function moverServidor(id, col, antesDe, listo) {
 MOVIENDO++;
+var seq = ++SEQ; ULT[id] = seq;
 COLA_MOVER = COLA_MOVER.then(function () { return api('adminTarjetaMover', id, col, antesDe || ''); }).then(function (r) {
 MOVIENDO--;
-if (!MOVIENDO) { REPINTAR = false; if (ARRASTRE) { P.datos = r; cuenta(r); REPINTAR = true; } else poner(r); }
+if (!MOVIENDO) { REPINTAR = false; poner(r, seq); } else poner(Object.assign({}, r, { tarjetas: [] }), seq);
 if (listo) listo(r);
+terminar();
 }, function (e) {
-MOVIENDO--;
+MOVIENDO--; FALLO = true;
 aviso(e.message + ' No quedó guardado.', 0, 'error');
-if (!MOVIENDO && !ARRASTRE) recargar(); else REPINTAR = true;
+terminar();
 });
 }
-function despuesDeSoltar() { if (REPINTAR && !MOVIENDO && !ARRASTRE) { REPINTAR = false; recargar(); } }
+function despuesDeSoltar() { if (REPINTAR && !MOVIENDO && !ARRASTRE) { REPINTAR = false; repintar(); } }
+function sondear() {
+if (!$('pdZona')) { clearInterval(SONDEO); SONDEO = null; return; }
+if (document.hidden || !P.datos || !P.ver || SONDEANDO || ARRASTRE || MOVIENDO || ocupadas()) return;
+var a = document.activeElement;
+if (a && $('pdZona').contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) return;
+SONDEANDO = true;
+var s = SEQ;
+api('adminPendientesCambios', P.ver, P.desde, PEDIR.slice(0, 100)).then(function (r) {
+SONDEANDO = false;
+if (!r || r.igual) return;
+if (SEQ !== s || ocupadas() || MOVIENDO || ARRASTRE) return; // hubo una acción mientras tanto: se pregunta en la próxima
+poner(r, s);
+PEDIR = Object.keys(r.pos || {}).filter(function (id) { return !tarjeta(id); });
+}, function () { SONDEANDO = false; });
+}
+function iniciarSondeo() { if (SONDEO) clearInterval(SONDEO); SONDEO = setInterval(sondear, 20000); }
+document.addEventListener('visibilitychange', function () { if (!document.hidden && SONDEO) setTimeout(sondear, 400); });
+
+function idAzar(n) { var a = 'abcdefghijklmnopqrstuvwxyz0123456789', x = ''; for (var i = 0; i < n; i++) x += a[Math.floor(Math.random() * 36)]; return x; }
+function ahoraTxt() { var d = new Date(); return iso(d) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function yo() { return P.datos.yo; }
+function miNombre() {
+var n = (typeof SES !== 'undefined' && SES && SES.nombre) || '';
+if (!n) P.datos.tarjetas.some(function (t) { return t.participantes.some(function (p) { if (p.usuario === yo()) { n = p.nombre; return true; } return false; }); });
+return n || yo();
+}
+function ordenFinal(col) { var m = 0; P.datos.tarjetas.forEach(function (t) { if (t.col === col && !t.arch && t.orden > m) m = t.orden; }); return m + 1000; }
+function tarjetaLocal(id, titulo, col, extra) {
+var ya = ahoraTxt();
+var t = Object.assign({
+id: id, creador: yo(), esCreador: true, plantilla: false, participantes: [{ usuario: yo(), nombre: miNombre() }],
+titulo: titulo, desc: '', etiquetas: [], urgente: false, inicio: '', vence: '', venceHora: '', aviso: '', repetir: '',
+listas: [], adjuntos: [], portada: '', idCliente: '', idOds: '', comentarios: [], actividad: [{ t: ya, u: yo(), n: miNombre(), txt: 'creó la tarjeta' }],
+hecha: false, col: col, orden: ordenFinal(col), arch: false, hechoEn: '', creada: ya, actualizada: ya
+}, extra || {});
+P.datos.tarjetas.push(t);
+return t;
+}
+function crearTarjeta(titulo, col, extra) {
+var id = 'T-' + idAzar(10), t = tarjetaLocal(id, titulo, col, extra);
+opTarjeta(id, 'adminTarjetaGuardar', ['', Object.assign({ idNuevo: id, titulo: titulo, columna: col }, extra || {})]);
+recontar();
+return t;
+}
+function marcarHecha(t) {
+t.hecha = !t.hecha;
+if (t.hecha) vibrar(10);
+recontar();
+$$('.pd-t[data-id="' + t.id + '"], .pd-fl[data-id="' + t.id + '"]').forEach(function (el) { el.classList.toggle('marcada', t.hecha); var b = el.querySelector('.pd-ok'); if (b) b.classList.toggle('si', t.hecha); var f = el.querySelector('.pd-me'); if (f && t.vence) { var x = document.createElement('div'); x.innerHTML = chipFecha(t); var vieja = f.querySelector('.f'); if (vieja && x.firstChild) f.replaceChild(x.firstChild, vieja); } });
+if (MOD && P.abierta === t.id) pintarModal();
+opTarjeta(t.id, 'adminTarjetaGuardar', [t.id, { hecha: t.hecha }]).then(function (r) {
+if (r && r.repetida) aviso('Se repite: queda para el ' + fechaTxt(r.repetida).toLowerCase() + '.', 0, 'exito');
+});
+}
+function botonHecha(t) { return '<button type="button" class="pd-ok' + (t.hecha ? ' si' : '') + '" data-hecha title="' + (t.hecha ? 'Desmarcar' : 'Marcar como hecha') + '" aria-label="' + (t.hecha ? 'Desmarcar como hecha' : 'Marcar como hecha') + '">' + IC.ok + '</button>'; }
 
 function visibles() {
 var q = plano(P.q || ''), fs = finSemana();
@@ -220,9 +342,10 @@ var tq = null;
 $('pdQ').oninput = function () { var v = this.value; clearTimeout(tq); tq = setTimeout(function () { P.q = v; pintar(); }, 120); };
 $('pdNueva').onclick = function () { menuNueva(this); };
 if (P.datos) pintar();
+iniciarSondeo();
 var pd = api('adminPendientes');
 (P.datos ? pd : pantallaCarga(pd, ABRIENDO.adminPendientes, 'Trayendo sus tarjetas…', null, true)).then(function (d) {
-poner(d);
+if (!P.datos || (!ocupadas() && !MOVIENDO && !ARRASTRE)) poner(d);
 if (P.abierta && tarjeta(P.abierta) && !document.querySelector('.pd-modal')) abrir(P.abierta);
 }).catch(function (e) { if ($('pdZona')) $('pdZona').innerHTML = '<div class="tarjeta"><p class="error">' + esc(e.message) + '</p></div>'; });
 }
@@ -256,7 +379,7 @@ pintarTablero(z);
 
 function chipFecha(t) {
 if (!t.vence) return '';
-if (t.col === 'HECHO') return '<span class="f ok">' + IC.check + esc(rango(t) || fechaCorta(t.vence)) + '</span>';
+if (t.col === 'HECHO' || t.hecha) return '<span class="f ok">' + IC.check + esc(rango(t) || fechaCorta(t.vence)) + '</span>';
 var r = rango(t), ef = estadoFecha(t);
 var txt = r || (t.vence === hoy() ? 'Hoy' : t.vence === dia(1) ? 'Mañana' : fechaCorta(t.vence)) + (t.venceHora && !r ? ' ' + hora12(t.venceHora) : '');
 return '<span class="f ' + (ef || 'prox') + '">' + IC.reloj + esc(txt) + '</span>';
@@ -276,30 +399,31 @@ else if (t.idCliente) me.push('<span class="vin">' + IC.enlace + esc(nombreClien
 if (pr.total) me.push('<span>' + IC.check + pr.hechos + '/' + pr.total + '</span>');
 if (t.adjuntos.length) me.push('<span>' + IC.clip + t.adjuntos.length + '</span>');
 if (t.comentarios.length) me.push('<span>' + IC.coment + t.comentarios.length + '</span>');
-if (t.aviso && t.col !== 'HECHO') me.push('<span title="Con aviso">' + IC.campana + '</span>');
+if (t.aviso && t.col !== 'HECHO' && !t.hecha) me.push('<span title="Con aviso">' + IC.campana + '</span>');
 if (t.repetir) me.push('<span title="Se repite">' + IC.repetir + '</span>');
 if (t.desc && !me.length) me.push('<span title="Tiene descripción">' + IC.texto + '</span>');
 var av = t.participantes.length > 1 ? '<span class="pd-av">' + t.participantes.slice(0, 4).map(function (p) { return '<b style="background:' + colorDe(p.usuario) + '" title="' + esc(p.nombre) + '">' + esc(iniciales(p.nombre)) + '</b>'; }).join('') + '</span>' : '';
 var pl = pillsTarjeta(t);
-return '<div class="pd-t' + (t.col === 'HECHO' ? ' hecha' : '') + '" data-id="' + esc(t.id) + '">' + por + '<div class="pd-tc">' +
+return '<div class="pd-t' + (t.col === 'HECHO' ? ' hecha' : '') + (t.hecha ? ' marcada' : '') + '" data-id="' + esc(t.id) + '">' + por + '<div class="pd-tc">' +
 (pl ? '<div class="pd-et">' + pl + '</div>' : '') +
-'<div class="pd-tt">' + esc(t.titulo) + '</div>' + (me.length || av ? '<div class="pd-me">' + me.join('') + av + '</div>' : '') +
+'<div class="pd-tr">' + (t.col === 'HECHO' ? '' : botonHecha(t)) + '<div class="pd-tt">' + esc(t.titulo) + '</div></div>' + (me.length || av ? '<div class="pd-me">' + me.join('') + av + '</div>' : '') +
 (!t.esCreador && t.participantes.length > 1 ? '<div class="pd-comp">' + IC.gente + 'Compartida por ' + esc(String(nombreCreador(t)).split(' ')[0]) + '</div>' : '') + '</div></div>';
 }
 
 function pintarTablero(z) {
 var l = visibles();
-z.innerHTML = '<div class="pd-tab" id="pdTab">' + COLS.map(function (c) {
+z.innerHTML = '<div class="pd-tab" id="pdTab" style="--n:' + (COLS.length + 1) + '">' + COLS.map(function (c) {
 var en = l.filter(function (t) { return t.col === c[0]; }).sort(function (a, b) { return a.orden - b.orden; });
-return '<div class="pd-col" data-col="' + c[0] + '" style="--c:' + COLOR_COL[c[0]] + '"><div class="pd-ch"><b>' + c[1] + '</b><span class="n">' + en.length + '</span>' +
-'<button class="pd-ib" data-cm="' + c[0] + '" title="Opciones de la columna" aria-label="Opciones de ' + c[1] + '">' + IC.puntos + '</button></div>' +
+return '<div class="pd-col" data-col="' + esc(c[0]) + '" style="--c:' + esc(COLOR_COL[c[0]] || '#0a6cff') + '"><div class="pd-ch"><b>' + esc(c[1]) + '</b><span class="n">' + en.length + '</span>' +
+'<button class="pd-ib" data-cm="' + esc(c[0]) + '" title="Opciones de la columna" aria-label="Opciones de ' + esc(c[1]) + '">' + IC.puntos + '</button></div>' +
 '<div class="pd-cards">' + en.map(htmlTarjeta).join('') + '</div>' +
-(c[0] === 'HECHO' ? '' : '<div class="pd-rapz"><button class="pd-add" data-add="' + c[0] + '">+ Añadir tarjeta</button></div>') + '</div>';
-}).join('') + '</div>' +
-(P.datos.tarjetas.filter(function (t) { return !t.arch; }).length ? '' : '<div class="pd-vacio"><b>Su tablero está vacío.</b><br>Agregue una tarjeta en Por hacer: lo que tiene pendiente, para cuándo y con quién.</div>');
+(c[0] === 'HECHO' ? '' : '<div class="pd-rapz"><button class="pd-add" data-add="' + esc(c[0]) + '">+ Añadir tarjeta</button></div>') + '</div>';
+}).join('') + (COLS.length < 10 ? '<div class="pd-colmas"><button id="pdColMas">' + IC.mas + 'Añadir columna</button></div>' : '') + '</div>' +
+(P.datos.tarjetas.filter(function (t) { return !t.arch; }).length ? '' : '<div class="pd-vacio"><b>Su tablero está vacío.</b><br>Agregue una tarjeta en ' + esc(nomCol(primeraCol())) + ': lo que tiene pendiente, para cuándo y con quién.</div>');
 $$('[data-add]', z).forEach(function (b) { b.onclick = function () { rapida(b); }; });
 $$('[data-cm]', z).forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); menuColumna(b.getAttribute('data-cm'), b); }; });
-$$('.pd-t', z).forEach(function (el) { arrastrable(el); });
+$$('.pd-t', z).forEach(function (el) { conectarTarjeta(el); });
+if ($('pdColMas')) $('pdColMas').onclick = function () { editarColumnas('', true); };
 cargarPortadas(z);
 }
 function cargarPortadas(z) {
@@ -321,22 +445,30 @@ caja.innerHTML = '<div class="pd-rap"><textarea rows="2" maxlength="200" placeho
 (P.datos.plantillas.length ? '<button class="pd-lnk" data-pl style="margin-left:auto">' + IC.plantilla + 'Plantilla</button>' : '') + '</div></div>';
 if (caja.querySelector('[data-pl]')) caja.querySelector('[data-pl]').onclick = function () { menuNueva(this, col); };
 var ta = caja.querySelector('textarea'); ta.focus();
-var cerrar = function () { if ($('pdZona')) pintar(); };
+var cerrar = function () { REPINTAR = false; if ($('pdZona')) pintar(); };
 var ok = function () {
 var t = ta.value.replace(/\s+/g, ' ').trim(); if (!t) { ta.focus(); return; }
 ta.value = ''; ta.focus();
-api('adminTarjetaGuardar', '', { titulo: t, columna: col }).then(function (r) { P.datos = r; cuenta(r); var tab = $('pdTab'); if (!tab) return; var c = tab.querySelector('[data-col="' + col + '"] .pd-cards'), x = tarjeta(r.nueva); if (c && x) { var d = document.createElement('div'); d.innerHTML = htmlTarjeta(x); c.appendChild(d.firstChild); arrastrable(c.lastChild); } vibrar(8); })
-.catch(function (e) { aviso(e.message, 0, 'error'); });
+var x = crearTarjeta(t, col), tab = $('pdTab');
+var c = tab && tab.querySelector('[data-col="' + col + '"] .pd-cards');
+if (c) { var d = document.createElement('div'); d.innerHTML = htmlTarjeta(x); c.appendChild(d.firstChild); conectarTarjeta(c.lastChild); pintarCabeceras(); }
+vibrar(8);
 };
 caja.querySelector('[data-ok]').onclick = ok;
 caja.querySelector('[data-no]').onclick = cerrar;
 ta.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ok(); } if (e.key === 'Escape') cerrar(); };
+ta.onblur = function () { setTimeout(function () { if (REPINTAR && !escribiendoRapida() && !ARRASTRE && !MOVIENDO) { REPINTAR = false; if ($('pdZona') && !ta.value.trim()) pintar(); } }, 200); };
+}
+function conectarTarjeta(el) {
+arrastrable(el);
+var b = el.querySelector('[data-hecha]');
+if (b) b.onclick = function (e) { e.stopPropagation(); var t = tarjeta(el.getAttribute('data-id')); if (t) marcarHecha(t); };
 }
 
 function arrastrable(el) {
 var g = null;
 el.addEventListener('pointerdown', function (e) {
-if (e.button) return;
+if (e.button || (e.target.closest && e.target.closest('[data-hecha]'))) return;
 var tactil = e.pointerType !== 'mouse';
 if (!tactil) e.preventDefault(); // con el mouse no se selecciona el texto de la página al arrastrar
 g = { x: e.clientX, y: e.clientY, id: e.pointerId, activo: false, tactil: tactil, t: tactil ? setTimeout(function () { if (g) iniciar(e); }, 320) : null };
@@ -409,32 +541,39 @@ var hermanos = $$('.pd-t', col).map(function (x) { return x.getAttribute('data-i
 var antes = visibles().filter(function (x) { return x.col === destino; }).sort(function (a, b) { return a.orden - b.orden; }).map(function (x) { return x.id; });
 if (hermanos.join() === antes.join()) { despuesDeSoltar(); return; }
 }
-if (t) { t.col = destino; if (destino === 'HECHO') vibrar(12); }
+if (t) { t.col = destino; if (destino === 'HECHO') vibrar(12); recontar(); }
 pintarCabeceras();
 $$('.pd-t', col).forEach(function (x, k) { var y = tarjeta(x.getAttribute('data-id')); if (y) y.orden = k; });
 moverServidor(id, destino, sig ? sig.getAttribute('data-id') : '', function (r) {
-if (r.repetida) aviso('Se repite: volvió a Por hacer para el ' + fechaTxt(r.repetida).toLowerCase() + '.', 0, 'exito');
+if (r.repetida) aviso('Se repite: volvió a ' + nomCol(primeraCol()) + ' para el ' + fechaTxt(r.repetida).toLowerCase() + '.', 0, 'exito');
 });
 }
 }
 function pintarCabeceras() { $$('.pd-col').forEach(function (c) { c.querySelector('.n').textContent = $$('.pd-t', c).length; }); }
 
 function menuNueva(b, colIni) {
-var pl = P.datos ? P.datos.plantillas : [], col = colIni || 'POR_HACER';
+var pl = P.datos ? P.datos.plantillas : [], col = colIni || primeraCol();
 var m = modal('Nueva tarjeta', '<label>Título<input id="pnT" maxlength="200" placeholder="¿Qué tiene pendiente?"></label>' +
-'<div class="pd-fm"><h5>Columna</h5><div class="pd-op" id="pnC">' + COLS.slice(0, 3).map(function (c) { return '<button type="button" class="pd-chip' + (c[0] === col ? ' on' : '') + '" data-c="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+'<div class="pd-fm"><h5>Columna</h5><div class="pd-op" id="pnC">' + COLS.filter(function (c) { return c[0] !== 'HECHO'; }).map(function (c) { return '<button type="button" class="pd-chip' + (c[0] === col ? ' on' : '') + '" data-c="' + esc(c[0]) + '">' + esc(c[1]) + '</button>'; }).join('') + '</div>' +
 (pl.length ? '<h5>O desde una plantilla</h5><div class="pd-op">' + pl.map(function (p) { return '<button type="button" class="pd-mini" data-pl="' + esc(p.id) + '">' + IC.plantilla + esc(p.titulo) + '</button>'; }).join('') + '</div>' : '') + '</div>' +
 '<p class="pd-nota">Fechas, etiquetas y participantes se ponen al abrir la tarjeta.</p>' +
 '<div class="acciones der"><button id="pnOk">Crear y abrir</button></div>', 480);
 $$('[data-c]', m).forEach(function (x) { x.onclick = function () { col = x.getAttribute('data-c'); $$('[data-c]', m).forEach(function (y) { y.classList.toggle('on', y === x); }); }; });
 var crear = function () {
 var t = $('pnT').value.trim(); if (!t) { marcarError($('pnT'), 'Escriba el título.'); return; }
-var bt = $('pnOk'); bt.disabled = true;
-api('adminTarjetaGuardar', '', { titulo: t, columna: col }).then(function (r) { m.remove(); poner(r); abrir(r.nueva); }).catch(function (e) { bt.disabled = false; aviso(e.message, 0, 'error'); });
+var x = crearTarjeta(t, col);
+m.remove(); if ($('pdZona')) pintar(); abrir(x.id);
 };
 $('pnOk').onclick = crear;
 $('pnT').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); crear(); } };
-$$('[data-pl]', m).forEach(function (x) { x.onclick = function () { x.disabled = true; api('adminTarjetaAccion', x.getAttribute('data-pl'), 'usarPlantilla', { columna: col }).then(function (r) { m.remove(); poner(r); abrir(r.nueva); }).catch(function (e) { x.disabled = false; aviso(e.message, 0, 'error'); }); }; });
+$$('[data-pl]', m).forEach(function (x) {
+x.onclick = function () {
+var pid = x.getAttribute('data-pl'), tit = (pl.filter(function (k) { return k.id === pid; })[0] || {}).titulo || 'Tarjeta';
+var id = 'T-' + idAzar(10); tarjetaLocal(id, tit, col);
+opTarjeta(id, 'adminTarjetaAccion', [pid, 'usarPlantilla', { columna: col, idNuevo: id }]);
+m.remove(); recontar(); if ($('pdZona')) pintar(); abrir(id);
+};
+});
 setTimeout(function () { if ($('pnT')) $('pnT').focus(); }, 60);
 }
 
@@ -443,18 +582,81 @@ var otras = COLS.filter(function (c) { return c[0] !== col; });
 var m = modal(nomCol(col), '<div class="pd-side">' +
 (col !== 'HECHO' ? '<button class="sec" data-a="nueva">' + IC.mas + 'Agregar tarjeta</button>' : '') +
 '<button class="sec" data-a="vence">' + IC.reloj + 'Ordenar por vencimiento</button>' +
-'<div class="t">Mover todas a</div>' + otras.map(function (c) { return '<button class="sec" data-mv="' + c[0] + '">' + IC.mover + c[1] + '</button>'; }).join('') +
+'<div class="t">Mover todas a</div>' + otras.map(function (c) { return '<button class="sec" data-mv="' + esc(c[0]) + '">' + IC.mover + esc(c[1]) + '</button>'; }).join('') +
+'<div class="t">Columna</div><button class="sec" data-a="editar">' + IC.texto + 'Cambiar nombre y color</button>' +
+(COLS.length < 10 ? '<button class="sec" data-a="otra">' + IC.mas + 'Añadir columna</button>' : '') +
 '<div class="t">Limpiar</div><button class="sec" data-a="archivar">' + IC.archivo + 'Archivar todas las de esta columna</button></div>', 380);
-var hecho = function (p) { m.remove(); return p.then(poner).catch(function (e) { aviso(e.message, 0, 'error'); }); };
+var enCol = function () { return P.datos.tarjetas.filter(function (t) { return !t.arch && t.col === col; }).sort(function (a, b) { return a.orden - b.orden; }); };
+var hecho = function (args, cambiadas) {
+m.remove(); recontar(); if ($('pdZona')) pintar();
+opTarjeta('__col', 'adminColumnaAccion', args, cambiadas.map(function (t) { return t.id; }));
+};
 $$('[data-a]', m).forEach(function (b) {
 b.onclick = function () {
 var a = b.getAttribute('data-a');
 if (a === 'nueva') { m.remove(); var x = document.querySelector('[data-add="' + col + '"]'); if (x) rapida(x); return; }
-if (a === 'vence') return hecho(api('adminColumnaAccion', col, 'ordenarVence'));
-confirmar('¿Archivar todas las tarjetas de ' + nomCol(col) + '? Las encuentra en Archivadas.', 'Archivar').then(function (si) { if (si) hecho(api('adminColumnaAccion', col, 'archivar')); });
+if (a === 'editar') { m.remove(); editarColumnas(col); return; }
+if (a === 'otra') { m.remove(); editarColumnas('', true); return; }
+if (a === 'vence') {
+var l = enCol().sort(function (x, y) { return ((x.vence || '9999') + (x.venceHora || '99')).localeCompare((y.vence || '9999') + (y.venceHora || '99')) || x.orden - y.orden; });
+l.forEach(function (t, i) { t.orden = (i + 1) * 1000; });
+return hecho([col, 'ordenarVence'], l);
+}
+confirmar('¿Archivar todas las tarjetas de ' + nomCol(col) + '? Las encuentra en Archivadas.', 'Archivar').then(function (si) {
+if (!si) return; var l = enCol(); l.forEach(function (t) { t.arch = true; }); hecho([col, 'archivar'], l);
+});
 };
 });
-$$('[data-mv]', m).forEach(function (b) { b.onclick = function () { hecho(api('adminColumnaAccion', col, 'mover', b.getAttribute('data-mv'))); }; });
+$$('[data-mv]', m).forEach(function (b) {
+b.onclick = function () {
+var d = b.getAttribute('data-mv'), base = ordenFinal(d), l = enCol();
+l.forEach(function (t) { t.col = d; t.orden = base; base += 1000; });
+hecho([col, 'mover', d], l);
+};
+});
+}
+
+function editarColumnas(foco, nueva) {
+var l = COLS.map(function (c) { return { id: c[0], nombre: c[1], color: c[2] || COLOR_COL[c[0]] || '#0a6cff' }; });
+var COLS_C = ['#0a6cff', '#f08c00', '#8b5cf6', '#12b886', '#e5484d', '#1098ad', '#d6336c', '#5f6b79'];
+if (nueva) l.splice(Math.max(0, l.length - 1), 0, { id: '', nombre: '', color: COLS_C[l.length % COLS_C.length] });
+var m = modal('Sus columnas', '<p class="gris" style="margin-top:0">Son de su tablero: a los demás no les cambian. La última es la de terminadas: se puede renombrar, no eliminar.</p><div id="ecL"></div>' +
+'<button class="sec" id="ecMas" style="margin-top:4px">' + IC.mas + 'Nueva columna</button><div class="acciones der"><button id="ecOk">Guardar</button></div>', 560);
+var dibujar = function () {
+$('ecL').innerHTML = l.map(function (c, i) {
+var hecho = c.id === 'HECHO', n = P.datos.tarjetas.filter(function (t) { return !t.arch && t.col === c.id && c.id; }).length;
+return '<div class="pd-ce"><input data-n="' + i + '" value="' + esc(c.nombre) + '" maxlength="30" placeholder="' + (hecho ? 'Terminadas' : 'Nombre de la columna') + '" aria-label="Nombre de la columna">' +
+'<div class="pd-sw">' + COLS_C.map(function (x) { return '<button type="button" data-c="' + i + '" data-col="' + x + '" class="' + (c.color === x ? 'on' : '') + '" style="background:' + x + '" aria-label="Color"></button>'; }).join('') + '</div>' +
+'<span class="fl">' + (hecho ? '' : '<button class="pd-ib" data-up="' + i + '" title="Subir" aria-label="Mover antes"' + (i === 0 ? ' disabled' : '') + '>' + IC.arriba + '</button><button class="pd-ib" data-dn="' + i + '" title="Bajar" aria-label="Mover después"' + (i >= l.length - 2 ? ' disabled' : '') + '>' + IC.abajo + '</button>' +
+'<button class="pd-ib" data-q="' + i + '" title="Eliminar' + (n ? ' (sus ' + n + ' tarjetas pasan a la primera columna)' : '') + '" aria-label="Eliminar columna">' + IC.basura + '</button>') + '</span></div>';
+}).join('');
+$$('[data-n]', m).forEach(function (x) { x.oninput = function () { l[+x.getAttribute('data-n')].nombre = x.value; }; });
+$$('[data-c]', m).forEach(function (x) { x.onclick = function () { l[+x.getAttribute('data-c')].color = x.getAttribute('data-col'); dibujar(); }; });
+$$('[data-up]', m).forEach(function (x) { x.onclick = function () { var i = +x.getAttribute('data-up'); l.splice(i - 1, 0, l.splice(i, 1)[0]); dibujar(); }; });
+$$('[data-dn]', m).forEach(function (x) { x.onclick = function () { var i = +x.getAttribute('data-dn'); l.splice(i + 1, 0, l.splice(i, 1)[0]); dibujar(); }; });
+$$('[data-q]', m).forEach(function (x) {
+x.onclick = function () {
+var i = +x.getAttribute('data-q'), c = l[i], n = P.datos.tarjetas.filter(function (t) { return !t.arch && t.col === c.id && c.id; }).length;
+if (l.filter(function (k) { return k.id !== 'HECHO'; }).length < 2) { aviso('Deje al menos una columna además de la de terminadas.', 0, 'error'); return; }
+var quitar = function () { l.splice(i, 1); dibujar(); };
+if (!n) return quitar();
+confirmar('¿Eliminar "' + (c.nombre || 'esta columna') + '"? Sus ' + n + ' tarjetas pasan a la primera columna.', 'Eliminar', true).then(function (si) { if (si) quitar(); });
+};
+});
+$('ecMas').style.display = l.length >= 10 ? 'none' : '';
+};
+dibujar();
+var enfocar = function () {
+var i = nueva ? l.length - 2 : l.map(function (c) { return c.id; }).indexOf(foco);
+var x = $$('[data-n]', m)[i]; if (x) { x.focus(); x.select(); }
+};
+setTimeout(enfocar, 60);
+$('ecMas').onclick = function () { l.splice(l.length - 1, 0, { id: '', nombre: '', color: COLS_C[l.length % COLS_C.length] }); dibujar(); nueva = true; enfocar(); };
+$('ecOk').onclick = function () {
+if (l.some(function (c) { return !c.nombre.trim(); })) { aviso('Cada columna lleva nombre.', 0, 'error'); return; }
+var b = this; b.disabled = true; b.textContent = 'Guardando…';
+api('adminPendColumnas', l).then(function (r) { m.remove(); poner(r); aviso('Columnas guardadas.', 0, 'exito'); }).catch(function (e) { b.disabled = false; b.textContent = 'Guardar'; aviso(e.message, 0, 'error'); });
+};
 }
 
 function filtroEtiquetas() {
@@ -492,14 +694,28 @@ var l = P.datos.tarjetas.filter(function (t) { return t.arch; }).sort(function (
 var m = modal('Archivadas', l.length ? '<div class="pd-ls">' + l.map(function (t) {
 return '<div class="pd-fl" data-id="' + esc(t.id) + '"><div class="pd-tt">' + esc(t.titulo) + '<div class="pd-me">' + esc(nomCol(t.col)) + (t.vence ? ' · vencía ' + esc(fechaTxt(t.vence).toLowerCase()) : '') + '</div></div>' +
 '<button class="sec" data-r>' + 'Restaurar</button>' + (t.esCreador ? '<button class="pd-ib" data-x title="Eliminar" aria-label="Eliminar">' + IC.basura + '</button>' : '') + '</div>';
-}).join('') + '</div>' : '<div class="pd-vacio">No tiene tarjetas archivadas.<br>Lo que pasa 14 días en Hecho se archiva solo.</div>', 560);
+}).join('') + '</div>' : '<div class="pd-vacio">No tiene tarjetas archivadas.<br>Lo que pasa 14 días en ' + esc(nomCol('HECHO')) + ' se archiva solo.</div>', 560);
 $$('.pd-fl', m).forEach(function (f) {
 var id = f.getAttribute('data-id');
-f.querySelector('[data-r]').onclick = function (e) { e.stopPropagation(); this.disabled = true; api('adminTarjetaAccion', id, 'restaurar').then(function (r) { poner(r); f.remove(); aviso('Restaurada.', 0, 'exito'); }).catch(function (x) { aviso(x.message, 0, 'error'); }); };
+f.querySelector('[data-r]').onclick = function (e) { e.stopPropagation(); restaurar(tarjeta(id)); f.remove(); };
 var x = f.querySelector('[data-x]');
-if (x) x.onclick = function (e) { e.stopPropagation(); confirmar('¿Eliminar esta tarjeta para todos? Se borran sus comentarios y adjuntos. No se puede recuperar.', 'Eliminar', true).then(function (si) { if (si) api('adminTarjetaAccion', id, 'eliminar').then(function (r) { poner(r); f.remove(); aviso('Eliminada.', 0, 'exito'); }).catch(function (er) { aviso(er.message, 0, 'error'); }); }); };
+if (x) x.onclick = function (e) { e.stopPropagation(); confirmar('¿Eliminar esta tarjeta para todos? Se borran sus comentarios y adjuntos. No se puede recuperar.', 'Eliminar', true).then(function (si) { if (si) { eliminar(tarjeta(id)); f.remove(); } }); };
 f.onclick = function () { m.remove(); abrir(id); };
 });
+}
+
+function archivar(t) { if (!t) return; t.arch = true; recontar(); if ($('pdZona')) pintar(); opTarjeta(t.id, 'adminTarjetaAccion', [t.id, 'archivar']); aviso('Archivada. La encuentra en Archivadas.', 0, 'exito'); }
+function restaurar(t) {
+if (!t) return;
+t.arch = false; if (t.col === 'HECHO' && t.hechoEn) { t.col = primeraCol(); t.hechoEn = ''; } t.orden = ordenFinal(t.col);
+recontar(); if ($('pdZona')) pintar(); if (MOD && P.abierta === t.id) pintarModal();
+opTarjeta(t.id, 'adminTarjetaAccion', [t.id, 'restaurar']); aviso('Restaurada.', 0, 'exito');
+}
+function eliminar(t) {
+if (!t) return;
+P.datos.tarjetas = P.datos.tarjetas.filter(function (x) { return x !== t; });
+recontar(); if ($('pdZona')) pintar();
+opTarjeta(t.id, 'adminTarjetaAccion', [t.id, 'eliminar']); aviso('Eliminada.', 0, 'exito');
 }
 
 function pintarLista(z) {
@@ -507,16 +723,20 @@ var l = visibles(), html = '';
 COLS.forEach(function (c) {
 var en = l.filter(function (t) { return t.col === c[0]; }).sort(function (a, b) { return ((a.vence || '9999') + a.venceHora).localeCompare((b.vence || '9999') + b.venceHora) || a.orden - b.orden; });
 if (!en.length) return;
-html += '<div class="pd-g">' + c[1] + ' · ' + en.length + '</div>' + en.map(function (t) {
+html += '<div class="pd-g">' + esc(c[1]) + ' · ' + en.length + '</div>' + en.map(function (t) {
 var ef = estadoFecha(t), pr = progreso(t);
-return '<div class="pd-fl" data-id="' + esc(t.id) + '"><div class="pd-tt">' + esc(t.titulo) +
+return '<div class="pd-fl' + (t.hecha ? ' marcada' : '') + '" data-id="' + esc(t.id) + '">' + (t.col === 'HECHO' ? '' : botonHecha(t)) + '<div class="pd-tt">' + esc(t.titulo) +
 (t.etiquetas.length ? ' <span class="pd-et" style="display:inline-flex;margin:0 0 0 6px">' + t.etiquetas.map(function (e) { return pill(e.nombre, e.color); }).join('') + '</span>' : '') + '</div>' +
-'<div class="pd-me">' + (t.urgente && t.col !== 'HECHO' ? pill('Urgente', '#e5484d') : '') + chipFecha(t) +
+'<div class="pd-me">' + (t.urgente && t.col !== 'HECHO' && !t.hecha ? pill('Urgente', '#e5484d') : '') + chipFecha(t) +
 (pr.total ? '<span>' + IC.check + pr.hechos + '/' + pr.total + '</span>' : '') + (t.participantes.length > 1 ? '<span>' + IC.gente + t.participantes.length + '</span>' : '') + '</div></div>';
 }).join('');
 });
 z.innerHTML = '<div class="pd-ls">' + (html || '<div class="pd-vacio">No hay tarjetas con este filtro.</div>') + '</div>';
-$$('.pd-fl', z).forEach(function (f) { f.onclick = function () { abrir(f.getAttribute('data-id')); }; });
+$$('.pd-fl', z).forEach(function (f) {
+f.onclick = function () { abrir(f.getAttribute('data-id')); };
+var b = f.querySelector('[data-hecha]');
+if (b) b.onclick = function (e) { e.stopPropagation(); var t = tarjeta(f.getAttribute('data-id')); if (t) marcarHecha(t); };
+});
 }
 
 function pintarCalendario(z) {
@@ -556,7 +776,7 @@ var m = modal(fechaTxt(f) === 'Hoy' || fechaTxt(f) === 'Mañana' ? fechaTxt(f) :
 (ev.length ? '<div class="pd-ls">' + ev.map(function (e) { return '<div class="pd-fl" data-id="' + esc(e.t.id) + '"><div class="pd-tt">' + esc(e.txt) + (e.cls === 'it' ? '<div class="pd-me">Lista de ' + esc(e.t.titulo) + '</div>' : '') + '</div></div>'; }).join('') + '</div>' : '') +
 '<label>Nueva tarjeta que vence este día<input id="pdcT" maxlength="200" placeholder="Título"></label><div class="acciones der"><button id="pdcOk">Crear</button></div>', 460);
 $$('.pd-fl', m).forEach(function (x) { x.onclick = function () { m.remove(); abrir(x.getAttribute('data-id')); }; });
-var crear = function () { var t = $('pdcT').value.trim(); if (!t) return; $('pdcOk').disabled = true; api('adminTarjetaGuardar', '', { titulo: t, vence: f }).then(function (r) { m.remove(); poner(r); }).catch(function (e) { $('pdcOk').disabled = false; aviso(e.message, 0, 'error'); }); };
+var crear = function () { var t = $('pdcT').value.trim(); if (!t) return; crearTarjeta(t, primeraCol(), { vence: f }); m.remove(); if ($('pdZona')) pintar(); };
 $('pdcOk').onclick = crear; $('pdcT').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); crear(); } };
 }
 
@@ -578,21 +798,24 @@ pintarModal();
 function refrescarModal() {
 if (!MOD || !tarjeta(P.abierta)) return;
 var a = document.activeElement;
-if (a && MOD.contains(a) && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable) && a.type !== 'checkbox') return;
+if (a && MOD.contains(a) && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable) && a.type !== 'checkbox' && !(a.id === 'pmCom' && !a.value.trim())) return;
+var foco = a && a.id === 'pmCom';
 pintarModal();
+if (foco && MOD) { var c = MOD.querySelector('#pmCom'); if (c) c.focus(); }
 }
 
 function cambiar(cambios) {
 var t = tarjeta(P.abierta); if (!t) return Promise.resolve();
 Object.keys(cambios).forEach(function (k) { t[k] = cambios[k]; });
-if ($('pdZona')) pintar();
-return api('adminTarjetaGuardar', t.id, cambios).then(poner).catch(function (e) { aviso(e.message, 0, 'error'); recargar(); });
+recontar();
+if ($('pdZona') && !escribiendoRapida()) pintar();
+return opTarjeta(t.id, 'adminTarjetaGuardar', [t.id, cambios]);
 }
 
 function chipsFechas(t) {
 var ef = estadoFecha(t), h = [];
 if (t.inicio) h.push('<button class="pd-fch" data-fe="inicio">Inicio ' + esc(fechaCorta(t.inicio)) + '</button>');
-if (t.vence) h.push('<button class="pd-fch ' + ef + '" data-fe="vence">' + (t.col === 'HECHO' ? IC.check : '') + 'Vence ' + esc(t.vence === hoy() ? 'hoy' : t.vence === dia(1) ? 'mañana' : fechaCorta(t.vence)) + (t.venceHora ? ' ' + esc(hora12(t.venceHora)) : '') + '</button>');
+if (t.vence) h.push('<button class="pd-fch ' + ef + '" data-fe="vence">' + (t.col === 'HECHO' || t.hecha ? IC.check : '') + 'Vence ' + esc(t.vence === hoy() ? 'hoy' : t.vence === dia(1) ? 'mañana' : fechaCorta(t.vence)) + (t.venceHora ? ' ' + esc(hora12(t.venceHora)) : '') + '</button>');
 if (t.vence && t.aviso) h.push('<button class="pd-fch" data-fe="vence">' + IC.campana + 'Aviso ' + esc((AVISOS.filter(function (a) { return a[0] === t.aviso; })[0] || ['', ''])[1].toLowerCase()) + '</button>');
 if (t.vence && t.repetir) h.push('<button class="pd-fch" data-fe="vence">' + IC.repetir + esc((REPETIR.filter(function (a) { return a[0] === t.repetir; })[0] || ['', ''])[1]) + '</button>');
 if (!h.length) h.push('<button class="pd-mini" data-fe="vence">+ Agregar fechas</button>');
@@ -611,7 +834,7 @@ var actividad = t.comentarios.map(function (c) { return { t: c.t, u: c.u, n: c.n
 var icAct = function (txt) { return /mov|pas[oó]/i.test(txt) ? IC.mover : /añad|compart|particip/i.test(txt) ? IC.gente : /adjunt/i.test(txt) ? IC.clip : IC.historia; };
 var varios = t.participantes.length > 1;
 cuerpo.innerHTML =
-'<div class="pd-sub">en la columna <b id="pmCol" title="Mover">' + esc(nomCol(t.col)) + '</b>' +
+'<div class="pd-sub">' + (t.col === 'HECHO' || t.arch ? '' : botonHecha(t).replace('data-hecha', 'id="pmHecha"')) + (t.hecha ? '<b style="color:#0e9f6e;cursor:default">Hecha</b> · ' : '') + 'en la columna <b id="pmCol" title="Mover">' + esc(nomCol(t.col)) + '</b>' +
 (t.arch ? ' · <b>archivada</b>' : '') + (varios && !t.esCreador ? ' · la creó ' + esc(nombreCreador(t)) : '') + '</div>' +
 '<div class="pd-m"><div>' + por +
 '<h4>' + IC.gente + 'Participantes</h4><div class="pd-pills">' +
@@ -662,7 +885,16 @@ $$('[data-mi]', cuerpo).forEach(function (el) {
 var a = t.adjuntos.filter(function (x) { return x.id === el.getAttribute('data-mi'); })[0], k = t.id + 'adj:' + a.id;
 if (!/^image\//.test(a.tipo) || P.portadas[k]) return;
 P.portadas[k] = 'cargando';
-api('adminTarjetaArchivo', t.id, a.id, true).then(function (r) { P.portadas[k] = r.dato; if (MOD) pintarModal(); if ($('pdZona')) pintar(); }).catch(function () { delete P.portadas[k]; });
+api('adminTarjetaArchivo', t.id, a.id, true).then(function (r) {
+if (!r.dato) { delete P.portadas[k]; return; }
+P.portadas[k] = r.dato;
+$$('[data-mi="' + a.id + '"]').forEach(function (x) { x.innerHTML = ''; x.style.backgroundImage = 'url(' + r.dato + ')'; });
+var tt = tarjeta(t.id);
+if (tt && tt.portada === 'adj:' + a.id) {
+$$('.pd-mpor.img').forEach(function (x) { x.style.background = ''; x.style.backgroundImage = 'url(' + r.dato + ')'; });
+$$('.pd-t[data-id="' + t.id + '"] [data-por]').forEach(function (x) { x.style.background = ''; x.style.backgroundImage = 'url(' + r.dato + ')'; });
+}
+}).catch(function () { delete P.portadas[k]; });
 });
 }
 
@@ -685,11 +917,12 @@ function conectarModal(t) {
 var c = MOD.querySelector('#pdM'), q = function (s) { return c.querySelector(s); };
 var copiaListas = function () { return JSON.parse(JSON.stringify(t.listas)); };
 q('#pmCol').onclick = function () { moverA(t); };
+if (q('#pmHecha')) q('#pmHecha').onclick = function () { marcarHecha(t); };
 $$('[data-fe]', c).forEach(function (b) { b.onclick = function () { ventanaFechas(t, b.getAttribute('data-fe')); }; });
 q('#pmDesc').onchange = function () { cambiar({ desc: this.value }); };
-var guardarListas = function (ls, repintar) { t.listas = ls; cambiar({ listas: ls }).then(function () { if (repintar && MOD) pintarModal(); }); if (repintar) pintarModal(); };
+var guardarListas = function (ls, repintar) { t.listas = ls; cambiar({ listas: ls }); if (repintar) pintarModal(); };
 var nuevaLista = function () {
-var ls = copiaListas(); ls.push({ id: '', titulo: ls.length ? 'Lista ' + (ls.length + 1) : 'Lista', items: [] }); guardarListas(ls, true);
+var ls = copiaListas(); ls.push({ id: idAzar(8), titulo: ls.length ? 'Lista ' + (ls.length + 1) : 'Lista', items: [] }); guardarListas(ls, true);
 setTimeout(function () { var u = $$('.pd-lst', MOD).pop(); if (u) u.querySelector('[data-ag]').click(); }, 80);
 };
 $$('.pd-lst', c).forEach(function (el) {
@@ -711,7 +944,7 @@ inp.onkeydown = function (e) {
 if (e.key === 'Escape') { e.stopPropagation(); nv.hidden = true; el.querySelector('[data-ag]').hidden = false; return; }
 if (e.key !== 'Enter') return; e.preventDefault();
 var v = this.value.trim(); if (!v) return;
-var ls = copiaListas(); ls[li].items.push({ id: '', texto: v, hecho: false, fecha: '' }); guardarListas(ls, true);
+var ls = copiaListas(); ls[li].items.push({ id: idAzar(8), texto: v, hecho: false, fecha: '' }); guardarListas(ls, true);
 setTimeout(function () { var x = $$('.pd-lst', MOD)[li]; if (x) x.querySelector('[data-ag]').click(); }, 60);
 };
 });
@@ -721,7 +954,7 @@ if (f.size > 8 * 1024 * 1024) { aviso('El archivo pesa más de 8 MB.', 0, 'error
 var rd = new FileReader();
 rd.onload = function () {
 aviso('Subiendo ' + f.name + '…', 0);
-api('adminTarjetaAdjuntar', t.id, rd.result, f.name).then(function (r) { poner(r); aviso('Adjunto guardado.', 0, 'exito'); }).catch(function (e) { aviso(e.message, 0, 'error'); });
+opTarjeta(t.id, 'adminTarjetaAdjuntar', [t.id, rd.result, f.name]).then(function (r) { if (r) aviso('Adjunto guardado.', 0, 'exito'); });
 };
 rd.readAsDataURL(f);
 };
@@ -735,19 +968,37 @@ if (w) w.location = r.url; else window.open(r.url, '_blank');
 }).catch(function (e) { if (w) w.close(); aviso(e.message, 0, 'error'); });
 };
 });
-$$('[data-pp]', c).forEach(function (b) { b.onclick = function () { cambiar({ portada: 'adj:' + b.getAttribute('data-pp') }).then(function () { if (MOD) pintarModal(); }); }; });
+$$('[data-pp]', c).forEach(function (b) { b.onclick = function () { cambiar({ portada: 'adj:' + b.getAttribute('data-pp') }); pintarModal(); }; });
 $$('[data-qa]', c).forEach(function (b) {
-b.onclick = function () { confirmar('¿Quitar este adjunto? El archivo va a la papelera de Drive.', 'Quitar', true).then(function (si) { if (si) llamarYPoner('adminTarjetaQuitarAdjunto', t.id, b.getAttribute('data-qa')); }); };
+b.onclick = function () {
+confirmar('¿Quitar este adjunto? El archivo va a la papelera de Drive.', 'Quitar', true).then(function (si) {
+if (!si) return; var ida = b.getAttribute('data-qa');
+t.adjuntos = t.adjuntos.filter(function (x) { return x.id !== ida; }); if (t.portada === 'adj:' + ida) t.portada = '';
+pintarModal(); if ($('pdZona')) pintar();
+opTarjeta(t.id, 'adminTarjetaQuitarAdjunto', [t.id, ida]);
+});
+};
 });
 var com = q('#pmCom');
 com.oninput = function () { this.style.height = 'auto'; this.style.height = Math.min(160, this.scrollHeight + 2) + 'px'; };
 com.onkeydown = function (e) {
 if (e.key !== 'Enter' || e.shiftKey) return; e.preventDefault();
 var v = com.value.trim(); if (!v) return;
-com.value = ''; com.blur();
-llamarYPoner('adminTarjetaComentar', t.id, v);
+com.value = '';
+var idc = idAzar(10);
+t.comentarios.push({ id: idc, t: ahoraTxt(), u: yo(), n: miNombre(), txt: v });
+pintarModal(); if ($('pdZona')) pintar();
+var nc = MOD && MOD.querySelector('#pmCom'); if (nc) nc.focus();
+opTarjeta(t.id, 'adminTarjetaComentar', [t.id, v, idc]);
 };
-$$('[data-qc]', c).forEach(function (a) { a.onclick = function () { llamarYPoner('adminTarjetaQuitarComentario', t.id, a.getAttribute('data-qc')); }; });
+$$('[data-qc]', c).forEach(function (a) {
+a.onclick = function () {
+var idc = a.getAttribute('data-qc');
+t.comentarios = t.comentarios.filter(function (x) { return x.id !== idc; });
+pintarModal(); if ($('pdZona')) pintar();
+opTarjeta(t.id, 'adminTarjetaQuitarComentario', [t.id, idc]);
+};
+});
 if (q('#pmGente')) q('#pmGente').onclick = function () { elegirGente(t); };
 if (q('#psGen')) q('#psGen').onclick = function () { elegirGente(t); };
 q('#pmEtq').onclick = q('#psEtq').onclick = function () { elegirEtiquetas(t); };
@@ -760,15 +1011,21 @@ q('#psVin').onclick = function () { vincular(t); };
 q('#psMov').onclick = function () { moverA(t); };
 q('#psCop').onclick = function () {
 var m = modal('Copiar tarjeta', '<label>Título de la copia<input id="pcT" value="' + esc(t.titulo) + '" maxlength="200"></label><p class="gris" style="margin:4px 0 0">Copia la descripción, las fechas, las etiquetas y las listas sin marcar. No copia comentarios, adjuntos ni participantes.</p><div class="acciones der"><button id="pcOk">Copiar</button></div>', 460);
-$('pcOk').onclick = function () { this.disabled = true; api('adminTarjetaAccion', t.id, 'copiar', { titulo: $('pcT').value.trim() || t.titulo, columna: 'POR_HACER' }).then(function (r) { m.remove(); MOD.remove(); poner(r); abrir(r.nueva); aviso('Copia creada en Por hacer.', 0, 'exito'); }).catch(function (e) { aviso(e.message, 0, 'error'); }); };
+$('pcOk').onclick = function () {
+var tit = $('pcT').value.trim() || t.titulo, col = primeraCol(), id = 'T-' + idAzar(10);
+var ls = JSON.parse(JSON.stringify(t.listas)); ls.forEach(function (l) { l.items.forEach(function (i) { i.hecho = false; }); });
+tarjetaLocal(id, tit, col, { desc: t.desc, inicio: t.inicio, vence: t.vence, venceHora: t.venceHora, aviso: t.aviso, repetir: t.repetir, urgente: t.urgente,
+listas: ls, etiquetas: t.etiquetas.filter(function (e) { return !e.de || e.de === yo(); }), portada: /^#/.test(t.portada) ? t.portada : '', idCliente: t.idCliente, idOds: t.idOds,
+actividad: [{ t: ahoraTxt(), u: yo(), n: miNombre(), txt: 'la copió de otra tarjeta' }] });
+opTarjeta(id, 'adminTarjetaAccion', [t.id, 'copiar', { titulo: tit, columna: col, idNuevo: id }]);
+m.remove(); MOD.remove(); recontar(); if ($('pdZona')) pintar(); abrir(id); aviso('Copia creada en ' + nomCol(col) + '.', 0, 'exito');
 };
-if (q('#psPla')) q('#psPla').onclick = function () { llamarYPoner('adminTarjetaAccion', t.id, 'plantilla').then(function () { aviso('Plantilla guardada. La encuentra en Nueva tarjeta.', 0, 'exito'); }); };
-if (q('#psArc')) q('#psArc').onclick = function () { llamarYPoner('adminTarjetaAccion', t.id, 'archivar').then(function () { aviso('Archivada. La encuentra en Archivadas.', 0, 'exito'); if (MOD) MOD.remove(); }); };
-if (q('#psRes')) q('#psRes').onclick = function () { llamarYPoner('adminTarjetaAccion', t.id, 'restaurar').then(function () { aviso('Restaurada.', 0, 'exito'); }); };
+};
+if (q('#psPla')) q('#psPla').onclick = function () { opTarjeta('__pla', 'adminTarjetaAccion', [t.id, 'plantilla']); aviso('Plantilla guardada. La encuentra en Nueva tarjeta.', 0, 'exito'); };
+if (q('#psArc')) q('#psArc').onclick = function () { if (MOD) MOD.remove(); archivar(t); };
+if (q('#psRes')) q('#psRes').onclick = function () { restaurar(t); };
 if (q('#psDel')) q('#psDel').onclick = function () {
-confirmar('¿Eliminar esta tarjeta para todos? Se borran sus comentarios y adjuntos. No se puede recuperar.', 'Eliminar', true).then(function (si) {
-if (si) api('adminTarjetaAccion', t.id, 'eliminar').then(function (r) { if (MOD) MOD.remove(); poner(r); aviso('Eliminada.', 0, 'exito'); }).catch(function (e) { aviso(e.message, 0, 'error'); });
-});
+confirmar('¿Eliminar esta tarjeta para todos? Se borran sus comentarios y adjuntos. No se puede recuperar.', 'Eliminar', true).then(function (si) { if (si) { if (MOD) MOD.remove(); eliminar(t); } });
 };
 if (q('#psIrO')) q('#psIrO').onclick = function () { MOD.remove(); ir('orden/' + encodeURIComponent(t.idOds)); };
 if (q('#psIrC')) q('#psIrC').onclick = function () { MOD.remove(); ir('cliente/' + encodeURIComponent(t.idCliente)); };
@@ -843,7 +1100,7 @@ if (alRepetir) setTimeout(function () { var r = $('pfRt'); if (r) r.scrollIntoVi
 $('pfOk').onclick = function () {
 if ($('pfHx').value && leerHora($('pfHx').value) === null) { marcarError($('pfHx'), 'Escriba la hora así: 4:30 p. m.'); return; }
 if (!v.vence) { v.venceHora = ''; v.aviso = ''; v.repetir = ''; }
-m.remove(); cambiar(v).then(function () { if (MOD) pintarModal(); }); if (MOD) pintarModal();
+m.remove(); cambiar(v); if (MOD) pintarModal();
 };
 }
 function elegirGente(t) {
@@ -855,8 +1112,10 @@ gente.map(function (g) { return '<label class="chk"><input type="checkbox" value
 '<div class="acciones der"><button id="pgOk"' + (gente.length ? '' : ' disabled') + '>Guardar</button></div>', 440);
 $('pgOk').onclick = function () {
 var l = $$('input[type=checkbox]', m).filter(function (x) { return x.checked; }).map(function (x) { return x.value; });
-this.disabled = true;
-api('adminTarjetaParticipantes', t.id, l).then(function (r) { m.remove(); poner(r); aviso('Participantes guardados.', 0, 'exito'); }).catch(function (e) { aviso(e.message, 0, 'error'); });
+t.participantes = [{ usuario: yo(), nombre: miNombre() }].concat(gente.filter(function (g) { return l.indexOf(g.usuario) >= 0; }));
+m.remove(); if (MOD) pintarModal(); if ($('pdZona')) pintar();
+opTarjeta(t.id, 'adminTarjetaParticipantes', [t.id, l]);
+aviso('Participantes guardados.', 0, 'exito');
 };
 }
 
@@ -869,7 +1128,7 @@ return '<label class="chk"><input type="checkbox" value="' + esc(e.id) + '"' + (
 '<div class="acciones"><button class="sec" id="peEd" style="margin-right:auto">' + IC.etiqueta + 'Editar etiquetas</button><button id="peOk2">Listo</button></div>', 420);
 $('peOk2').onclick = function () {
 var l = $$('input[type=checkbox]', m).filter(function (x) { return x.checked; }).map(function (x) { var e = mias.filter(function (k) { return k.id === x.value; })[0]; return { id: e.id, nombre: e.nombre, color: e.color, de: P.datos.yo }; }).concat(ajenas);
-m.remove(); cambiar({ etiquetas: l }).then(function () { if (MOD) pintarModal(); });
+m.remove(); cambiar({ etiquetas: l }); if (MOD) pintarModal();
 };
 $('peEd').onclick = function () { m.remove(); editarEtiquetas(function () { elegirEtiquetas(tarjeta(t.id)); }); };
 }
@@ -879,7 +1138,7 @@ var imgs = t.adjuntos.filter(function (a) { return /^image\//.test(a.tipo); });
 var m = modal('Portada', '<h4 style="margin:0 0 8px">Color</h4><div class="pd-sw">' + COLORES.map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (t.portada === c ? 'on' : '') + '" style="background:' + c + ';width:46px;height:32px" aria-label="Color"></button>'; }).join('') + '</div>' +
 (imgs.length ? '<h4 style="margin:14px 0 8px">Foto adjunta</h4><div class="pd-cols">' + imgs.map(function (a) { return '<button class="sec" data-a="' + esc(a.id) + '">' + IC.imagen + esc(a.nombre).slice(0, 26) + '</button>'; }).join('') + '</div>' : '<p class="gris">Para usar una foto, adjúntela a la tarjeta.</p>') +
 '<div class="acciones der">' + (t.portada ? '<button class="sec" id="ppQ">Quitar portada</button>' : '') + '</div>', 440);
-var poner2 = function (v) { m.remove(); cambiar({ portada: v }).then(function () { if (MOD) pintarModal(); }); pintarModal(); };
+var poner2 = function (v) { m.remove(); cambiar({ portada: v }); pintarModal(); };
 $$('[data-c]', m).forEach(function (b) { b.onclick = function () { poner2(b.getAttribute('data-c')); }; });
 $$('[data-a]', m).forEach(function (b) { b.onclick = function () { poner2('adj:' + b.getAttribute('data-a')); }; });
 if ($('ppQ')) $('ppQ').onclick = function () { poner2(''); };
@@ -895,18 +1154,18 @@ var cli = $('pvC').value.trim(), cc = clientes.filter(function (k) { return k.no
 if (cli && !cc && cli !== nombreCliente(t.idCliente)) { marcarError($('pvC'), 'Escoja el cliente de la lista.'); return; }
 var od = $('pvO').value.trim().toUpperCase();
 if (od && !/^(ODS|GA|PC|SC)-\d+$/.test(od)) { marcarError($('pvO'), 'Escriba el número así: ODS-123.'); return; }
-m.remove(); cambiar({ idOds: od, idCliente: cli ? (cc ? cc.id : t.idCliente) : '' }).then(function () { if (MOD) pintarModal(); });
+m.remove(); cambiar({ idOds: od, idCliente: cli ? (cc ? cc.id : t.idCliente) : '' }); if (MOD) pintarModal();
 };
 }
 
 function moverA(t) {
-var m = modal('Mover', '<div class="pd-side">' + COLS.map(function (c) { return '<button class="' + (c[0] === t.col ? '' : 'sec') + '" data-c="' + c[0] + '">' + IC.mover + c[1] + (c[0] === t.col ? ' (aquí)' : '') + '</button>'; }).join('') +
+var m = modal('Mover', '<div class="pd-side">' + COLS.map(function (c) { return '<button class="' + (c[0] === t.col ? '' : 'sec') + '" data-c="' + esc(c[0]) + '">' + IC.mover + esc(c[1]) + (c[0] === t.col ? ' (aquí)' : '') + '</button>'; }).join('') +
 '<div class="t">Posición</div><button class="sec" data-p="arriba">Arriba de la columna</button><button class="sec" data-p="abajo">Al final de la columna</button></div>', 360);
 var mover = function (col, arriba) {
 m.remove();
 var primera = arriba ? visibles().filter(function (x) { return x.col === col && x.id !== t.id; }).sort(function (a, b) { return a.orden - b.orden; })[0] : null;
 t.col = col; t.orden = arriba ? -1 : 1e9; if ($('pdZona')) pintar();
-moverServidor(t.id, col, primera ? primera.id : '', function (r) { if (r.repetida) aviso('Se repite: volvió a Por hacer para el ' + fechaTxt(r.repetida).toLowerCase() + '.', 0, 'exito'); else aviso('Movida a ' + nomCol(col) + '.', 0, 'exito'); });
+moverServidor(t.id, col, primera ? primera.id : '', function (r) { if (r.repetida) aviso('Se repite: volvió a ' + nomCol(primeraCol()) + ' para el ' + fechaTxt(r.repetida).toLowerCase() + '.', 0, 'exito'); else aviso('Movida a ' + nomCol(col) + '.', 0, 'exito'); });
 };
 $$('[data-c]', m).forEach(function (b) { b.onclick = function () { mover(b.getAttribute('data-c'), false); }; });
 $$('[data-p]', m).forEach(function (b) { b.onclick = function () { mover(t.col, b.getAttribute('data-p') === 'arriba'); }; });
@@ -915,7 +1174,7 @@ $$('[data-p]', m).forEach(function (b) { b.onclick = function () { mover(t.col, 
 function inicio() {
 var viejo = $('pdIni'); if (viejo) viejo.remove();
 if (P.datos) cuenta(P.datos);
-api('adminPendientes').then(function (d) { P.datos = d; cuenta(d); }).catch(function () {});
+api('adminPendientes').then(function (d) { if (!ocupadas() && !MOVIENDO) { P.datos = d; ponerColumnas(d.columnas); if (d.ver) { P.ver = d.ver; P.desde = d.desde; } } cuenta(d); }).catch(function () {});
 }
 
 window.MOD_pendientes = { vista: vista, inicio: inicio };
