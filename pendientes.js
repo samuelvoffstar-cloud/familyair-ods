@@ -693,13 +693,13 @@ function archivadas() {
 var l = P.datos.tarjetas.filter(function (t) { return t.arch; }).sort(function (a, b) { return String(b.actualizada).localeCompare(String(a.actualizada)); });
 var m = modal('Archivadas', l.length ? '<div class="pd-ls">' + l.map(function (t) {
 return '<div class="pd-fl" data-id="' + esc(t.id) + '"><div class="pd-tt">' + esc(t.titulo) + '<div class="pd-me">' + esc(nomCol(t.col)) + (t.vence ? ' · vencía ' + esc(fechaTxt(t.vence).toLowerCase()) : '') + '</div></div>' +
-'<button class="sec" data-r>' + 'Restaurar</button>' + (t.esCreador ? '<button class="pd-ib" data-x title="Eliminar" aria-label="Eliminar">' + IC.basura + '</button>' : '') + '</div>';
+'<button class="sec" data-r>' + 'Restaurar</button>' + '<button class="pd-ib" data-x title="Eliminar" aria-label="Eliminar">' + IC.basura + '</button>' + '</div>';
 }).join('') + '</div>' : '<div class="pd-vacio">No tiene tarjetas archivadas.<br>Lo que pasa 14 días en ' + esc(nomCol('HECHO')) + ' se archiva solo.</div>', 560);
 $$('.pd-fl', m).forEach(function (f) {
 var id = f.getAttribute('data-id');
 f.querySelector('[data-r]').onclick = function (e) { e.stopPropagation(); restaurar(tarjeta(id)); f.remove(); };
 var x = f.querySelector('[data-x]');
-if (x) x.onclick = function (e) { e.stopPropagation(); confirmar('¿Eliminar esta tarjeta para todos? Se borran sus comentarios y adjuntos. No se puede recuperar.', 'Eliminar', true).then(function (si) { if (si) { eliminar(tarjeta(id)); f.remove(); } }); };
+if (x) x.onclick = function (e) { e.stopPropagation(); confirmar(textoEliminar(tarjeta(id)), 'Eliminar', true).then(function (si) { if (si) { eliminar(tarjeta(id)); f.remove(); } }); };
 f.onclick = function () { m.remove(); abrir(id); };
 });
 }
@@ -710,6 +710,11 @@ if (!t) return;
 t.arch = false; if (t.col === 'HECHO' && t.hechoEn) { t.col = primeraCol(); t.hechoEn = ''; } t.orden = ordenFinal(t.col);
 recontar(); if ($('pdZona')) pintar(); if (MOD && P.abierta === t.id) pintarModal();
 opTarjeta(t.id, 'adminTarjetaAccion', [t.id, 'restaurar']); aviso('Restaurada.', 0, 'exito');
+}
+function textoEliminar(t) {
+if (!t || t.participantes.length < 2) return '¿Eliminar esta tarjeta? Se borran sus comentarios y adjuntos. No se puede recuperar.';
+if (t.esCreador) return '¿Eliminar esta tarjeta para todos? Se borran sus comentarios y adjuntos. No se puede recuperar.';
+return '¿Quitar esta tarjeta de su tablero? A los demás les sigue apareciendo.';
 }
 function eliminar(t) {
 if (!t) return;
@@ -875,7 +880,7 @@ return '<div class="pd-act">' + (a.com ? '<b class="av" style="background:' + co
 '<button id="psMov">' + IC.mover + 'Mover</button>' +
 '<button id="psCop">' + IC.copiar + 'Copiar</button>' +
 (t.esCreador ? '<button id="psPla">' + IC.plantilla + 'Guardar como plantilla</button>' : '') +
-(t.arch ? '<button id="psRes">' + IC.restaurar + 'Restaurar</button>' + (t.esCreador ? '<button class="peligro" id="psDel">' + IC.basura + 'Eliminar</button>' : '') :
+(t.arch ? '<button id="psRes">' + IC.restaurar + 'Restaurar</button>' + '<button class="peligro" id="psDel">' + IC.basura + 'Eliminar</button>' :
 '<button id="psArc">' + IC.archivo + 'Archivar</button>') +
 (t.idOds ? '<button id="psIrO">' + IC.enlace + 'Abrir ' + esc(t.idOds) + '</button>' : '') +
 (t.idCliente ? '<button id="psIrC">' + IC.enlace + 'Abrir cliente</button>' : '') +
@@ -1025,7 +1030,7 @@ if (q('#psPla')) q('#psPla').onclick = function () { opTarjeta('__pla', 'adminTa
 if (q('#psArc')) q('#psArc').onclick = function () { if (MOD) MOD.remove(); archivar(t); };
 if (q('#psRes')) q('#psRes').onclick = function () { restaurar(t); };
 if (q('#psDel')) q('#psDel').onclick = function () {
-confirmar('¿Eliminar esta tarjeta para todos? Se borran sus comentarios y adjuntos. No se puede recuperar.', 'Eliminar', true).then(function (si) { if (si) { if (MOD) MOD.remove(); eliminar(t); } });
+confirmar(textoEliminar(t), 'Eliminar', true).then(function (si) { if (si) { if (MOD) MOD.remove(); eliminar(t); } });
 };
 if (q('#psIrO')) q('#psIrO').onclick = function () { MOD.remove(); ir('orden/' + encodeURIComponent(t.idOds)); };
 if (q('#psIrC')) q('#psIrC').onclick = function () { MOD.remove(); ir('cliente/' + encodeURIComponent(t.idCliente)); };
