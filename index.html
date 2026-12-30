@@ -173,7 +173,7 @@ document.addEventListener('pointerdown', function (e) { var b = e.target.closest
 document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'BUTTON') ULTIMO_TOQUE = { b: document.activeElement, t: Date.now() }; }, true);
 function botonOcupado() {
 var b = Date.now() - ULTIMO_TOQUE.t < 600 ? ULTIMO_TOQUE.b : null;
-if (!b || b.closest('.pestanas, .tabs2, .ttabs,.paginacion, .chips, .menu') || b.hasAttribute('data-cerrar')) return null;
+if (!b || b.closest('.pestanas, .tabs2, .ttabs,.paginacion, .chips, .menu, .pd-ok') || b.hasAttribute('data-cerrar')) return null;
 b.classList.add('ocupado'); ULTIMO_TOQUE.t = 0;
 return function () { b.classList.remove('ocupado'); };
 }
